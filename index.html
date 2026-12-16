@@ -362,7 +362,7 @@
     URL_TOKEN = /^[0-9a-f-]{36}$/i.test(qs.get('t') || '') ? qs.get('t') : '';
     APP_URL = location.origin + location.pathname;
   }
-  var TK = 'fa_token', ST = 'fa_stock2', KP = 'fa_keep';
+  var TK = 'fa_token', ST = 'fa_stock3', KP = 'fa_keep';
   /** 자동 로그인: 켜면 localStorage(계속 유지), 끄면 sessionStorage(창 닫으면 로그아웃) */
   var tokStore = {
     get: function () { try { return localStorage.getItem(TK) || sessionStorage.getItem(TK); } catch (e) { return null; } },
@@ -594,7 +594,7 @@
       return '<div class="row tap" data-no="' + esc(it.no) + '"><div>' +
         '<div class="name">' + esc(it.field || it.name) + '</div>' +
         (it.field ? '<div class="small">' + esc(it.name) + '</div>' : '') +
-        '<div class="small">' + esc([it.spec, it.cat, it.vendor].filter(Boolean).join(' · ')) + ' · #' + esc(it.no) + '</div>' +
+        '<div class="small">' + esc([it.spec, it.cat, it.vendor].filter(Boolean).join(' · ')) + ' · #' + esc(it.num || it.no) + '</div>' +
         '</div><div class="qty"><div class="big">' + esc(it.cur == null ? '–' : (it.cur === 99 ? '다량' : it.cur)) + '</div>' +
         '<div class="small">' + (mgr ? '장부 ' + esc(it.book || '–') + ' ' : '') + esc(it.unit) + '</div>' +
         badge + '</div></div>';
@@ -623,7 +623,7 @@
   function fillItem(it) {
     curItem = it;
     $('iName').textContent = it.field || it.name;
-    $('iSub').textContent = [it.field ? it.name : '', it.spec, '#' + it.no].filter(Boolean).join(' · ');
+    $('iSub').textContent = [it.field ? it.name : '', it.spec, it.vendor, '#' + (it.num || it.no)].filter(Boolean).join(' · ');
     $('iCur').textContent = it.cur == null ? '–' : (it.cur === 99 ? '다량' : it.cur);
     $('iUnit').textContent = it.unit || '';
     $('iMin').textContent = it.min != null ? ' · 최소 ' + it.min : '';
