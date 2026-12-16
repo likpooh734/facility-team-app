@@ -1,1 +1,3 @@
-# facility-team-app
+# 시설팀 업무 앱 (화면)
+
+GitHub Pages로 여는 화면 파일입니다. 데이터는 Apps Script API를 통해 구글 시트에 저장되며, 이 저장소에는 비밀번호·데이터가 없습니다.
