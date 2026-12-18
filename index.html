@@ -198,6 +198,46 @@
   .sctag.t업체 { color: #2e6b3a; background: #dff0e1; border-color: #a8d3b0; }
   .sctag.t업무 { color: #2a5a8a; background: #dceaf7; border-color: #a7c6e6; }
   .sctag.t기타 { color: #555; background: #eee; border-color: #ccc; }
+  /* v0.7 */
+  .in { min-width: 0; }
+  .fileIn { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .fileBtn { display: inline-block; padding: 9px 14px; font-size: 14px; cursor: pointer; margin: 2px 0 4px; }
+  .sctag.tw { color: #5b3a8f; background: #ece4f7; border-color: #c9b5e6; }
+  .lvcal .nm.wk { background: #f1ebfa; border-left: 3px solid #7a4fc0; border-radius: 3px; padding: 0 3px; }
+  .clCat { font-size: 26px; font-weight: 800; margin: 2px 0 8px; }
+  .clBar { height: 8px; background: #eee; border-radius: 99px; overflow: hidden; margin-bottom: 6px; }
+  .clBar i { display: block; height: 100%; border-radius: 99px; }
+  .dcT { padding: 9px 10px; border-radius: 10px; cursor: pointer; font-size: 14px; display: flex; justify-content: space-between; }
+  .dcT span { color: var(--sub); font-size: 12px; }
+  .dcT.sub { padding-left: 22px; font-size: 13px; }
+  .dcT.on { background: #fff6bf; font-weight: 700; }
+  .dcR.on { box-shadow: 0 0 0 2px var(--ink) inset; }
+  .dcPv { width: 100%; height: 340px; border: 1px solid var(--line); border-radius: 10px; margin-top: 10px; background: #fafafa; }
+  .sxTh { width: 52px; height: 52px; object-fit: cover; border-radius: 8px; flex: none; }
+  .sxPh { display: block; max-width: 100%; max-height: 260px; border-radius: 10px; margin: 6px 0; }
+  #iPhoto { width: 100%; max-height: 320px; object-fit: contain; background: #f3f3ee; border-radius: 10px; margin-bottom: 8px; }
+  @media (min-width: 900px) {
+    .clWrap, .clGrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+    .clWrap > *, .clGrid > .card { margin: 0 !important; }
+    .clGrid > .stats { grid-column: 1 / -1; }
+    .dcWrap { display: grid; grid-template-columns: 210px minmax(0, 1fr) 380px; gap: 16px; align-items: start; }
+    .dcWrap .card { margin: 0; }
+    .dcTree { position: sticky; top: 150px; }
+    .dcDetail { position: sticky; top: 150px; max-height: calc(100vh - 170px); overflow-y: auto; }
+    .dcHead { display: none !important; }
+  }
+  @media (max-width: 899px) {
+    .dcTree { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px; }
+    .dcTree .dcT { background: #f3f3ee; padding: 6px 10px; font-size: 13px; gap: 4px; }
+    .dcTree .dcT.on { background: var(--ink); color: #fff; }
+    .dcTree .dcT.on span { color: #ddd; }
+    .dcTree .dcT.sub { padding-left: 10px; }
+    .dcTree .btn { margin-top: 4px !important; padding: 9px; font-size: 14px; }
+    .dcDetail { display: none; }
+    .dcDetail.open { display: block; position: fixed; left: 0; right: 0; bottom: 0; max-height: 88vh; overflow-y: auto; z-index: 60; border-radius: 18px 18px 0 0; margin: 0; padding: 14px 16px 28px; box-shadow: 0 -8px 30px rgba(0,0,0,.25); }
+    .dcHead { display: flex; justify-content: space-between; align-items: center; padding: 0 0 8px; }
+    .dcPv { height: 240px; }
+  }
   .schead { font-size: 12px; font-weight: 700; color: var(--sub); margin: 10px 0 2px; }
 </style>
 </head>
@@ -221,7 +261,7 @@
     <input id="lid" class="in" placeholder="예: hope.01" autocapitalize="off" autocomplete="username">
     <div class="hint">영문이름.확장자</div>
     <label for="lpw">비밀번호</label>
-    <input id="lpw" class="in" type="password" placeholder="처음이면 관리자에게 받은 임시 비밀번호" autocomplete="current-password">
+    <input id="lpw" class="in" type="password" placeholder="최초 로그인 시 임시 비밀번호" autocomplete="current-password">
     <label class="keep"><input type="checkbox" id="lkeep"> 자동 로그인</label>
     <div class="hint" id="keepHint"></div>
     <button class="btn" id="bLogin">로그인</button>
@@ -233,7 +273,7 @@
 <section id="vPw" class="center hide">
   <div class="box">
     <h1>비밀번호 변경</h1>
-    <p class="lead">첫 로그인입니다. 새 비밀번호를 정해주세요.</p>
+    <p class="lead">최초 로그인 · 비밀번호 변경 필요</p>
     <label for="np1">새 비밀번호 (6자 이상)</label>
     <input id="np1" class="in" type="password" autocomplete="new-password">
     <label for="np2">한 번 더</label>
@@ -249,12 +289,12 @@
 
     <!-- 홈 -->
     <div id="tHome" class="tab">
-      <div class="top"><h2>오늘</h2><div class="muted">공지·알림·일정이 모이는 곳 (공지 발송 AI 비서는 다음 단계에서 추가)</div></div>
+      <div class="top"><h2>오늘</h2></div>
       <div class="pad">
         <input class="search" id="homeQ" placeholder="자재 검색 (예: 테이프, 요비선)">
         <div class="card" id="homeCard" style="margin-top:12px">
-          <h3>휴대폰 자동 로그인 설정 (1번만)</h3>
-          <div class="muted">① 아래 버튼을 누릅니다 → ② 새로 열린 화면에서 사파리 공유 버튼(크롬은 ⋮) → <b>홈 화면에 추가</b> → ③ 이후 그 아이콘으로 열면 로그인 없이 들어옵니다.<br>이 주소는 내 열쇠입니다. 다른 사람에게 보내지 마세요.</div>
+          <h3>모바일 자동 로그인 설정</h3>
+          <div class="muted">① 아래 버튼을 누릅니다 → ② 새로 열린 화면에서 사파리 공유 버튼(크롬은 ⋮) → <b>홈 화면에 추가</b> → ③ 이후 그 아이콘으로 열면 로그인 없이 들어옵니다.<br>개인 전용 주소 · 공유 금지</div>
           <a class="chip" id="homeLink" target="_top" style="display:inline-block;margin-top:10px;background:var(--y);border:0;font-weight:700">홈 화면용으로 열기</a>
         </div>
         <div class="card" style="margin-top:12px">
@@ -270,7 +310,7 @@
           <div id="alertList" class="muted">불러오는 중…</div>
         </div>
         <div class="card">
-          <h3>오늘 입출고</h3>
+          <h3>금일 입출고</h3>
           <div id="todayList" class="muted">불러오는 중…</div>
         </div>
         <div class="card" id="scCard">
@@ -289,23 +329,21 @@
 
     <!-- 업무분류 -->
     <div id="tCal" class="tab hide">
-      <div class="top"><h2>업무분류</h2></div>
-      <div class="pad"><div class="card">
-        <div class="muted" style="margin-bottom:10px">기존 앱의 업무분류를 이 화면으로 옮기는 중입니다. 그 전까지는 기존 앱을 사용해 주세요.</div>
-        <a class="chip" data-link="old" href="#">기존 카카오아지트 앱 열기</a>
-      </div></div>
+      <div class="top"><h2>업무분류</h2>
+        <div class="seg" id="clSeg"><button data-v="run" class="on">분류</button><button data-v="rev" class="hide" id="clRevBtn">사례 검토</button><button data-v="bulk" class="hide" id="clBulkBtn">대량 검증</button><button data-v="space" class="hide" id="clSpBtn">공간 사전</button></div>
+      </div>
+      <div class="pad" id="clBody"><div class="muted">불러오는 중…</div></div>
     </div>
 
     <!-- 자료·분류 -->
     <div id="tDocs" class="tab hide">
-      <div class="top"><h2>자료</h2></div>
-      <div class="pad">
-        <div class="card">
-          <h3>자료실</h3>
-          <div class="muted" style="margin-bottom:10px">기존 앱의 자료실을 이 화면으로 옮기는 중입니다. 그 전까지는 기존 앱을 사용해 주세요.</div>
-          <a class="chip" data-link="old" href="#">기존 카카오아지트 앱 열기</a>
-        </div>
-      </div>
+      <div class="top"><h2>자료</h2><input class="search" id="dcQ" placeholder="자료명·분류·위치" style="margin-top:10px" type="search"></div>
+      <div class="pad"><div class="dcWrap">
+        <div class="card dcTree" id="dcTree"></div>
+        <div id="dcList"><div class="muted">불러오는 중…</div></div>
+        <div class="card dcDetail" id="dcDetail"><div class="muted">자료 선택</div></div>
+      </div></div>
+      <div class="lvDim hide" id="dcDim"></div>
     </div>
 
     <!-- 대휴 (v0.4) -->
@@ -334,6 +372,8 @@
         <div class="seg" id="stockSeg">
           <button data-v="search" class="on">검색</button>
           <button data-v="status" class="stockOnly hide">차이 현황</button>
+          <button data-v="match" class="stockOnly hide">매칭 작업</button>
+          <button data-v="extra">관리 외</button>
         </div>
         <input class="search" id="stockQ" placeholder="품목명·현장 자재명·규격·분류" style="margin-top:10px" type="search">
       </div>
@@ -350,21 +390,21 @@
       <div class="pad">
         <div class="card">
           <h3>자재 QR · 기준</h3>
-          <div class="muted">QR 스티커는 네임택 빈 곳에 붙입니다. 자재 탭에서 검색한 결과만 인쇄할 수도 있습니다.</div>
+          <div class="muted">QR 스티커: 네임택 여백 부착 · 자재 탭 검색 결과만 인쇄 가능</div>
           <button class="btn" id="bLabels">QR 스티커 만들기 (자재 탭 검색 결과 기준)</button>
-          <button class="btn gray" id="bBase">실사 반영 후 기준 다시 잡기</button>
-          <div class="hint">재고 대조 시트에 새 실사 숫자를 넣은 뒤 누르면, 그 이후 앱 입출고만 더합니다.</div>
+          <button class="btn gray" id="bBase">실사 기준 재설정</button>
+          <div class="hint">실사 수량 입력 후 실행 · 이후 앱 입출고만 합산</div>
         </div>
         <div class="card">
           <h3>일괄 등록</h3>
-          <div class="muted">한 줄에 한 명: <b>LDAP ID, 닉네임, 역할, 메일</b><br>역할: 직원 · 자재담당 · 관리자 · 열람자 (생략하면 직원) · 메일은 선택<br>이미 등록된 사람도 메일을 붙여 넣으면 메일만 저장됩니다.</div>
+          <div class="muted">1줄 1명: <b>LDAP ID, 닉네임, 역할, 메일</b><br>역할: 직원 · 자재담당 · 관리자 · 열람자 (생략하면 직원) · 메일은 선택<br>기존 인원: 메일만 갱신</div>
           <textarea class="in" id="bulkText" style="margin-top:10px" placeholder="woody.jj, 우디, 직원, woody.jj@회사메일&#10;tony.k, 토니, 열람자"></textarea>
           <button class="btn" id="bBulk">등록</button>
           <div id="bulkOut" style="margin-top:12px"></div>
         </div>
         <div class="card">
           <h3>임시 비밀번호 메일</h3>
-          <div class="muted">사람마다 새 임시 비밀번호를 만들어 저장된 메일로 보냅니다. 먼저 시험 메일로 스팸함에 가지 않는지 확인하세요.</div>
+          <div class="muted">인원별 임시 비밀번호 메일 발송 · 발송 전 시험 메일로 스팸함 확인</div>
           <input class="in" id="mailTestTo" type="email" placeholder="시험 메일 받을 주소 (내 회사 메일)" style="margin-top:10px">
           <button class="btn gray" id="bMailTest">시험 메일 보내기</button>
           <button class="btn" id="bMailAll">첫 로그인 전 전원에게 보내기</button>
@@ -412,6 +452,7 @@
   </div>
   <div class="pad" style="margin-top:12px">
     <div id="iDone"></div>
+    <div class="card hide" id="iInfo"><img id="iPhoto" class="hide" alt=""><div id="iUse"></div></div>
     <div class="card">
       <div class="types" id="iTypes">
         <button data-t="출고" class="on">출고</button><button data-t="입고">입고</button><button data-t="반납">반납</button>
@@ -424,8 +465,16 @@
     <div class="card stockOnly hide" id="iMgr">
       <h3>담당자용</h3>
       <div class="small" id="iBook"></div>
-      <label for="iMinIn">최소 수량 (이 수량 이하가 되면 알림)</label>
+      <label for="iMinIn">최소 수량 (이하 시 알림)</label>
       <div style="display:flex;gap:8px"><input id="iMinIn" class="in" type="number" inputmode="numeric" min="0"><button class="mini" id="bMin" style="padding:0 16px;flex:none;white-space:nowrap">저장</button></div>
+    </div>
+    <div class="card hide" id="iX">
+      <h3>실물 매칭 (담당자)</h3><div class="small" id="ixState"></div>
+      <label for="ixUse">용도</label><input class="in" id="ixUse" maxlength="100" placeholder="예: 전등, 오피스용">
+      <label>사진</label><img class="sxPh hide" id="ixP" alt=""><label class="mini fileBtn" for="ixF">📷 사진 촬영·선택</label><input type="file" accept="image/*" capture="environment" id="ixF" class="fileIn">
+      <label class="chk"><input type="checkbox" id="ixStop">구매 중단 (직원 검색에서 숨김)</label>
+      <label class="chk"><input type="checkbox" id="ixFirst">아이마켓 재고 우선 소진</label>
+      <button class="btn" id="ixSave">저장</button>
     </div>
     <div class="card"><h3>최근 기록</h3><div id="iRecent" class="muted">불러오는 중…</div></div>
   </div>
@@ -434,7 +483,7 @@
 <!-- QR 스티커 -->
 <section id="vLabels" class="sheetv hide">
   <div class="head"><button class="x" id="bLabelsClose">← 닫기</button><h2>QR 스티커</h2>
-    <div class="small">인쇄: 아래 버튼 또는 Ctrl+P / Cmd+P. 스티커 용지나 A4에 인쇄해 잘라 붙입니다.</div>
+    <div class="small">인쇄: Ctrl+P / Cmd+P (스티커 용지·A4)</div>
     <button class="btn" id="bPrint" style="margin-top:10px">인쇄</button></div>
   <div id="labelArea" style="padding:16px;background:#fff"><div class="labels" id="labelGrid"></div></div>
 </section>
@@ -484,7 +533,7 @@
     }
     if (!IS_GAS) {
       return fetch(API_URL, { method: 'POST', body: JSON.stringify({ fn: fn, args: args }), credentials: 'omit', redirect: 'follow' })
-        .then(function (r) { return r.json(); }, function () { throw new Error('서버에 연결하지 못했습니다. 인터넷 연결을 확인해 주세요.'); })
+        .then(function (r) { return r.json(); }, function () { throw new Error('서버 연결 실패 · 네트워크 확인'); })
         .then(function (r) { if (r.ok) return r.data; return new Promise(function (ok, fail) { failed(r.error || '오류', fail); }); });
     }
     return new Promise(function (ok, fail) {
@@ -504,7 +553,7 @@
     try { if (localStorage.getItem('fa_env_closed') === '1' && !inKakao) return; } catch (e) {}
     var base = APP_URL;
     if (inKakao) {
-      $('envText').textContent = '카톡 안에서 열었습니다. 카톡 안에서는 자동 로그인이 유지되지 않습니다. 브라우저(사파리·크롬)로 연 뒤 "홈 화면에 추가"를 해 주세요.';
+      $('envText').textContent = '카톡 인앱 브라우저는 자동 로그인 미지원 · 사파리·크롬으로 열기';
       if (base) { $('envOpen').href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(base + (START_ITEM ? '?item=' + START_ITEM : '')); $('envOpen').classList.remove('hide'); }
       $('envBar').classList.remove('hide');
     } else if (mobile && !standalone) {
@@ -571,7 +620,7 @@
   (function () {
     var saved = null; try { saved = localStorage.getItem(KP); } catch (e) {}
     $('lkeep').checked = saved === null ? true : saved === '1';
-    function hint() { $('keepHint').textContent = $('lkeep').checked ? '이 기기에서 180일 동안 로그인이 유지됩니다. 개인 기기에서만 켜 주세요.' : '창을 닫으면 로그아웃됩니다.'; }
+    function hint() { $('keepHint').textContent = $('lkeep').checked ? '180일 로그인 유지 · 개인 기기 전용' : '창 종료 시 로그아웃'; }
     $('lkeep').onchange = hint; hint();
   })();
   $('lpw').addEventListener('keydown', function (e) { if (e.key === 'Enter') doLogin(); });
@@ -593,6 +642,7 @@
       document.querySelectorAll('a[data-link]').forEach(function (el) { if (L[el.dataset.link]) el.href = L[el.dataset.link]; });
     }).catch(function () {});
     loadStock();
+    loadStockInfo();
     loadToday();
     loadSched();
     if (stockMgr) loadAlerts();
@@ -603,8 +653,8 @@
   $('bPw').onclick = function () {
     var a = $('np1').value, b = $('np2').value;
     $('ePw').textContent = '';
-    if (a !== b) { $('ePw').textContent = '두 비밀번호가 다릅니다.'; return; }
-    call('apiChangePassword', token, a).then(function (u) { $('np1').value = $('np2').value = ''; enter(u); toast('비밀번호를 바꿨습니다.'); })
+    if (a !== b) { $('ePw').textContent = '비밀번호 불일치'; return; }
+    call('apiChangePassword', token, a).then(function (u) { $('np1').value = $('np2').value = ''; enter(u); toast('변경 완료'); })
       .catch(function (e) { $('ePw').textContent = e.message; });
   };
 
@@ -621,6 +671,8 @@
     window.scrollTo(0, 0);
     if (t === 'tLeave' && !leaveLoaded) loadLeave();
     if (t === 'tAdmin') { loadUsers(); loadLeaveSet(); }
+    if (t === 'tCal') loadClass();
+    if (t === 'tDocs') loadDocs();
   }
   document.querySelectorAll('#nav button').forEach(function (b) { b.onclick = function () { go(b.dataset.t); }; });
   $('bAdmin').onclick = function () { go('tAdmin'); };
@@ -654,6 +706,8 @@
   }
   function renderStock() {
     var mode = document.querySelector('#stockSeg button.on').dataset.v;
+    if (mode === 'extra') { renderExtra(); return; }
+    if (mode === 'match') { renderMatch(); return; }
     var q = $('stockQ').value.trim().toLowerCase();
     var words = q ? q.split(/\s+/) : [];
     var counts = { ok: 0, over: 0, short: 0, wait: 0 };
@@ -669,9 +723,12 @@
         el.onclick = function () { stockFilter = stockFilter === el.dataset.f ? '' : el.dataset.f; renderStock(); };
       });
     } else { statsEl.classList.add('hide'); }
+    var mgr0 = isMgr();
     var hits = stock.filter(function (it) {
       if (mode === 'status' && stockFilter && state(it)[0] !== stockFilter) return false;
-      var hay = (it.name + ' ' + it.field + ' ' + it.spec + ' ' + it.cat).toLowerCase();
+      var sx = sxOf(it.no);
+      if (sx.stop && !mgr0) return false; // 구매 중단: 직원 검색에서 숨김 (데이터는 그대로)
+      var hay = (it.name + ' ' + it.field + ' ' + it.spec + ' ' + it.cat + ' ' + (sx.use || '')).toLowerCase();
       return words.every(function (w) { return hay.indexOf(w) >= 0; });
     });
     var shown = hits.slice(0, 150);
@@ -681,14 +738,18 @@
       var low = it.min != null && it.cur != null && it.cur !== 99 && it.cur <= it.min;
       var badge = mgr ? '<span class="badge ' + s[0] + '">실사 ' + s[1] + '</span>' : '';
       if (low) badge += ' <span class="badge short">최소 이하</span>';
+      var sx = sxOf(it.no);
+      if (sx.first) badge += ' <span class="badge over">우선 소진</span>';
+      if (sx.stop) badge += ' <span class="badge wait">구매 중단</span>';
       return '<div class="row tap" data-no="' + esc(it.no) + '"><div>' +
         '<div class="name">' + esc(it.field || it.name) + '</div>' +
         (it.field ? '<div class="small">' + esc(it.name) + '</div>' : '') +
+        (sxOf(it.no).use ? '<div class="small">용도: ' + esc(sxOf(it.no).use) + (sxOf(it.no).photo ? ' · 📷' : '') + '</div>' : '') +
         '<div class="small">' + esc([it.spec, it.cat, it.vendor].filter(Boolean).join(' · ')) + ' · #' + esc(it.num || it.no) + '</div>' +
         '</div><div class="qty"><div class="big">' + esc(it.cur == null ? '–' : (it.cur === 99 ? '다량' : it.cur)) + '</div>' +
         '<div class="small">' + (mgr ? '장부 ' + esc(it.book || '–') + ' ' : '') + esc(it.unit) + '</div>' +
         badge + '</div></div>';
-    }).join('') || '<div class="muted">검색 결과가 없습니다.</div>';
+    }).join('') || '<div class="muted">검색 결과 없음</div>';
     $('stockList').querySelectorAll('.row.tap').forEach(function (el) { el.onclick = function () { openItem(el.dataset.no); }; });
     lastHits = hits;
     $('stockInfo').textContent = '전체 ' + stock.length + '개 중 ' + hits.length + '개' +
@@ -697,7 +758,7 @@
   }
   $('stockQ').addEventListener('input', renderStock);
   document.querySelectorAll('#stockSeg button').forEach(function (b) {
-    b.onclick = function () { setSeg('stockSeg', b.dataset.v); stockFilter = ''; renderStock(); };
+    b.onclick = function () { setSeg('stockSeg', b.dataset.v); stockFilter = ''; if (b.dataset.v === 'extra') sxExtra = null; renderStock(); };
   });
 
   // ===== 자재 1개 · 입출고 =====
@@ -709,6 +770,7 @@
     $('iRecent').textContent = '불러오는 중…';
     call('apiItem', token, no).then(function (it) { curItem = it; fillItem(it); })
       .catch(function (e) { $('iRecent').textContent = e.message; });
+    fillItemInfo(no);
   }
   function fillItem(it) {
     curItem = it;
@@ -724,7 +786,7 @@
     if (it.recent) {
       $('iRecent').innerHTML = it.recent.length ? '<table>' + it.recent.map(function (r) {
         return '<tr><td class="small">' + esc(r.at) + '</td><td>' + esc(r.nick) + '</td><td>' + esc(r.type) + ' ' + esc(r.qty) + '</td><td class="small">' + esc(r.memo) + '</td></tr>';
-      }).join('') + '</table>' : '아직 앱 기록이 없습니다.';
+      }).join('') + '</table>' : '앱 기록 없음';
     }
   }
   function setType(t) {
@@ -740,12 +802,12 @@
     if (!curItem) return;
     var q = parseInt($('iQty').value, 10);
     $('eMove').textContent = '';
-    if (!(q >= 1)) { $('eMove').textContent = '수량을 1 이상으로 넣어 주세요.'; return; }
+    if (!(q >= 1)) { $('eMove').textContent = '수량 1 이상 입력'; return; }
     $('bMove').disabled = true;
     call('apiMove', token, curItem.no, moveType, q, $('iMemo').value).then(function (r) {
       var after = r.after == null ? '–' : (r.after === 99 ? '다량' : r.after);
-      $('iDone').innerHTML = '<div class="done">' + esc(moveType) + ' ' + q + ' 등록 완료.<br>네임택 숫자를 <b>' + esc(after) + '</b>(으)로 고쳐 주세요.' +
-        (typeof r.after === 'number' && r.after < 0 ? '<div class="warn">앱 수량이 0보다 적습니다. 담당자에게 알렸습니다.</div>' : '') + '</div>';
+      $('iDone').innerHTML = '<div class="done">' + esc(moveType) + ' ' + q + ' 등록 완료.<br>네임택 수량을 <b>' + esc(after) + '</b>(으)로 고쳐 주세요.' +
+        (typeof r.after === 'number' && r.after < 0 ? '<div class="warn">수량 0 미만 · 담당자 알림 완료</div>' : '') + '</div>';
       stock.forEach(function (x) { if (String(x.no) === String(r.no)) x.cur = r.after; });
       try { localStorage.setItem(ST, JSON.stringify(stock)); } catch (e) {}
       renderStock(); loadToday(); if (isMgr()) loadAlerts();
@@ -757,7 +819,7 @@
     if (!curItem) return;
     call('apiSetMin', token, curItem.no, $('iMinIn').value).then(function (v) {
       stock.forEach(function (x) { if (String(x.no) === String(curItem.no)) x.min = v === '' ? null : v; });
-      $('iMin').textContent = v === '' ? '' : ' · 최소 ' + v; toast('최소 수량을 저장했습니다.'); renderStock();
+      $('iMin').textContent = v === '' ? '' : ' · 최소 ' + v; toast('저장 완료'); renderStock();
     }).catch(function (e) { toast(e.message); });
   };
 
@@ -766,14 +828,14 @@
     call('apiTodayMoves', token).then(function (list) {
       $('todayList').innerHTML = list.length ? '<table>' + list.map(function (r) {
         return '<tr><td class="small">' + esc(r.at) + '</td><td>' + esc(r.nick) + '</td><td>' + esc(r.label) + '</td><td><b>' + esc(r.type) + ' ' + esc(r.qty) + '</b></td></tr>';
-      }).join('') + '</table>' : '오늘은 아직 입출고가 없습니다.';
+      }).join('') + '</table>' : '금일 입출고 없음';
     }).catch(function (e) { $('todayList').textContent = e.message; });
   }
   function loadAlerts() {
     call('apiAlerts', token).then(function (list) {
       $('alertList').innerHTML = list.length ? list.slice(0, 8).map(function (a) {
         return '<div style="padding:6px 0;border-bottom:1px solid var(--line)"><div>' + esc(a.text) + '</div><div class="small">' + esc(a.at) + ' · 카톡 ' + esc(a.kakao) + '</div></div>';
-      }).join('') : '알림이 없습니다.';
+      }).join('') : '알림 없음';
     }).catch(function (e) { $('alertList').textContent = e.message; });
   }
 
@@ -787,7 +849,7 @@
   }
   $('bLabels').onclick = function () {
     var list = ($('stockQ').value.trim() ? lastHits : stock).slice(0, 300);
-    if (!qrBase) { toast('자재 목록을 다 불러온 뒤 다시 눌러 주세요.'); return; }
+    if (!qrBase) { toast('자재 목록 불러오는 중 · 잠시 후 재시도'); return; }
     $('vLabels').classList.remove('hide');
     $('labelGrid').innerHTML = '<div class="muted">QR 만드는 중… (' + list.length + '개)</div>';
     loadQrLib(function () {
@@ -805,14 +867,14 @@
   $('bPrint').onclick = function () { try { window.print(); } catch (e) { toast('Ctrl+P / Cmd+P로 인쇄해 주세요.'); } };
   $('bBase').onclick = function () {
     $('bBase').disabled = true;
-    call('apiResetBase', token).then(function () { toast('기준을 다시 잡았습니다.'); loadStock(); })
+    call('apiResetBase', token).then(function () { toast('재설정 완료'); loadStock(); })
       .catch(function (e) { toast(e.message); }).then(function () { $('bBase').disabled = false; });
   };
 
   // ===== 대휴 (v0.4) =====
   var lv = null, lvCalData = {}, lvRanges = [], lvAdmData = null, lvAdmLoaded = false;
   var lvSel = {}, lvManual = null, lvPrev = null, lvPrevTimer = null, lvReqMonth = '', lvCalMonth = '', lvCalPick = '', lvLedFilter = 'all', lvAdmSub = 'inbox';
-  var lvFlt = { vac: true, sch: true }, scData = {}, scRanges = [], scOff = false, scInfo = null;
+  var lvFlt = { vac: true, wk: true, sch: true }, scData = {}, scRanges = [], scOff = false, scInfo = null;
   var WD = ['일', '월', '화', '수', '목', '금', '토'];
   function fmtH(h) {
     h = Math.round((Number(h) || 0) * 100) / 100;
@@ -834,7 +896,7 @@
     setTimeout(function () { if (btn.dataset.arm) { delete btn.dataset.arm; btn.textContent = t; } }, 3000);
   }
   var ST_CLS = { '대기': 'wait', '승인': 'ok', '반려': 'short', '회수': 'wait', '취소': 'wait', '취소요청': 'over' };
-  var ST_TXT = { '취소요청': '취소 요청 중' };
+  var ST_TXT = { '취소요청': '취소 요청 중', '회수': '철회' };
   function daysText(days) { return days.map(function (d) { return md(d.date) + (d.part === '종일' ? '' : ' ' + d.part); }).join(', '); }
 
   function loadLeave() {
@@ -908,10 +970,11 @@
       } else {
         var shown = [];
         if (lvFlt.vac) list.forEach(function (x) { shown.push('<span class="nm vc">' + esc(x.nick) + (x.part === '종일' ? '' : ' ' + x.part) + '</span>'); });
+        if (lvFlt.wk) (wkData[d] || []).forEach(function (x) { shown.push('<span class="nm wk">' + (window.innerWidth < 900 ? '' : esc(WK_SHORT[x.type] || x.type) + ' ') + esc(x.who) + '</span>'); });
         if (lvFlt.sch) (scData[d] || []).forEach(function (x) { shown.push('<span class="nm sc">' + esc(x.type) + ' ' + esc(x.text) + '</span>'); });
         shown.slice(0, 3).forEach(function (x) { inner += x; });
         if (shown.length > 3) inner += '<span class="nm muted">+' + (shown.length - 3) + '</span>';
-        if (pend[d] && lvFlt.vac) inner += '<span class="nm pend">내 신청 대기</span>';
+        if (pend[d] && lvFlt.vac) inner += '<span class="nm pend">승인 대기</span>';
       }
       h += '<div class="' + cls.join(' ') + '" data-d="' + d + '">' + inner + '</div>';
     }
@@ -927,15 +990,15 @@
       '<div class="stat"><b style="color:var(--green)">' + fmtH(T.avail) + '</b><span>가용</span></div></div>';
     var notes = '';
     it.forEach(function (i) {
-      if (i.src === '주말' && i.useS && i.left > 0 && i.useE >= today) notes += '<div class="lvnote info">' + md2(i.day) + ' 주말근무 1일분: ' + md(i.useS) + '~' + md(i.useE) + ' 안에 사용</div>';
+      if (i.src === '주말' && i.useS && i.left > 0 && i.useE >= today) notes += '<div class="lvnote info">' + md2(i.day) + ' 휴일근무 1일분: ' + md(i.useS) + '~' + md(i.useE) + ' 안에 사용</div>';
     });
-    if (T.otBank > 0) notes += '<div class="lvnote info">연장 적립 ' + T.otBank + '시간 · 4시간이 모이면 0.5일로 신청할 수 있습니다.</div>';
-    if (T.expired > 0) notes += '<div class="lvnote">기한이 지난 대휴 ' + fmtH(T.expired) + ' · 쓰려면 신청서 메모에 사유를 적어 주세요.</div>';
+    if (T.otBank > 0) notes += '<div class="lvnote info">연장 적립 ' + T.otBank + '시간 · 4시간 적립 시 0.5일 신청 가능</div>';
+    if (T.expired > 0) notes += '<div class="lvnote">기한이 지난 대휴 ' + fmtH(T.expired) + ' · 사용 시 사유 입력 필요</div>';
     if (notes) h += '<div class="lvnotes">' + notes + '</div>';
     h += '<div class="lvbtns"><button class="btn" id="lvBtnReq">대휴 신청</button><button class="btn gray" id="lvBtnEarn">+ 근무 등록</button><button class="btn gray" id="lvBtnAnn">+ 연차 등록</button></div>';
     // 근무 등록
     h += '<div class="card hide" id="lvEarnForm"><h3>근무 등록</h3>' +
-      '<div class="seg" id="lvEk"><button data-v="주말" class="on">주말근무</button><button data-v="연장">연장근무</button></div>' +
+      '<div class="seg" id="lvEk"><button data-v="주말" class="on">휴일근무</button><button data-v="연장">연장근무</button></div>' +
       '<label>근무일</label><input type="date" class="in" id="lvEd" value="' + today + '">' +
       '<div id="lvOtBox" class="hide"><label>유형</label><select class="in" id="lvEo">' + lv.otTypes.map(function (t) { return '<option>' + esc(t) + '</option>'; }).join('') + '</select>' +
       '<div style="display:flex;gap:8px"><div style="flex:1"><label>시작</label><input type="time" class="in" id="lvEs" value="18:00"></div>' +
@@ -944,34 +1007,34 @@
       '<label>메모 (선택)</label><input class="in" id="lvEm" maxlength="200" placeholder="작업 내용">' +
       '<button class="btn" id="lvEsave">등록</button><div class="err" id="lvEerr"></div></div>';
     // 연차 등록
-    h += '<div class="card hide" id="lvAnnForm"><h3>연차 등록</h3><div class="small">스티브 앱에서 결재가 끝난 연차를 날짜만 넣어 주세요. 달력 인원에 들어갑니다.</div>' +
+    h += '<div class="card hide" id="lvAnnForm"><h3>연차 등록</h3><div class="small">스티브 앱 결재 완료 연차 입력 (달력 인원 반영)</div>' +
       '<label>날짜</label><input type="date" class="in" id="lvAd" value="' + today + '">' +
       '<label>구분</label><select class="in" id="lvAp"><option>종일</option><option>오전</option><option>오후</option></select>' +
       '<button class="btn" id="lvAsave">등록</button><div class="err" id="lvAerr"></div></div>';
     // 내 신청서
-    h += '<div class="card"><h3>내 신청서</h3>' + (lv.reqs.length ? lv.reqs.map(function (r) {
+    h += '<div class="card"><h3>신청 내역</h3>' + (lv.reqs.length ? lv.reqs.map(function (r) {
       var lastD = r.days.length ? r.days[r.days.length - 1].date : '';
-      var act = r.status === '대기' ? '<button class="mini" data-w="' + esc(r.id) + '" data-l="한 번 더 누르면 회수">회수</button>' :
+      var act = r.status === '대기' ? '<button class="mini" data-w="' + esc(r.id) + '" data-l="한 번 더 누르면 철회">철회</button>' :
         (r.status === '승인' && lastD >= today ? '<button class="mini" data-w="' + esc(r.id) + '" data-l="한 번 더 누르면 취소 요청">취소 요청</button>' : '');
       return '<div class="lvrow"><div class="tt"><div><div class="name">' + esc(daysText(r.days)) + '</div>' +
         '<div class="small">' + fmtH(r.hours) + ' · ' + esc(r.reason) + (r.out ? ' · 기간 외' : '') + ' · 제출 ' + esc(r.at) + '</div>' +
         (r.status === '반려' && r.reject ? '<div class="small" style="color:var(--red)">반려 사유: ' + esc(r.reject) + '</div>' : '') +
         (r.status === '승인' && r.reject ? '<div class="small">' + esc(r.reject) + '</div>' : '') + '</div>' +
         '<div style="text-align:right"><span class="badge ' + (ST_CLS[r.status] || 'wait') + '">' + esc(ST_TXT[r.status] || r.status) + '</span><div style="margin-top:6px">' + act + '</div></div></div></div>';
-    }).join('') : '<div class="muted">아직 신청서가 없습니다.</div>') + '</div>';
+    }).join('') : '<div class="muted">신청 내역 없음</div>') + '</div>';
     // 내역
     var rows = it.filter(function (i) { return lvLedFilter === 'all' || (lvLedFilter === 'left' ? i.left > 0 : i.left <= 0); });
     h += '<div class="card"><h3>발생 · 사용 내역</h3><div class="seg" id="lvLf" style="margin:0 0 6px">' +
-      '<button data-v="all"' + (lvLedFilter === 'all' ? ' class="on"' : '') + '>전체</button><button data-v="left"' + (lvLedFilter === 'left' ? ' class="on"' : '') + '>남은 것</button><button data-v="used"' + (lvLedFilter === 'used' ? ' class="on"' : '') + '>다 쓴 것</button></div>' +
+      '<button data-v="all"' + (lvLedFilter === 'all' ? ' class="on"' : '') + '>전체</button><button data-v="left"' + (lvLedFilter === 'left' ? ' class="on"' : '') + '>잔여</button><button data-v="used"' + (lvLedFilter === 'used' ? ' class="on"' : '') + '>사용 완료</button></div>' +
       (rows.length ? rows.map(function (i) {
         var used = i.done + i.planned + i.pending;
         return '<div class="lvrow' + (i.note ? ' tap' : '') + '" data-note="' + esc(i.id) + '"><div class="tt"><div><div class="name">' + esc(i.label) + (i.note ? ' <span class="small">ⓘ</span>' : '') + '</div>' +
           '<div class="small">발생 ' + fmtH(i.credit) + (used ? ' · 사용 ' + fmtH(used) : '') + (i.exp ? ' · 기한 ' + md2(i.exp) : '') +
           (i.useS && !i.special ? ' · 사용 기간 ' + md2(i.useS) + '~' + md2(i.useE) : '') + (i.dates.length ? ' · 사용일 ' + i.dates.map(md2).join(', ') : '') + '</div>' +
           (i.note ? '<div class="lvhid" id="lvn_' + esc(i.id) + '">' + esc(i.note) + '</div>' : '') + '</div>' +
-          '<div style="text-align:right"><span class="badge ' + (i.left > 0 ? 'ok' : 'wait') + '">' + (i.left > 0 ? '남음 ' + fmtH(i.left) : '다 씀') + '</span>' +
+          '<div style="text-align:right"><span class="badge ' + (i.left > 0 ? 'ok' : 'wait') + '">' + (i.left > 0 ? '잔여 ' + fmtH(i.left) : '소진') + '</span>' +
           (i.canDel ? '<div style="margin-top:6px"><button class="mini" data-del="' + esc(i.id) + '">삭제</button></div>' : '') + '</div></div></div>';
-      }).join('') : '<div class="muted">내역이 없습니다. 「+ 근무 등록」으로 주말·연장 근무를 넣어 주세요.</div>') + '</div>';
+      }).join('') : '<div class="muted">내역 없음 「+ 근무 등록」으로 휴일·연장 근무를 넣어 주세요.</div>') + '</div>';
     if (lv.annual.length) h += '<div class="card"><h3>연차 기록</h3>' + lv.annual.map(function (a) {
       return '<div class="lvday"><span>' + md(a.date) + ' ' + esc(a.part) + '</span><button class="mini" data-ad="' + esc(a.id) + '">삭제</button></div>';
     }).join('') + '</div>';
@@ -984,7 +1047,7 @@
   function earnPreview() {
     var k = document.querySelector('#lvEk button.on').dataset.v;
     $('lvOtBox').classList.toggle('hide', k !== '연장');
-    if (k === '주말') { $('lvEprev').textContent = '주말근무 12시간 = 1.5일 · 1일분은 다음 주 월~금에, 0.5일분은 올해 안에 사용'; return; }
+    if (k === '주말') { $('lvEprev').textContent = '휴일근무 12시간 = 1.5일 · 1일: 익주 평일 사용 · 0.5일: 당해 연도 내 사용'; return; }
     var a = $('lvEs').value, b = $('lvEe').value;
     if (!a || !b) { $('lvEprev').textContent = '시작·종료 시각을 넣어 주세요.'; return; }
     var m = (+b.slice(0, 2) * 60 + +b.slice(3, 5)) - (+a.slice(0, 2) * 60 + +a.slice(3, 5)); if (m <= 0) m += 1440;
@@ -1001,13 +1064,13 @@
       var k = document.querySelector('#lvEk button.on').dataset.v;
       $('lvEsave').disabled = true; $('lvEerr').textContent = '';
       call('apiLeaveAddEarn', token, { kind: k, day: $('lvEd').value, ot: $('lvEo').value, start: $('lvEs').value, end: $('lvEe').value, memo: $('lvEm').value })
-        .then(function (d) { setLeave(d); toast('근무를 등록했습니다.'); })
+        .then(function (d) { setLeave(d); toast('등록 완료'); })
         .catch(function (e) { $('lvEerr').textContent = e.message; $('lvEsave').disabled = false; });
     };
     $('lvAsave').onclick = function () {
       $('lvAsave').disabled = true; $('lvAerr').textContent = '';
       call('apiLeaveAnnual', token, $('lvAd').value, $('lvAp').value)
-        .then(function (d) { setLeave(d); toast('연차를 등록했습니다.'); })
+        .then(function (d) { setLeave(d); toast('등록 완료'); })
         .catch(function (e) { $('lvAerr').textContent = e.message; $('lvAsave').disabled = false; });
     };
     document.querySelectorAll('#lvLf button').forEach(function (b) { b.onclick = function () { lvLedFilter = b.dataset.v; renderMine(); }; });
@@ -1017,19 +1080,19 @@
     $('lvMine').querySelectorAll('[data-w]').forEach(function (b) {
       b.onclick = function () {
         twoTap(b, b.dataset.l, function () {
-          call('apiLeaveWithdraw', token, b.dataset.w).then(function (s) { toast(s === '회수' ? '회수했습니다.' : s === '취소' ? '취소했습니다.' : '취소 요청을 보냈습니다.'); loadLeave(); })
+          call('apiLeaveWithdraw', token, b.dataset.w).then(function (s) { toast(s === '회수' ? '철회 완료' : s === '취소' ? '취소 완료' : '취소 요청 완료'); loadLeave(); })
             .catch(function (e) { toast(e.message); });
         });
       };
     });
     $('lvMine').querySelectorAll('[data-del]').forEach(function (b) {
       b.onclick = function () {
-        twoTap(b, '한 번 더', function () { call('apiLeaveDelEarn', token, b.dataset.del).then(function () { toast('삭제했습니다.'); loadLeave(); }).catch(function (e) { toast(e.message); }); });
+        twoTap(b, '한 번 더', function () { call('apiLeaveDelEarn', token, b.dataset.del).then(function () { toast('삭제 완료'); loadLeave(); }).catch(function (e) { toast(e.message); }); });
       };
     });
     $('lvMine').querySelectorAll('[data-ad]').forEach(function (b) {
       b.onclick = function () {
-        twoTap(b, '한 번 더', function () { call('apiLeaveAnnualDel', token, b.dataset.ad).then(function (d) { setLeave(d); toast('삭제했습니다.'); }).catch(function (e) { toast(e.message); }); });
+        twoTap(b, '한 번 더', function () { call('apiLeaveAnnualDel', token, b.dataset.ad).then(function (d) { setLeave(d); toast('삭제 완료'); }).catch(function (e) { toast(e.message); }); });
       };
     });
   }
@@ -1038,20 +1101,20 @@
   function renderReq() {
     var h = '<div class="card"><div class="lvhead"><button class="mini" id="lvRp">‹ 이전</button><b>' + ymText(lvReqMonth) + '</b><button class="mini" id="lvRn">다음 ›</button></div>' +
       '<div class="lvcal" id="lvRcal">' + monthGrid(lvReqMonth, 'req') + '</div>' +
-      '<div class="small" style="margin-top:8px">날짜를 누를 때마다 종일 → 오전 → 오후 → 해제. 숫자는 그날 휴가 확정 인원입니다.</div></div>' +
+      '<div class="small" style="margin-top:8px">누를 때마다 종일 → 오전 → 오후 → 해제 · 숫자: 휴가 확정 인원</div></div>' +
       '<div class="card"><h3>대휴 신청서</h3><div id="lvRsel"></div><div id="lvRnotes"></div>' +
-      '<label>사용할 대휴</label><div id="lvRalloc" class="muted">날짜를 고르면 기한이 빠른 대휴부터 자동으로 채워집니다.</div>' +
-      '<div style="margin-top:6px"><button class="mini" id="lvRman">' + (lvManual ? '자동으로 되돌리기' : '직접 고르기') + '</button></div><div id="lvRmanBox"></div>' +
+      '<label>사용 대휴</label><div id="lvRalloc" class="muted">기한 임박 대휴부터 자동 배정</div>' +
+      '<div style="margin-top:6px"><button class="mini" id="lvRman">' + (lvManual ? '자동으로 되돌리기' : '수동 배정') + '</button></div><div id="lvRmanBox"></div>' +
       '<label>사유</label><select class="in" id="lvRreason">' + lv.reasons.map(function (r) { return '<option>' + esc(r) + '</option>'; }).join('') + '</select>' +
-      '<label>메모 (선택)</label><textarea class="in" id="lvRmemo" style="min-height:70px" maxlength="300" placeholder="알리고 싶은 사유가 있으면 적어 주세요. 팀장만 봅니다."></textarea>' +
+      '<label>메모 (선택)</label><textarea class="in" id="lvRmemo" style="min-height:70px" maxlength="300" placeholder="사유 (선택, 팀장만 열람)"></textarea>' +
       '<label>업무 인수자 (선택)</label><select class="in" id="lvRho"><option value="">없음</option>' + lv.people.map(function (p) { return '<option>' + esc(p) + '</option>'; }).join('') + '</select>' +
-      '<div class="small" style="margin-top:8px">결재: 팀장 1명. 승인되면 휴가 달력에 표시됩니다.</div>' +
+      '<div class="small" style="margin-top:8px">승인자: 팀장 · 승인 시 달력 표시</div>' +
       '<button class="btn" id="lvRsubmit" disabled>신청서 제출</button><div class="err" id="lvRerr"></div></div>';
     $('lvReq').innerHTML = h;
     bindReqGrid();
     $('lvRp').onclick = function () { lvReqMonth = ymAdd(lvReqMonth, -1); ensureMonth(lvReqMonth, redrawReqGrid); redrawReqGrid(); };
     $('lvRn').onclick = function () { lvReqMonth = ymAdd(lvReqMonth, 1); ensureMonth(lvReqMonth, redrawReqGrid); redrawReqGrid(); };
-    $('lvRman').onclick = function () { lvManual = lvManual ? null : {}; $('lvRman').textContent = lvManual ? '자동으로 되돌리기' : '직접 고르기'; drawManual(); schedulePreview(); };
+    $('lvRman').onclick = function () { lvManual = lvManual ? null : {}; $('lvRman').textContent = lvManual ? '자동으로 되돌리기' : '수동 배정'; drawManual(); schedulePreview(); };
     $('lvRsubmit').onclick = submitReq;
     drawSel(); drawManual(); schedulePreview();
   }
@@ -1074,8 +1137,8 @@
     var days = selDays();
     $('lvRsel').innerHTML = days.length ? days.map(function (x) {
       return '<div class="lvday"><span>' + md(x.date) + '</span><select data-sd="' + x.date + '">' + ['종일', '오전', '오후'].map(function (p) {
-        return '<option' + (p === x.part ? ' selected' : '') + '>' + p + '</option>'; }).join('') + '</select><button class="mini" data-sx="' + x.date + '">빼기</button></div>';
-    }).join('') + '<div class="small" style="margin-top:6px">합계 ' + fmtH(days.reduce(function (s, x) { return s + (x.part === '종일' ? 8 : 4); }, 0)) + '</div>' : '<div class="muted">위 달력에서 쓸 날짜를 골라 주세요.</div>';
+        return '<option' + (p === x.part ? ' selected' : '') + '>' + p + '</option>'; }).join('') + '</select><button class="mini" data-sx="' + x.date + '">제외</button></div>';
+    }).join('') + '<div class="small" style="margin-top:6px">합계 ' + fmtH(days.reduce(function (s, x) { return s + (x.part === '종일' ? 8 : 4); }, 0)) + '</div>' : '<div class="muted">사용일 선택</div>';
     $('lvRsel').querySelectorAll('[data-sd]').forEach(function (s) { s.onchange = function () { lvSel[s.dataset.sd] = s.value; redrawReqGrid(); drawSel(); schedulePreview(); }; });
     $('lvRsel').querySelectorAll('[data-sx]').forEach(function (b) { b.onclick = function () { delete lvSel[b.dataset.sx]; redrawReqGrid(); drawSel(); schedulePreview(); }; });
   }
@@ -1083,10 +1146,10 @@
     var box = $('lvRmanBox');
     if (!lvManual) { box.innerHTML = ''; return; }
     var items = lv.ledger.items.filter(function (i) { return i.left > 0; });
-    box.innerHTML = '<div class="small" style="margin:6px 0">쓸 시간을 넣어 주세요 (1일 = 8시간, 0.5 단위).</div>' + (items.length ? items.map(function (i) {
+    box.innerHTML = '<div class="small" style="margin:6px 0">사용 시간 입력 (1일 = 8시간, 0.5 단위)</div>' + (items.length ? items.map(function (i) {
       return '<div class="lvday"><span>' + esc(i.label) + ' <span class="small">남음 ' + fmtH(i.left) + (i.exp ? ' · 기한 ' + md2(i.exp) : '') + '</span></span>' +
         '<input class="lvin" type="number" min="0" step="0.5" max="' + i.left + '" style="width:80px" data-mi="' + esc(i.id) + '" value="' + (lvManual[i.id] || '') + '"></div>';
-    }).join('') : '<div class="muted">남은 대휴가 없습니다.</div>');
+    }).join('') : '<div class="muted">잔여 대휴 없음</div>');
     box.querySelectorAll('[data-mi]').forEach(function (inp) {
       inp.oninput = function () { var v = parseFloat(inp.value); if (v > 0) lvManual[inp.dataset.mi] = v; else delete lvManual[inp.dataset.mi]; schedulePreview(); };
     });
@@ -1094,7 +1157,7 @@
   function schedulePreview() {
     clearTimeout(lvPrevTimer);
     var days = selDays();
-    if (!days.length) { lvPrev = null; $('lvRnotes').innerHTML = ''; $('lvRalloc').innerHTML = '<span class="muted">날짜를 고르면 기한이 빠른 대휴부터 자동으로 채워집니다.</span>'; $('lvRsubmit').disabled = true; return; }
+    if (!days.length) { lvPrev = null; $('lvRnotes').innerHTML = ''; $('lvRalloc').innerHTML = '<span class="muted">기한 임박 대휴부터 자동 배정</span>'; $('lvRsubmit').disabled = true; return; }
     $('lvRalloc').innerHTML = '<span class="muted">계산 중…</span>'; $('lvRsubmit').disabled = true;
     lvPrevTimer = setTimeout(function () {
       var sent = JSON.stringify(days);
@@ -1107,12 +1170,12 @@
   function drawPreview(p) {
     var n = '';
     p.days.forEach(function (d) {
-      if (d.count > 0) n += '<div class="lvnote' + (d.count >= p.warnAt ? '' : ' info') + '">' + md(d.date) + ' 현재 연차·대휴 포함 휴가 확정자가 ' + d.count + '명 있습니다. 참고하여 주시기 바랍니다.</div>';
+      if (d.count > 0) n += '<div class="lvnote' + (d.count >= p.warnAt ? '' : ' info') + '">' + md(d.date) + ' 당일 휴가 확정 ' + d.count + '명 (연차 포함)</div>';
       if (d.past) n += '<div class="lvnote info">' + md(d.date) + '은(는) 지난 날짜입니다.</div>';
     });
-    if (p.outOfPeriod) n += '<div class="lvnote">정해진 사용 기간 밖의 대휴가 들어 있습니다. 메모에 사유를 적어 주세요. 팀장 승인으로 허락됩니다.</div>';
-    if (p.summerSplit) n += '<div class="lvnote info">특별 부여분은 붙여 쓰는 것이 원칙입니다.</div>';
-    if (p.short > 0) n += '<div class="lvnote bad">보유 대휴가 ' + fmtH(p.short) + ' 모자랍니다.' + (lvManual ? ' 직접 고른 시간을 확인해 주세요.' : '') + '</div>';
+    if (p.outOfPeriod) n += '<div class="lvnote">사용 기간 외 대휴 포함 · 사유 입력 필요</div>';
+    if (p.summerSplit) n += '<div class="lvnote info">특별 부여분: 연속 사용 원칙</div>';
+    if (p.short > 0) n += '<div class="lvnote bad">잔여 대휴 ' + fmtH(p.short) + ' 부족' + (lvManual ? ' · 수동 배정 시간 확인' : '') + '</div>';
     $('lvRnotes').innerHTML = n;
     var byDate = {};
     p.alloc.forEach(function (a) { (byDate[a.date] = byDate[a.date] || []).push(esc(a.label) + ' ' + a.hours + 'h'); });
@@ -1126,7 +1189,7 @@
     $('lvRsubmit').disabled = true; $('lvRerr').textContent = '';
     call('apiLeaveSubmit', token, { days: selDays(), manual: lvManual, reason: $('lvRreason').value, memo: $('lvRmemo').value, handover: $('lvRho').value })
       .then(function (r) {
-        toast(r.status === '승인' ? '제출과 함께 승인되었습니다.' : '신청서를 제출했습니다. 팀장 승인을 기다립니다.');
+        toast(r.status === '승인' ? '제출·승인 완료' : '제출 완료 · 승인 대기');
         lvSel = {}; lvManual = null; lvPrev = null;
         loadLeave().then(function () { closeReq(); lvGo('mine'); });
       })
@@ -1206,13 +1269,14 @@
   function renderCal() {
     var h = '<div class="lvCalWrap"><div class="card"><div class="lvhead"><button class="mini" id="lvCp">‹ 이전</button><b id="lvCm">' + ymText(lvCalMonth) + '</b><button class="mini" id="lvCn">다음 ›</button></div>' +
       '<div class="lvflt" id="lvFlt"><button data-f="vac"' + (lvFlt.vac ? ' class="on"' : '') + '><i style="background:var(--blue)"></i>휴가</button>' +
+      (wkOff ? '' : '<button data-f="wk"' + (lvFlt.wk ? ' class="on"' : '') + '><i style="background:#7a4fc0"></i>근무</button>') +
       (scOff ? '' : '<button data-f="sch"' + (lvFlt.sch ? ' class="on"' : '') + '><i style="background:#c26a00"></i>일정</button>') + '</div>' +
       '<div class="lvcal" id="lvCgrid">' + monthGrid(lvCalMonth, 'cal') + '</div>' +
-      '<div class="small" style="margin-top:8px">휴가는 승인된 대휴와 연차의 이름만 표시합니다. 노란 칸은 휴가 ' + lv.warnAt + '명 이상인 날입니다.</div></div>' +
+      '<div class="small" style="margin-top:8px">휴가: 승인 건 이름만 표시 · 노란 칸: 휴가 ' + lv.warnAt + '명 이상</div></div>' +
       '<div class="card" id="lvCday"></div></div>';
     $('lvCal').innerHTML = h;
     function redraw() { $('lvCm').textContent = ymText(lvCalMonth); $('lvCgrid').innerHTML = monthGrid(lvCalMonth, 'cal'); bindCal(); drawDay(); }
-    function move(n) { lvCalMonth = ymAdd(lvCalMonth, n); redraw(); ensureMonth(lvCalMonth, function () { ensureSched(lvCalMonth, redraw); }); }
+    function move(n) { lvCalMonth = ymAdd(lvCalMonth, n); redraw(); ensureMonth(lvCalMonth, function () { ensureSched(lvCalMonth, function () { ensureWork(lvCalMonth, redraw); }); }); }
     $('lvCp').onclick = function () { move(-1); };
     $('lvCn').onclick = function () { move(1); };
     $('lvFlt').querySelectorAll('button').forEach(function (b) {
@@ -1225,17 +1289,26 @@
       var d = lvCalPick || lv.today, list = lvCalData[d] || [], pend = myPending()[d], sc = scData[d] || [];
       var h = '<h3>' + md(d) + (lv.holidays[d] ? ' · ' + esc(lv.holidays[d]) : '') + '</h3>';
       h += '<div class="schead">휴가 ' + countOn(d) + '명</div>' + (list.length ? '<div>' + list.map(function (x) { return esc(x.nick) + (x.part === '종일' ? '' : '(' + x.part + ')'); }).join(', ') + '</div>' : '<div class="muted">휴가자 없음</div>');
-      if (pend) h += '<div class="small" style="margin-top:6px">내 신청 대기 (' + esc(pend) + ')</div>';
+      if (pend) h += '<div class="small" style="margin-top:6px">승인 대기 (' + esc(pend) + ')</div>';
+      var wk = wkData[d] || [];
+      if (!wkOff) h += '<div class="schead" style="display:flex;justify-content:space-between;align-items:center">근무 ' + wk.length + '건' + (wkInfo && wkInfo.canEdit ? '<button class="mini" id="wkAdd">+ 근무 등록</button>' : '') + '</div>' +
+        (wk.length ? wk.map(wkRowHtml).join('') : '<div class="muted">근무 편성 없음</div>') + wkFormHtml(d);
       if (!scOff) h += '<div class="schead">일정 ' + sc.length + '건</div>' + (sc.length ? sc.map(scRowHtml).join('') : '<div class="muted">예정 업무 없음</div>');
       if (d >= lv.today) h += '<button class="btn" id="lvDayReq" style="margin-top:12px">이 날 대휴 신청</button>' +
         (!scOff && scInfo && scInfo.canAdd ? '<button class="btn gray" id="lvDaySc">이 날 예정 업무 등록</button>' : '');
       $('lvCday').innerHTML = h;
       bindScDel($('lvCday'));
+      if (!wkOff) bindWork($('lvCday'), d, function () { ensureWork(lvCalMonth, redraw); });
       if ($('lvDayReq')) $('lvDayReq').onclick = function () { lvReqMonth = d.slice(0, 7); ensureMonth(lvReqMonth, redrawReqGrid); redrawReqGrid(); openReq(); };
       if ($('lvDaySc')) $('lvDaySc').onclick = function () { go('tHome'); scOpenForm(d); };
     }
     bindCal(); drawDay();
-    ensureSched(lvCalMonth, function () { if ($('lvCgrid')) { if (scOff && $('lvFlt').querySelector('[data-f="sch"]')) renderCal(); else redraw(); } });
+    ensureSched(lvCalMonth, function () {
+      ensureWork(lvCalMonth, function () {
+        if (!$('lvCgrid')) return;
+        if ((scOff && $('lvFlt').querySelector('[data-f="sch"]')) || (wkOff && $('lvFlt').querySelector('[data-f="wk"]'))) renderCal(); else redraw();
+      });
+    });
   }
 
   // ----- 관리 (승인자·관리자) -----
@@ -1250,7 +1323,7 @@
   }
   function renderAdm() {
     var d = lvAdmData;
-    var subs = [['inbox', '승인 대기' + (d.inbox.length ? ' ' + d.inbox.length : '')], ['all', '인원별 잔여'], ['recent', '이번 달 등록']];
+    var subs = [['inbox', '승인 대기' + (d.inbox.length ? ' ' + d.inbox.length : '')], ['all', '인원별 잔여'], ['recent', '이번 달 등록'], ['ext', '기한 연장']];
     if (lvAdmSub === 'set') lvAdmSub = 'inbox';
     var h = '<div class="seg" id="lvAs" style="margin:0 0 10px">' + subs.map(function (s) { return '<button data-v="' + s[0] + '"' + (lvAdmSub === s[0] ? ' class="on"' : '') + '>' + s[1] + '</button>'; }).join('') +
       '<button data-v="reload">새로 고침</button></div><div id="lvAbody"></div>';
@@ -1258,7 +1331,7 @@
     document.querySelectorAll('#lvAs button').forEach(function (b) {
       b.onclick = function () { if (b.dataset.v === 'reload') { loadAdm(); return; } lvAdmSub = b.dataset.v; renderAdm(); };
     });
-    ({ inbox: admInbox, all: admAll, recent: admRecent })[lvAdmSub]();
+    ({ inbox: admInbox, all: admAll, recent: admRecent, ext: admExt })[lvAdmSub]();
   }
   function admInbox() {
     var d = lvAdmData;
@@ -1266,17 +1339,17 @@
       var cancel = r.status === '취소요청';
       return '<div class="card" data-ib="' + esc(r.id) + '"><div class="tt" style="display:flex;justify-content:space-between;gap:8px"><div class="name">' + esc(r.nick) + ' · ' + fmtH(r.hours) + '</div>' +
         '<span class="badge ' + (cancel ? 'over' : 'wait') + '">' + (cancel ? '취소 요청' : '승인 대기') + '</span></div>' +
-        r.days.map(function (x) { return '<div class="lvday"><span>' + md(x.date) + ' ' + x.part + '</span><span class="small">그날 확정 ' + x.count + '명</span></div>'; }).join('') +
+        r.days.map(function (x) { return '<div class="lvday"><span>' + md(x.date) + ' ' + x.part + '</span><span class="small">당일 휴가 확정 ' + x.count + '명</span></div>'; }).join('') +
         '<div class="small" style="margin-top:6px">사용 근거: ' + r.src.map(function (s) { return esc(s.label) + ' ' + s.hours + 'h'; }).join(', ') + '</div>' +
-        (r.out ? '<div class="lvnote">정해진 사용 기간 밖의 대휴 포함</div>' : '') +
+        (r.out ? '<div class="lvnote">사용 기간 외 대휴 포함</div>' : '') +
         '<div class="small">사유: ' + esc(r.reason) + (r.memo ? ' · 메모: ' + esc(r.memo) : '') + (r.handover ? ' · 인수자: ' + esc(r.handover) : '') + '</div>' +
-        '<div class="small">신청 후 남는 신청 가능: ' + fmtH(r.avail) + ' · 제출 ' + esc(r.at) + '</div>' +
+        '<div class="small">신청 후 가용: ' + fmtH(r.avail) + ' · 제출 ' + esc(r.at) + '</div>' +
         '<div class="lvbtns" style="margin-top:10px">' + (cancel ?
           '<button class="btn" data-act="cancelOk">취소 확인</button><button class="btn gray" data-act="cancelNo">유지</button>' :
           '<button class="btn" data-act="approve">승인</button><button class="btn gray" data-act="rejectOpen">반려</button>') + '</div>' +
-        '<div class="hide" data-rj><div class="chips" style="margin:6px 0">' + ['인원 중복', '업무 일정', '날짜 재조정 요청'].map(function (q) { return '<button class="chip" data-q="' + q + '">' + q + '</button>'; }).join('') + '</div>' +
+        '<div class="hide" data-rj><div class="chips" style="margin:6px 0">' + ['인원 중복', '업무 일정', '일정 변경 요청'].map(function (q) { return '<button class="chip" data-q="' + q + '">' + q + '</button>'; }).join('') + '</div>' +
         '<input class="in" data-rn placeholder="반려 사유 (필수)"><button class="btn" data-act="reject">반려 확정</button></div></div>';
-    }).join('') : '<div class="card muted">처리할 신청서가 없습니다.</div>';
+    }).join('') : '<div class="card muted">승인 대기 없음</div>';
     $('lvAbody').querySelectorAll('[data-ib]').forEach(function (card) {
       var id = card.dataset.ib, rj = card.querySelector('[data-rj]'), rn = card.querySelector('[data-rn]');
       card.querySelectorAll('[data-q]').forEach(function (q) { q.onclick = function () { rn.value = q.dataset.q; }; });
@@ -1285,7 +1358,7 @@
           var a = b.dataset.act;
           if (a === 'rejectOpen') { rj.classList.toggle('hide'); return; }
           b.disabled = true;
-          call('apiLeaveDecide', token, id, a, rn ? rn.value : '').then(function (s) { toast(s === '승인' ? '처리했습니다.' : s + ' 처리했습니다.'); loadAdm(); if (lv) loadLeave(); })
+          call('apiLeaveDecide', token, id, a, rn ? rn.value : '').then(function (s) { toast(s === '승인' ? '처리 완료' : s + ' 완료'); loadAdm(); if (lv) loadLeave(); })
             .catch(function (e) { toast(e.message); b.disabled = false; });
         };
       });
@@ -1304,11 +1377,11 @@
           $('lvAperson').innerHTML = '<div class="card"><h3>' + esc(p.nick) + ' 내역</h3>' + (p.ledger.items.length ? p.ledger.items.map(function (i) {
             var used = i.done + i.planned + i.pending;
             return '<div class="lvday"><span>' + esc(i.label) + ' <span class="small">발생 ' + fmtH(i.credit) + (used ? ' · 사용 ' + fmtH(used) : '') + (i.exp ? ' · 기한 ' + md2(i.exp) : '') + '</span></span>' +
-              '<span><span class="badge ' + (i.left > 0 ? 'ok' : 'wait') + '">' + (i.left > 0 ? '남음 ' + fmtH(i.left) : '다 씀') + '</span>' +
+              '<span><span class="badge ' + (i.left > 0 ? 'ok' : 'wait') + '">' + (i.left > 0 ? '잔여 ' + fmtH(i.left) : '소진') + '</span>' +
               (d.isAdmin && used === 0 ? ' <button class="mini" data-pd="' + esc(i.id) + '">삭제</button>' : '') + '</span></div>';
-          }).join('') : '<div class="muted">내역이 없습니다.</div>') + '</div>';
+          }).join('') : '<div class="muted">내역 없음</div>') + '</div>';
           $('lvAperson').querySelectorAll('[data-pd]').forEach(function (b) {
-            b.onclick = function () { twoTap(b, '한 번 더', function () { call('apiLeaveDelEarn', token, b.dataset.pd).then(function () { toast('삭제했습니다.'); tr.onclick(); }).catch(function (e) { toast(e.message); }); }); };
+            b.onclick = function () { twoTap(b, '한 번 더', function () { call('apiLeaveDelEarn', token, b.dataset.pd).then(function () { toast('삭제 완료'); tr.onclick(); }).catch(function (e) { toast(e.message); }); }); };
           });
         }).catch(function (e) { $('lvAperson').innerHTML = '<div class="card muted">' + esc(e.message) + '</div>'; });
       };
@@ -1316,16 +1389,16 @@
   }
   function admRecent() {
     var d = lvAdmData;
-    $('lvAbody').innerHTML = '<div class="card"><h3>이번 달 근무 등록</h3><div class="small" style="margin-bottom:6px">연장 인정 시간은 재량에 따라 고칠 수 있습니다. 주말근무는 1.5일 한 건으로 보입니다.</div>' +
+    $('lvAbody').innerHTML = '<div class="card"><h3>이번 달 근무 등록</h3><div class="small" style="margin-bottom:6px">연장 인정 시간 수정 가능 · 휴일근무는 1.5일 1건으로 표시</div>' +
       (d.recent.length ? '<table><tr><th>근무자</th><th>근무일</th><th>구분</th><th>인정</th><th></th></tr>' + d.recent.map(function (r) {
-        return '<tr><td>' + esc(r.nick) + '</td><td>' + md(r.day) + '</td><td>' + esc(r.src === '주말' ? '주말근무' : '연장 · ' + r.ot) + '<div class="small">' + esc(r.memo) + '</div></td><td>' +
+        return '<tr><td>' + esc(r.nick) + '</td><td>' + md(r.day) + '</td><td>' + esc(r.src === '주말' ? '휴일근무' : '연장 · ' + r.ot) + '<div class="small">' + esc(r.memo) + '</div></td><td>' +
           (r.src === '연장' ? '<input class="lvin" type="number" step="0.5" min="0.5" style="width:70px" data-cr="' + esc(r.id) + '" value="' + r.credit + '"><div class="small">실제 ' + esc(r.actual) + 'h</div>' : '12h') + '</td><td>' +
           (r.src === '연장' ? '<button class="mini" data-cs="' + esc(r.id) + '">저장</button>' : '') + '</td></tr>';
       }).join('') + '</table>' : '<div class="muted">이번 달 등록이 없습니다.</div>') + '</div>';
     $('lvAbody').querySelectorAll('[data-cs]').forEach(function (b) {
       b.onclick = function () {
         var v = $('lvAbody').querySelector('[data-cr="' + b.dataset.cs + '"]').value;
-        call('apiLeaveEditCredit', token, b.dataset.cs, v).then(function () { toast('인정 시간을 고쳤습니다.'); loadAdm(); }).catch(function (e) { toast(e.message); });
+        call('apiLeaveEditCredit', token, b.dataset.cs, v).then(function () { toast('저장 완료'); loadAdm(); }).catch(function (e) { toast(e.message); });
       };
     });
   }
@@ -1339,19 +1412,19 @@
       return '<option value="' + esc(u.id) + '"' + (u.id === s['승인자'] ? ' selected' : '') + '>' + esc(u.nick) + ' (' + esc(u.id) + ')</option>'; }).join('') + '</select>' +
       inp('강조인원', '같은 날 강조 인원', 'number') +
       '<label>' + esc(s.yearKey.replace('연말기한_', '')) + '년 대휴 기한 연장</label><input class="in" type="date" data-sk="yearExt" value="' + esc(s.yearExt) + '"' + ro + '>' +
-      '<div class="small">비워 두면 12/31까지. 연장은 전원 일괄 적용됩니다.</div>' +
+      '<div class="small">미입력 시 12/31 · 연장 시 전원 일괄 적용</div>' +
       '<label>연장 배율</label><div style="display:flex;gap:8px">' + ['배율_퇴근후', '배율_H스퀘어', '배율_기타'].map(function (k) {
-        return '<div style="flex:1"><div class="small">' + { '배율_퇴근후': '퇴근 후 작업', '배율_H스퀘어': 'H스퀘어 파견', '배율_기타': '그 외' }[k] + '</div><input class="in" type="number" step="0.1" data-sk="' + k + '" value="' + esc(s[k]) + '"' + ro + '></div>'; }).join('') + '</div></div>';
+        return '<div style="flex:1"><div class="small">' + { '배율_퇴근후': '퇴근 후 연장', '배율_H스퀘어': 'H스퀘어 파견', '배율_기타': '그 외' }[k] + '</div><input class="in" type="number" step="0.1" data-sk="' + k + '" value="' + esc(s[k]) + '"' + ro + '></div>'; }).join('') + '</div></div>';
     h += '<div class="card"><h3>특별 부여 (비공개)</h3><div class="small">대상자 본인에게는 「대휴」로만 보이고, 다른 직원·달력·알림에는 나오지 않습니다.</div>' +
       '<label>대상자</label><div>' + d.users.map(function (u) { return '<label class="chk"><input type="checkbox" data-tg="' + esc(u.id) + '"' + (tg.indexOf(u.id) >= 0 ? ' checked' : '') + ro + '>' + esc(u.nick) + '</label>'; }).join('') + '</div>' +
       inp('볼트부여일', '4개월 주기 부여일 (월-일, 쉼표)', 'text', '01-01,05-01,09-01') +
       '<label>자동 부여 시작일</label><input class="in" type="date" data-sk="볼트시작" value="' + esc(s['볼트시작']) + '"' + ro + '>' +
-      '<div class="small">이 날짜 이후의 부여일마다 1일씩 자동으로 들어갑니다. 기한은 다음 부여일 전날.</div>' +
-      '<div style="display:flex;gap:8px"><div style="flex:1"><label>여름 휴가 시작</label><input class="in" type="date" data-sk="여름시작" value="' + esc(s['여름시작']) + '"' + ro + '></div>' +
-      '<div style="flex:1"><label>여름 휴가 끝</label><input class="in" type="date" data-sk="여름끝" value="' + esc(s['여름끝']) + '"' + ro + '></div></div>' +
-      inp('여름일수', '여름 휴가 일수', 'number') +
-      (d.isAdmin ? '<button class="btn" id="lvSsave">설정 저장</button>' : '<div class="small" style="margin-top:8px">설정은 관리자만 바꿀 수 있습니다.</div>') + '</div>';
-    if (d.isAdmin) h += '<div class="card"><h3>기존 대장 이월</h3><div class="small">「전체 인원 대휴 관리대장」 개인 탭의 잔여 시간을 앱으로 한 번 옮깁니다. 기존 대장의 사용 예정분은 앱에서 다시 신청해야 하니, 숫자를 확인하고 넣어 주세요.</div>' +
+      '<div class="small">부여일마다 1일 자동 부여 · 기한: 다음 부여일 전일</div>' +
+      '<div style="display:flex;gap:8px"><div style="flex:1"><label>하계휴가 시작일</label><input class="in" type="date" data-sk="여름시작" value="' + esc(s['여름시작']) + '"' + ro + '></div>' +
+      '<div style="flex:1"><label>하계휴가 종료일</label><input class="in" type="date" data-sk="여름끝" value="' + esc(s['여름끝']) + '"' + ro + '></div></div>' +
+      inp('여름일수', '하계휴가 일수', 'number') +
+      (d.isAdmin ? '<button class="btn" id="lvSsave">설정 저장</button>' : '<div class="small" style="margin-top:8px">관리자 전용</div>') + '</div>';
+    if (d.isAdmin) h += '<div class="card"><h3>기존 대장 이월</h3><div class="small">관리대장 잔여 시간 이월 (사용 예정분은 앱에서 재신청)</div>' +
       '<label>이월 기한</label><input class="in" type="date" id="lvCexp" value="' + esc(s.prevExt || s.yearExt || '') + '">' +
       '<button class="btn gray" id="lvCload">기존 대장 불러오기</button><div id="lvClist"></div></div>';
     box.innerHTML = h;
@@ -1376,7 +1449,7 @@
           b.onclick = function () {
             var v = $('lvClist').querySelector('[data-cv="' + b.dataset.cg + '"]').value;
             b.disabled = true;
-            call('apiLeaveCarry', token, b.dataset.cg, v, $('lvCexp').value).then(function (nd) { lvAdmData = nd; toast('이월을 등록했습니다.'); b.parentNode.textContent = '등록됨 ' + v + 'h'; })
+            call('apiLeaveCarry', token, b.dataset.cg, v, $('lvCexp').value).then(function (nd) { lvAdmData = nd; toast('등록 완료'); b.parentNode.textContent = '등록됨 ' + v + 'h'; })
               .catch(function (e) { toast(e.message); b.disabled = false; });
           };
         });
@@ -1389,7 +1462,7 @@
     $('bBulk').disabled = true;
     call('apiBulkRegister', token, $('bulkText').value).then(function (out) {
       $('bulkOut').innerHTML = '<div class="muted" style="margin-bottom:6px">임시 비밀번호는 지금만 보입니다. 각자에게 전달해 주세요.</div>' +
-        '<table><tr><th>ID</th><th>닉네임</th><th>결과</th><th>임시 비번</th></tr>' +
+        '<table><tr><th>ID</th><th>닉네임</th><th>결과</th><th>임시 비밀번호</th></tr>' +
         out.map(function (r) { return '<tr><td>' + esc(r.id) + '</td><td>' + esc(r.nick) + '</td><td>' + esc(r.result) + '</td><td><b>' + esc(r.temp || '') + '</b></td></tr>'; }).join('') + '</table>';
       $('bulkText').value = '';
       loadUsers();
@@ -1401,7 +1474,7 @@
         list.map(function (u) {
           return '<tr><td>' + esc(u.id) + '<div class="small">' + (u.mail ? esc(u.mail) : '메일 없음') + '</div></td><td>' + esc(u.nick) + '</td><td>' + esc(u.role) + '</td><td class="small">' +
             (u.active ? (u.temp ? '첫 로그인 전' : '사용 중') : '중지') + '</td><td>' +
-            '<button class="mini" data-a="reset" data-id="' + esc(u.id) + '">비번 재발급</button> ' +
+            '<button class="mini" data-a="reset" data-id="' + esc(u.id) + '">비밀번호 재발급</button> ' +
             (u.mail && u.active ? '<button class="mini" data-a="mail" data-id="' + esc(u.id) + '">메일로 재발급</button> ' : '') +
             '<button class="mini" data-a="' + (u.active ? 'off' : 'on') + '" data-id="' + esc(u.id) + '">' + (u.active ? '중지' : '재사용') + '</button></td></tr>';
         }).join('') + '</table>';
@@ -1424,8 +1497,8 @@
     call('apiSendTemp', token, ids).then(function (out) {
       $('mailOut').innerHTML = out.length ? '<table><tr><th>ID</th><th>닉네임</th><th>결과</th></tr>' +
         out.map(function (r) { return '<tr><td>' + esc(r.id) + '</td><td>' + esc(r.nick) + '</td><td>' + esc(r.result) + '</td></tr>'; }).join('') + '</table>'
-        : '<div class="muted">보낼 사람이 없습니다. (첫 로그인 전 + 메일 있는 사람만)</div>';
-      if (ids.length) toast(out[0] ? out[0].nick + ': ' + out[0].result : '보낼 사람이 없습니다.');
+        : '<div class="muted">발송 대상 없음 (최초 로그인 전 · 메일 등록자)</div>';
+      if (ids.length) toast(out[0] ? out[0].nick + ': ' + out[0].result : '발송 대상 없음');
       loadUsers();
     }).catch(function (e) { toast(e.message); }).then(function () { btn.disabled = false; });
   }
@@ -1433,13 +1506,437 @@
     var to = $('mailTestTo').value.trim();
     if (!to) { toast('받을 주소를 넣어 주세요.'); return; }
     $('bMailTest').disabled = true;
-    call('apiTestMail', token, to).then(function () { toast('시험 메일을 보냈습니다. 받은편지함과 스팸함을 확인해 주세요.'); })
+    call('apiTestMail', token, to).then(function () { toast('시험 메일 발송 완료 · 받은편지함·스팸함 확인'); })
       .catch(function (e) { toast(e.message); }).then(function () { $('bMailTest').disabled = false; });
   };
   $('bMailAll').onclick = function () {
     var b = $('bMailAll');
     twoTap(b, '한 번 더 누르면 전원에게 보냄', function () { sendTemp([], b); });
   };
+
+  // ===================== v0.7 =====================
+  function offMsg(e) { return String(e && e.message).indexOf('알 수 없는 요청') >= 0; }
+  var OFF_TXT = '서버 업데이트(v0.7) 후 사용 가능';
+  /** 사진: 긴 변 maxPx로 줄여 JPEG data URL (용량 limit 이하가 될 때까지 품질 낮춤) */
+  function shrinkPhoto(file, maxPx, limit, cb) {
+    var rd = new FileReader();
+    rd.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var px = maxPx, q = 0.7, out = '';
+        for (var k = 0; k < 8; k++) {
+          var r = Math.min(1, px / Math.max(img.width, img.height)), c = document.createElement('canvas');
+          c.width = Math.round(img.width * r); c.height = Math.round(img.height * r);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          out = c.toDataURL('image/jpeg', q);
+          if (out.length <= limit) break;
+          if (q > 0.45) q -= 0.1; else px = Math.round(px * 0.8);
+        }
+        out.length <= limit ? cb(out) : toast('사진 용량 초과');
+      };
+      img.onerror = function () { toast('사진을 읽지 못함'); };
+      img.src = rd.result;
+    };
+    rd.readAsDataURL(file);
+  }
+
+  // ----- 근무 편성 (달력 「근무」) -----
+  var wkData = {}, wkRanges = [], wkOff = false, wkInfo = null, wkType = '휴일근무';
+  var WK_SHORT = { '휴일근무': '휴일', '대체근무': '대체', '파견': '파견' };
+  function ensureWork(ym, cb) {
+    if (wkOff) { cb(); return; }
+    var a = ym + '-01', b = dAdd(ymAdd(ym, 1) + '-01', -1);
+    if (wkRanges.some(function (r) { return r[0] <= a && r[1] >= b; })) { cb(); return; }
+    call('apiWorkList', token, a, b).then(function (r) { wkInfo = r; addWork(r.list, a, b); wkRanges.push([a, b]); cb(); })
+      .catch(function (e) { if (offMsg(e)) wkOff = true; cb(); });
+  }
+  function addWork(list, a, b) {
+    Object.keys(wkData).forEach(function (k) { if (k >= a && k <= b) delete wkData[k]; });
+    list.forEach(function (x) {
+      for (var d = x.from < a ? a : x.from; d <= x.to && d <= b; d = dAdd(d, 1)) (wkData[d] = wkData[d] || []).push(x);
+    });
+  }
+  function resetWork() { wkData = {}; wkRanges = []; }
+  function wkRowHtml(x) {
+    return '<div class="scrow"><div class="when">' + esc(x.from === x.to ? md(x.from) : md2(x.from) + '~' + md2(x.to)) + '</div><div class="tx"><span class="sctag tw">' + esc(x.type) + '</span>' + esc(x.who) +
+      (x.memo ? ' <span class="small">· ' + esc(x.memo) + '</span>' : '') + '</div>' +
+      (wkInfo && wkInfo.canEdit ? '<button class="mini" data-wd="' + esc(x.id) + '">삭제</button>' : '') + '</div>';
+  }
+  function wkFormHtml(d) {
+    if (!wkInfo || !wkInfo.canEdit) return '';
+    return '<div class="hide" id="wkForm" style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px"><b>근무 등록</b>' +
+      '<div class="seg" id="wkType">' + wkInfo.types.map(function (t) { return '<button data-v="' + esc(t) + '"' + (t === wkType ? ' class="on"' : '') + '>' + esc(t) + '</button>'; }).join('') + '</div>' +
+      '<div style="display:flex;gap:8px"><div style="flex:1"><label>시작일</label><input type="date" class="in" id="wkFrom" value="' + d + '"></div><div style="flex:1"><label>종료일</label><input type="date" class="in" id="wkTo" value="' + d + '"></div></div>' +
+      '<label>대상자</label><div id="wkWho">' + wkInfo.people.map(function (p) { return '<label class="chk"><input type="checkbox" value="' + esc(p.id) + '">' + esc(p.nick) + '</label>'; }).join('') + '</div>' +
+      '<label id="wkMemoL">' + (wkType === '파견' ? '파견지' : '메모 (선택)') + '</label><div class="chips' + (wkType === '파견' ? '' : ' hide') + '" id="wkPl" style="margin-bottom:6px">' +
+      wkInfo.places.map(function (p) { return '<button class="chip" data-pl="' + esc(p) + '">' + esc(p) + '</button>'; }).join('') + '</div>' +
+      '<input class="in" id="wkMemo" maxlength="100" placeholder="' + (wkType === '대체근무' ? '예: 09시 → 08시' : '') + '">' +
+      '<button class="btn" id="wkSave">등록</button><div class="err" id="wkErr"></div></div>';
+  }
+  function bindWork(box, d, after) {
+    box.querySelectorAll('[data-wd]').forEach(function (b) {
+      b.onclick = function () {
+        twoTap(b, '한 번 더 누르면 삭제', function () {
+          b.disabled = true;
+          call('apiWorkDel', token, b.dataset.wd).then(function () { toast('삭제 완료'); resetWork(); after(); }).catch(function (e) { toast(e.message); b.disabled = false; });
+        });
+      };
+    });
+    if (!$('wkForm')) return;
+    $('wkAdd').onclick = function () { $('wkForm').classList.toggle('hide'); };
+    $('wkType').querySelectorAll('button').forEach(function (b) {
+      b.onclick = function () {
+        wkType = b.dataset.v; setSeg('wkType', wkType);
+        $('wkPl').classList.toggle('hide', wkType !== '파견'); $('wkMemoL').textContent = wkType === '파견' ? '파견지' : '메모 (선택)';
+        $('wkMemo').placeholder = wkType === '대체근무' ? '예: 09시 → 08시' : '';
+      };
+    });
+    $('wkPl').querySelectorAll('[data-pl]').forEach(function (b) { b.onclick = function () { $('wkMemo').value = b.dataset.pl; }; });
+    $('wkSave').onclick = function () {
+      var ids = Array.prototype.map.call($('wkWho').querySelectorAll('input:checked'), function (c) { return c.value; });
+      $('wkSave').disabled = true; $('wkErr').textContent = '';
+      call('apiWorkAdd', token, { type: wkType, from: $('wkFrom').value, to: $('wkTo').value, ids: ids, memo: $('wkMemo').value })
+        .then(function () { toast('등록 완료'); resetWork(); after(); })
+        .catch(function (e) { $('wkErr').textContent = e.message; $('wkSave').disabled = false; });
+    };
+  }
+
+  // ----- 업무분류 -----
+  var cl = null, clView = 'run', clLast = null, clBulkData = null, clExIdx = 0;
+  document.querySelectorAll('#clSeg button').forEach(function (b) { b.onclick = function () { clView = b.dataset.v; setSeg('clSeg', clView); renderClass(); }; });
+  function loadClass() {
+    if (cl) { renderClass(); return; }
+    call('apiClassInit', token).then(function (d) {
+      cl = d;
+      $('clRevBtn').classList.toggle('hide', !d.canReview); $('clSpBtn').classList.toggle('hide', !d.canReview); $('clBulkBtn').classList.toggle('hide', !d.isAdmin);
+      if (d.pending && d.canReview) $('clRevBtn').textContent = '사례 검토 ' + d.pending;
+      renderClass();
+    }).catch(function (e) {
+      $('clBody').innerHTML = '<div class="card"><div class="muted" style="margin-bottom:10px">' + esc(offMsg(e) ? OFF_TXT : e.message) + '</div><a class="chip" data-link="old" href="' + esc(oldLink()) + '" target="_blank">기존 앱 열기</a></div>';
+    });
+  }
+  function oldLink() { var a = document.querySelector('a[data-link="old"]'); return a ? a.getAttribute('href') : '#'; }
+  function renderClass() { if (!cl) return; ({ run: clRun, rev: clRev, bulk: clBulk, space: clSpace })[clView](); }
+  function clRun() {
+    var ex = cl.examples[clExIdx % cl.examples.length];
+    $('clBody').innerHTML = '<div class="clWrap"><div class="card"><h3>업무 내용</h3>' +
+      '<textarea class="in" id="clIn" style="min-height:90px" placeholder="예: ' + esc(ex) + '"></textarea>' +
+      '<div id="clAsk"></div><button class="btn" id="clGo">분류</button><div class="err" id="clErr"></div>' +
+      '<div class="small" style="margin-top:8px">사례 ' + cl.caseCount + '건 기준' + (cl.ai ? ' · AI 보조' : '') + '</div></div>' +
+      '<div id="clOut"></div></div>';
+    $('clGo').onclick = function () { clDo($('clIn').value); };
+    $('clIn').addEventListener('keydown', function (e) { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) clDo($('clIn').value); });
+    if (clLast) clShow(clLast);
+  }
+  function clDo(text) {
+    text = String(text || '').trim();
+    if (!text) { $('clErr').textContent = '문장 입력 필요'; return; }
+    $('clGo').disabled = true; $('clErr').textContent = ''; $('clAsk').innerHTML = '';
+    call('apiClassify', token, text).then(function (r) { r.input = text; clLast = r; clExIdx++; clShow(r); })
+      .catch(function (e) { $('clErr').textContent = e.message; }).then(function () { if ($('clGo')) $('clGo').disabled = false; });
+  }
+  function clShow(r) {
+    if (r.ask) {
+      $('clAsk').innerHTML = '<div class="lvnote info" style="margin-top:8px">' + esc(r.ask) + '<input class="in" id="clAskIn" style="margin-top:6px" placeholder="예: 소음, 누수, 고장, 교체"></div>';
+      $('clAskIn').addEventListener('keydown', function (e) { if (e.key === 'Enter') { $('clIn').value = r.input + ' ' + $('clAskIn').value; clDo($('clIn').value); } });
+      $('clGo').textContent = '덧붙여 다시 분류';
+      $('clGo').onclick = function () { var a = $('clAskIn') ? $('clAskIn').value : ''; if (a) $('clIn').value = r.input + ' ' + a; clDo($('clIn').value); };
+    } else { $('clGo').textContent = '분류'; $('clGo').onclick = function () { clDo($('clIn').value); }; }
+    var pct = Math.round(r.conf * 100);
+    var h = '<div class="card clRes"><div class="small">분류 결과</div><div class="clCat">' + esc(r.cat || '분류 불가') + '</div>' +
+      '<div class="clBar"><i style="width:' + pct + '%;background:' + (pct >= 60 ? 'var(--green)' : pct >= 35 ? '#c26a00' : 'var(--red)') + '"></i></div>' +
+      '<div class="small">확신 ' + pct + '% · ' + esc(r.how === 'AI' ? 'AI 보조' : '사례 비교') + (r.space ? ' · 공간 ' + esc(r.space) + (r.spaceFixed ? ' (' + esc(r.spaceFixed) + ')' : '') : '') + '</div>' +
+      (r.reason ? '<div class="small">' + esc(r.reason) + '</div>' : '') +
+      (r.alt && r.alt.length ? '<div class="small">다른 후보: ' + r.alt.map(esc).join(', ') + '</div>' : '') +
+      (r.similar.length ? '<div class="schead">비슷한 사례</div>' + r.similar.map(function (s) { return '<div class="lvday"><span>' + esc(s.text) + '</span><span class="small">' + esc(s.cat) + '</span></div>'; }).join('') : '') +
+      '<div class="lvbtns" style="margin-top:12px" id="clFb"><button class="btn" data-fb="ok">맞음</button><button class="btn gray" data-fb="no">다른 분류</button></div>' +
+      '<div class="hide" id="clFix"><select class="in" id="clFixSel">' + cl.cats.map(function (c) { return '<option>' + esc(c.name) + '</option>'; }).join('') + '</select><button class="btn" id="clFixGo">정정 보내기</button></div></div>';
+    $('clOut').innerHTML = h;
+    if (r.judged) { $('clFb').innerHTML = '<div class="small">' + esc(r.judged) + '</div>'; return; }
+    $('clFb').querySelector('[data-fb="ok"]').onclick = function () { clFeed(r, true); };
+    $('clFb').querySelector('[data-fb="no"]').onclick = function () { $('clFix').classList.toggle('hide'); };
+    $('clFixGo').onclick = function () { clFeed(r, false, $('clFixSel').value); };
+  }
+  function clFeed(r, ok, cat) {
+    call('apiClassFeedback', token, r.logRow, ok, cat || '').then(function () {
+      r.judged = ok ? '확인 완료' : '정정 접수 · 사례 검토 대기'; toast(r.judged); clShow(r); if (!ok) { cl.pending++; }
+    }).catch(function (e) { toast(e.message); });
+  }
+  function clRev() {
+    $('clBody').innerHTML = '<div class="muted">불러오는 중…</div>';
+    call('apiClassReview', token).then(drawRev).catch(function (e) { $('clBody').innerHTML = '<div class="card muted">' + esc(e.message) + '</div>'; });
+  }
+  function drawRev(d) {
+    cl.pending = d.counts.wait; $('clRevBtn').textContent = '사례 검토' + (d.counts.wait ? ' ' + d.counts.wait : '');
+    function opts(sel) { return d.cats.map(function (c) { return '<option' + (c === sel ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join(''); }
+    var h = '<div class="stats" style="margin-bottom:10px"><div class="stat"><b>' + d.counts.wait + '</b><span>검토 대기</span></div><div class="stat"><b>' + d.counts.ok + '</b><span>승인 사례</span></div><div class="stat"><b>' + d.counts.drop + '</b><span>버림</span></div></div>';
+    h += '<div class="card"><h3>검토 대기</h3>' + (d.pending.length ? d.pending.map(function (p) {
+      return '<div class="lvrow" data-cr="' + p.row + '"><input class="in" data-ct value="' + esc(p.text) + '"><div style="display:flex;gap:8px;margin-top:6px;align-items:center"><select class="in" data-cc style="flex:1">' + opts(p.cat) + '</select>' +
+        '<button class="mini" data-ca="수정승인">승인</button><button class="mini" data-ca="버림">버림</button></div><div class="small">' + esc(p.src) + ' · ' + esc(p.by) + ' · ' + esc(p.at) + '</div></div>';
+    }).join('') : '<div class="muted">검토 대기 없음</div>') + '</div>';
+    h += '<div class="card"><h3>최근 승인</h3>' + d.recent.map(function (p) { return '<div class="lvday"><span>' + esc(p.text) + '</span><span class="small">' + esc(p.cat) + '</span></div>'; }).join('') + '</div>';
+    h += '<div class="card" id="clFails"><h3>분류 실패 기록</h3><div class="muted">불러오는 중…</div></div>';
+    $('clBody').innerHTML = '<div class="clGrid">' + h + '</div>';
+    $('clBody').querySelectorAll('[data-cr]').forEach(function (row) {
+      row.querySelectorAll('[data-ca]').forEach(function (b) {
+        b.onclick = function () {
+          b.disabled = true;
+          call('apiClassDecide', token, row.dataset.cr, b.dataset.ca, row.querySelector('[data-cc]').value, row.querySelector('[data-ct]').value)
+            .then(function (nd) { toast(b.dataset.ca === '버림' ? '버림 완료' : '승인 완료'); cl.caseCount = nd.counts.ok; drawRev(nd); })
+            .catch(function (e) { toast(e.message); b.disabled = false; });
+        };
+      });
+    });
+    call('apiClassFails', token).then(function (f) {
+      $('clFails').innerHTML = '<h3>분류 실패 기록</h3><div class="small" style="margin-bottom:6px">전체 ' + f.total + '건 중 오분류·확신 낮음</div>' + (f.list.length ? '<table><tr><th>입력</th><th>결과</th><th>판정</th></tr>' + f.list.map(function (x) {
+        return '<tr><td>' + esc(x.text) + '<div class="small">' + esc(x.who) + ' · ' + esc(x.at) + '</div></td><td>' + esc(x.cat || '-') + '<div class="small">' + Math.round(Number(x.conf) * 100) + '%</div></td><td>' + esc(x.judge || '-') + (x.fix ? '<div class="small">→ ' + esc(x.fix) + '</div>' : '') + '</td></tr>';
+      }).join('') + '</table>' : '<div class="muted">기록 없음</div>');
+    }).catch(function (e) { $('clFails').innerHTML = '<h3>분류 실패 기록</h3><div class="muted">' + esc(e.message) + '</div>'; });
+  }
+  function clBulk() {
+    $('clBody').innerHTML = '<div class="card"><h3>대량 검증</h3><div class="muted">1줄 1문장 · 최대 500줄 · AI 미사용</div>' +
+      '<textarea class="in" id="clBin" style="margin-top:10px" placeholder="업무일지 문장 붙여 넣기"></textarea><button class="btn" id="clBgo">일괄 분류</button></div><div id="clBout"></div>';
+    $('clBgo').onclick = function () {
+      $('clBgo').disabled = true;
+      call('apiClassBulk', token, $('clBin').value).then(function (d) { clBulkData = d; drawBulk(); })
+        .catch(function (e) { toast(e.message); }).then(function () { $('clBgo').disabled = false; });
+    };
+    if (clBulkData) drawBulk();
+  }
+  function drawBulk() {
+    var d = clBulkData;
+    var h = '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">결과 ' + d.list.length + '건</h3><span class="small" id="clBstat"></span></div>' +
+      '<div class="small" style="margin:6px 0">판정 기본값: 정상. 틀린 줄만 바꾸고 저장</div><table><tr><th>문장</th><th>결과</th><th>판정</th><th>정정</th></tr>' +
+      d.list.map(function (x, i) {
+        x.judge = x.judge || (x.cat ? '정상' : '불가');
+        return '<tr><td>' + esc(x.text) + '</td><td>' + esc(x.cat || '-') + '<div class="small">' + Math.round(x.conf * 100) + '%</div></td><td><select data-bj="' + i + '">' + ['정상', '오분류', '불가'].map(function (j) { return '<option' + (x.judge === j ? ' selected' : '') + '>' + j + '</option>'; }).join('') + '</select></td>' +
+          '<td><select data-bf="' + i + '"><option value="">-</option>' + d.cats.map(function (c) { return '<option' + (x.fix === c ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select></td></tr>';
+      }).join('') + '</table><button class="btn" id="clBsave">판정 저장</button><div id="clBres"></div></div>';
+    $('clBout').innerHTML = h;
+    function stat() { var ok = d.list.filter(function (x) { return x.judge === '정상'; }).length; $('clBstat').textContent = '정상 ' + Math.round(ok / d.list.length * 1000) / 10 + '%'; }
+    $('clBout').querySelectorAll('[data-bj]').forEach(function (s) { s.onchange = function () { d.list[s.dataset.bj].judge = s.value; stat(); }; });
+    $('clBout').querySelectorAll('[data-bf]').forEach(function (s) { s.onchange = function () { d.list[s.dataset.bf].fix = s.value; }; });
+    stat();
+    $('clBsave').onclick = function () {
+      $('clBsave').disabled = true;
+      call('apiClassBulkSave', token, d.list).then(function (r) {
+        $('clBres').innerHTML = '<div class="lvnote info" style="margin-top:10px">정상 ' + r.rate + '% (' + r.ok + '/' + r.total + ') · 사례 검토 대기 ' + r.added + '건 추가</div>' +
+          '<div class="small">최근 검증: ' + r.history.map(function (x) { return esc(x.at.slice(5)) + ' ' + esc(x.rate); }).join(' · ') + '</div>';
+        cl.pending += r.added;
+      }).catch(function (e) { toast(e.message); $('clBsave').disabled = false; });
+    };
+  }
+  function clSpace() {
+    var h = '<div class="card"><h3>공간 사전</h3><div class="small" style="margin-bottom:8px">분류는 공간 유형 기준 · 고정 위치는 AI 참고</div><table><tr><th>공간</th><th>별칭</th><th>고정 위치</th></tr>' +
+      cl.spaces.map(function (s) { return '<tr class="tap" data-sp="' + esc(s.name) + '" style="cursor:pointer"><td><b>' + esc(s.name) + '</b></td><td class="small">' + esc(s.alias) + '</td><td class="small">' + esc(s.fixed) + '</td></tr>'; }).join('') + '</table></div>' +
+      '<div class="card"><h3>추가·수정</h3><label>공간</label><input class="in" id="spN"><label>별칭 (쉼표)</label><input class="in" id="spA"><label>고정 위치</label><input class="in" id="spF" placeholder="예: 지하1층에만 있음"><button class="btn" id="spSave">저장</button></div>';
+    $('clBody').innerHTML = '<div class="clGrid">' + h + '</div>';
+    $('clBody').querySelectorAll('[data-sp]').forEach(function (tr) {
+      tr.onclick = function () { var s = cl.spaces.filter(function (x) { return x.name === tr.dataset.sp; })[0]; $('spN').value = s.name; $('spA').value = s.alias; $('spF').value = s.fixed; $('spN').focus(); };
+    });
+    $('spSave').onclick = function () {
+      call('apiClassSpaceSave', token, { name: $('spN').value, alias: $('spA').value, fixed: $('spF').value }).then(function (d) { cl.spaces = d.spaces; toast('저장 완료'); clSpace(); }).catch(function (e) { toast(e.message); });
+    };
+  }
+
+  // ----- 자료 (PC 3단: 분류 / 목록 / 상세) -----
+  var dc = null, dcSel = { cat: '', sub: '' }, dcPick = '', dcShowOld = false, DC_FAV = 'fa_docfav';
+  function dcFav() { try { return JSON.parse(localStorage.getItem(DC_FAV) || '{}'); } catch (e) { return {}; } }
+  function dcFavSet(id) { var f = dcFav(); if (f[id]) delete f[id]; else f[id] = 1; try { localStorage.setItem(DC_FAV, JSON.stringify(f)); } catch (e) {} }
+  function loadDocs() {
+    if (dc) { renderDocs(); return; }
+    call('apiDocsList', token).then(function (d) { dc = d; renderDocs(); })
+      .catch(function (e) { $('dcList').innerHTML = '<div class="card"><div class="muted" style="margin-bottom:10px">' + esc(offMsg(e) ? OFF_TXT : e.message) + '</div><a class="chip" href="' + esc(oldLink()) + '" target="_blank">기존 앱 열기</a></div>'; });
+  }
+  $('dcQ').addEventListener('input', function () { if (dc) renderDocs(); });
+  function renderDocs() {
+    var fav = dcFav(), q = $('dcQ').value.trim().toLowerCase();
+    var cnt = {};
+    dc.list.forEach(function (x) { if (x.old && !dcShowOld) return; cnt[x.cat] = (cnt[x.cat] || 0) + 1; cnt[x.cat + '|' + x.sub] = (cnt[x.cat + '|' + x.sub] || 0) + 1; });
+    var favN = dc.list.filter(function (x) { return fav[x.id]; }).length;
+    var t = '<div class="dcT' + (!dcSel.cat ? ' on' : '') + '" data-c="" data-s="">전체</div>' +
+      '<div class="dcT' + (dcSel.cat === '★' ? ' on' : '') + '" data-c="★" data-s="">★ 즐겨찾기 <span>' + favN + '</span></div>';
+    dc.cats.forEach(function (c) {
+      t += '<div class="dcT' + (dcSel.cat === c && !dcSel.sub ? ' on' : '') + '" data-c="' + esc(c) + '" data-s="">' + esc(c) + ' <span>' + (cnt[c] || 0) + '</span></div>';
+      if (dcSel.cat === c) dc.subs.forEach(function (s) { if (cnt[c + '|' + s]) t += '<div class="dcT sub' + (dcSel.sub === s ? ' on' : '') + '" data-c="' + esc(c) + '" data-s="' + esc(s) + '">' + esc(s) + ' <span>' + cnt[c + '|' + s] + '</span></div>'; });
+    });
+    t += '<label class="chk" style="margin-top:10px"><input type="checkbox" id="dcOld"' + (dcShowOld ? ' checked' : '') + '>구자료 포함</label>';
+    if (dc.canEdit) t += '<button class="btn gray" id="dcNew" style="margin-top:8px">+ 자료 등록</button>';
+    $('dcTree').innerHTML = t;
+    $('dcTree').querySelectorAll('.dcT').forEach(function (el) { el.onclick = function () { dcSel = { cat: el.dataset.c, sub: el.dataset.s }; renderDocs(); }; });
+    $('dcOld').onchange = function () { dcShowOld = $('dcOld').checked; renderDocs(); };
+    if ($('dcNew')) $('dcNew').onclick = function () { dcForm(null); };
+    var rows = dc.list.filter(function (x) {
+      if (x.old && !dcShowOld) return false;
+      if (dcSel.cat === '★') { if (!fav[x.id]) return false; }
+      else if (dcSel.cat && (x.cat !== dcSel.cat || (dcSel.sub && x.sub !== dcSel.sub))) return false;
+      var hay = (x.name + ' ' + x.cat + ' ' + x.sub + ' ' + x.loc).toLowerCase();
+      return !q || q.split(/\s+/).every(function (w) { return hay.indexOf(w) >= 0; });
+    });
+    $('dcList').innerHTML = rows.map(function (x) {
+      return '<div class="row tap dcR' + (x.id === dcPick ? ' on' : '') + '" data-id="' + esc(x.id) + '"><div><div class="name">' + (fav[x.id] ? '★ ' : '') + esc(x.name) + (x.old ? ' <span class="badge wait">구자료</span>' : '') + '</div>' +
+        '<div class="small">' + esc([x.cat, x.sub].filter(Boolean).join(' · ')) + '</div></div><div class="qty small">' + esc(x.ver) + (x.loc ? '<div>' + esc(x.loc) + '</div>' : '') + '</div></div>';
+    }).join('') || '<div class="card muted">검색 결과 없음</div>';
+    $('dcList').querySelectorAll('.dcR').forEach(function (el) { el.onclick = function () { dcPick = el.dataset.id; renderDocs(); dcDetail(); }; });
+    if (window.innerWidth >= 900) dcDetail();
+  }
+  function dcPreview(link) {
+    var m = String(link).match(/drive\.google\.com\/file\/d\/([\w-]+)/) || String(link).match(/[?&]id=([\w-]+)/);
+    if (m) return 'https://drive.google.com/file/d/' + m[1] + '/preview';
+    m = String(link).match(/docs\.google\.com\/(document|spreadsheets|presentation)\/d\/([\w-]+)/);
+    return m ? 'https://docs.google.com/' + m[1] + '/d/' + m[2] + '/preview' : '';
+  }
+  function dcDetail() {
+    var x = dc.list.filter(function (y) { return y.id === dcPick; })[0], box = $('dcDetail');
+    if (!x) { box.innerHTML = '<div class="muted">자료 선택</div>'; box.classList.remove('open'); $('dcDim').classList.add('hide'); return; }
+    var fav = dcFav(), same = dc.list.filter(function (y) { return y.name === x.name && y.id !== x.id; });
+    var pv = x.link ? dcPreview(x.link) : '';
+    box.innerHTML = '<div class="lvReqHead dcHead"><b>자료 상세</b><button class="mini" id="dcClose">닫기</button></div>' +
+      '<h3>' + esc(x.name) + '</h3><div class="small">' + esc([x.cat, x.sub, x.ver].filter(Boolean).join(' · ')) + '</div>' +
+      (x.loc ? '<div class="lvnote info" style="margin-top:8px">보관 위치: <b>' + esc(x.loc) + '</b></div>' : '') +
+      (x.memo ? '<div class="small" style="margin-top:6px">' + esc(x.memo) + '</div>' : '') +
+      (pv ? '<iframe class="dcPv" src="' + esc(pv) + '" loading="lazy"></iframe>' : '') +
+      '<div class="lvbtns" style="margin-top:10px">' + (x.link ? '<a class="btn" style="text-decoration:none;text-align:center;color:var(--ink)" href="' + esc(x.link) + '" target="_blank" rel="noopener">열기</a>' : '') +
+      '<button class="btn gray" id="dcFavB">' + (fav[x.id] ? '★ 즐겨찾기 해제' : '☆ 즐겨찾기') + '</button>' + (dc.canEdit ? '<button class="btn gray" id="dcEdit">수정</button>' : '') + '</div>' +
+      (same.length ? '<div class="schead">다른 버전</div>' + same.map(function (s) { return '<div class="lvday tap" data-ov="' + esc(s.id) + '" style="cursor:pointer"><span>' + esc(s.ver || '-') + (s.old ? ' (구자료)' : '') + '</span><span class="small">' + esc(s.at.slice(0, 10)) + '</span></div>'; }).join('') : '');
+    if (window.innerWidth < 900) { box.classList.add('open'); $('dcDim').classList.remove('hide'); }
+    $('dcClose').onclick = dcCloseDetail;
+    $('dcFavB').onclick = function () { dcFavSet(x.id); renderDocs(); dcDetail(); };
+    if ($('dcEdit')) $('dcEdit').onclick = function () { dcForm(x); };
+    box.querySelectorAll('[data-ov]').forEach(function (el) { el.onclick = function () { dcPick = el.dataset.ov; renderDocs(); dcDetail(); }; });
+  }
+  function dcCloseDetail() { $('dcDetail').classList.remove('open'); $('dcDim').classList.add('hide'); }
+  $('dcDim').onclick = dcCloseDetail;
+  function dcForm(x) {
+    x = x || { cat: dcSel.cat && dcSel.cat !== '★' ? dcSel.cat : dc.cats[0], sub: dcSel.sub || '', name: '', ver: '', loc: '', link: '', old: false, memo: '' };
+    var box = $('dcDetail');
+    box.innerHTML = '<div class="lvReqHead dcHead"><b>' + (x.id ? '자료 수정' : '자료 등록') + '</b><button class="mini" id="dcClose">닫기</button></div>' +
+      '<label>대분류</label><select class="in" id="dfC">' + dc.cats.map(function (c) { return '<option' + (c === x.cat ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select>' +
+      '<label>중분류</label><select class="in" id="dfS"><option value="">-</option>' + dc.subs.map(function (c) { return '<option' + (c === x.sub ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select>' +
+      '<label>자료명</label><input class="in" id="dfN" value="' + esc(x.name) + '">' +
+      '<div style="display:flex;gap:8px"><div style="flex:1"><label>버전</label><input class="in" id="dfV" value="' + esc(x.ver) + '"></div><div style="flex:1"><label>위치</label><input class="in" id="dfL" value="' + esc(x.loc) + '" placeholder="창고·캐비닛 번호"></div></div>' +
+      '<label>링크 (드라이브)</label><input class="in" id="dfK" value="' + esc(x.link) + '" placeholder="https://drive.google.com/…">' +
+      '<label>메모</label><input class="in" id="dfM" value="' + esc(x.memo) + '"><label class="chk"><input type="checkbox" id="dfO"' + (x.old ? ' checked' : '') + '>구자료</label>' +
+      '<button class="btn" id="dfSave">저장</button>' + (x.id ? '<button class="btn gray" id="dfDel">삭제</button>' : '') + '<div class="err" id="dfErr"></div>';
+    if (window.innerWidth < 900) { box.classList.add('open'); $('dcDim').classList.remove('hide'); }
+    $('dcClose').onclick = dcCloseDetail;
+    $('dfSave').onclick = function () {
+      call('apiDocsSave', token, { id: x.id || '', cat: $('dfC').value, sub: $('dfS').value, name: $('dfN').value, ver: $('dfV').value, loc: $('dfL').value, link: $('dfK').value, old: $('dfO').checked, memo: $('dfM').value })
+        .then(function (d) { dc = d; toast('저장 완료'); if (!x.id) dcPick = ''; renderDocs(); dcDetail(); }).catch(function (e) { $('dfErr').textContent = e.message; });
+    };
+    if ($('dfDel')) $('dfDel').onclick = function () { var b = $('dfDel'); twoTap(b, '한 번 더 누르면 삭제', function () { call('apiDocsDel', token, x.id).then(function (d) { dc = d; dcPick = ''; toast('삭제 완료'); renderDocs(); dcDetail(); }).catch(function (e) { toast(e.message); }); }); };
+  }
+
+  // ----- 자재: 용도·사진 매칭, 구매 중단 숨김, 관리 외 자재 -----
+  var sxInfo = {}, sxOff = false, sxCan = false, sxExtra = null, sxMatchOnlyTodo = true, sxPending = '';
+  function loadStockInfo() {
+    call('apiStockInfo', token).then(function (r) { sxInfo = r.info || {}; sxCan = r.canEdit; renderStock(); })
+      .catch(function (e) { if (offMsg(e)) sxOff = true; });
+  }
+  function sxOf(no) { return sxInfo[String(no)] || {}; }
+  function renderExtra() {
+    $('stockStats').classList.add('hide');
+    if (sxOff) { $('stockList').innerHTML = '<div class="card muted">' + OFF_TXT + '</div>'; $('stockInfo').textContent = ''; return; }
+    if (!sxExtra) {
+      $('stockList').innerHTML = '<div class="muted">불러오는 중…</div>';
+      call('apiExtraList', token).then(function (d) { sxExtra = d; renderExtra(); }).catch(function (e) { if (offMsg(e)) sxOff = true; $('stockList').innerHTML = '<div class="card muted">' + esc(offMsg(e) ? OFF_TXT : e.message) + '</div>'; });
+      return;
+    }
+    var q = $('stockQ').value.trim().toLowerCase();
+    var list = sxExtra.list.filter(function (x) { return !q || (x.name + ' ' + x.loc + ' ' + x.memo).toLowerCase().indexOf(q) >= 0; });
+    $('stockInfo').textContent = '관리 외 자재 ' + sxExtra.list.length + '건 · 장부 미포함 (잉여·외부 자금·오구매 보관품)';
+    $('stockList').innerHTML = (sxExtra.canEdit ? '<button class="btn gray" id="exNew" style="margin:0 0 10px">+ 관리 외 자재 등록</button><div id="exForm"></div>' : '') +
+      (list.map(function (x) {
+        return '<div class="row tap" data-ex="' + esc(x.id) + '"><div style="display:flex;gap:10px">' + (x.photo ? '<img class="sxTh" src="' + esc(x.photo) + '" alt="">' : '') + '<div><div class="name">' + esc(x.name) + '</div><div class="small">' + esc([x.loc, x.buy ? '구매 요청처 ' + x.buy : '', x.memo].filter(Boolean).join(' · ')) + '</div></div></div>' +
+          '<div class="qty"><div class="big">' + esc(x.qty || '–') + '</div><div class="small">' + esc(x.unit) + '</div></div></div>';
+      }).join('') || '<div class="muted">등록 내역 없음</div>');
+    if ($('exNew')) $('exNew').onclick = function () { exForm(null); };
+    if (sxExtra.canEdit) $('stockList').querySelectorAll('[data-ex]').forEach(function (el) {
+      el.onclick = function () { exForm(sxExtra.list.filter(function (x) { return x.id === el.dataset.ex; })[0]); };
+    });
+  }
+  function exForm(x) {
+    x = x || { name: '', qty: '', unit: '', loc: '', buy: '', memo: '', photo: '' };
+    var newPhoto = '';
+    $('exForm').innerHTML = '<div class="card"><h3>' + (x.id ? '관리 외 자재 수정' : '관리 외 자재 등록') + '</h3><label>품명</label><input class="in" id="exN" value="' + esc(x.name) + '">' +
+      '<div style="display:flex;gap:8px"><div style="flex:1"><label>수량</label><input class="in" id="exQ" value="' + esc(x.qty) + '"></div><div style="flex:1"><label>단위</label><input class="in" id="exU" value="' + esc(x.unit) + '"></div></div>' +
+      '<label>보관 위치</label><input class="in" id="exL" value="' + esc(x.loc) + '" placeholder="예: 창고 랙 최상층"><label>구매 요청처 (선택)</label><input class="in" id="exB" value="' + esc(x.buy) + '">' +
+      '<label>메모</label><input class="in" id="exM" value="' + esc(x.memo) + '"><label>사진</label><img class="sxPh' + (x.photo ? '' : ' hide') + '" id="exP" src="' + esc(x.photo) + '" alt=""><label class="mini fileBtn" for="exF">📷 사진 촬영·선택</label><input type="file" accept="image/*" capture="environment" id="exF" class="fileIn">' +
+      '<button class="btn" id="exSave">저장</button>' + (x.id ? '<button class="btn gray" id="exDel">삭제</button>' : '') + '<div class="err" id="exErr"></div></div>';
+    $('exForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('exF').onchange = function () { var f = $('exF').files[0]; if (f) shrinkPhoto(f, 480, 29000, function (u) { newPhoto = u; $('exP').src = u; $('exP').classList.remove('hide'); }); };
+    $('exSave').onclick = function () {
+      $('exSave').disabled = true;
+      call('apiExtraSave', token, { id: x.id || '', name: $('exN').value, qty: $('exQ').value, unit: $('exU').value, loc: $('exL').value, buy: $('exB').value, memo: $('exM').value, photo: newPhoto })
+        .then(function (d) { sxExtra = d; toast('저장 완료'); renderExtra(); }).catch(function (e) { $('exErr').textContent = e.message; $('exSave').disabled = false; });
+    };
+    if ($('exDel')) $('exDel').onclick = function () { var b = $('exDel'); twoTap(b, '한 번 더 누르면 삭제', function () { call('apiExtraDel', token, x.id).then(function (d) { sxExtra = d; toast('삭제 완료'); renderExtra(); }).catch(function (e) { toast(e.message); }); }); };
+  }
+  function renderMatch() {
+    $('stockStats').classList.remove('hide');
+    if (sxOff) { $('stockList').innerHTML = '<div class="card muted">' + OFF_TXT + '</div>'; return; }
+    var live = stock.filter(function (it) { return !sxOf(it.no).stop; });
+    var done = live.filter(function (it) { return sxOf(it.no).matched; }).length;
+    var stopN = stock.length - live.length;
+    $('stockStats').innerHTML = '<div class="stat"><b>' + done + '/' + live.length + '</b><span>매칭 완료</span></div><div class="stat"><b>' + (live.length ? Math.round(done / live.length * 100) : 0) + '%</b><span>진행률</span></div><div class="stat"><b>' + stopN + '</b><span>구매 중단(숨김)</span></div>';
+    var q = $('stockQ').value.trim().toLowerCase(), words = q ? q.split(/\s+/) : [];
+    var list = stock.filter(function (it) {
+      var s = sxOf(it.no);
+      if (sxMatchOnlyTodo && (s.matched || s.stop)) return false;
+      var hay = (it.name + ' ' + it.field + ' ' + it.spec + ' ' + it.cat + ' ' + (s.use || '')).toLowerCase();
+      return words.every(function (w) { return hay.indexOf(w) >= 0; });
+    });
+    $('stockInfo').innerHTML = '<label class="chk"><input type="checkbox" id="mtTodo"' + (sxMatchOnlyTodo ? ' checked' : '') + '>미완료만</label> ' + list.length + '개 · 품목을 눌러 사진·용도 입력';
+    $('mtTodo').onchange = function () { sxMatchOnlyTodo = $('mtTodo').checked; renderMatch(); };
+    $('stockList').innerHTML = list.slice(0, 150).map(function (it) {
+      var s = sxOf(it.no);
+      return '<div class="row tap" data-no="' + esc(it.no) + '"><div><div class="name">' + esc(it.field || it.name) + '</div><div class="small">' + esc(it.name) + ' · ' + esc(it.vendor) + ' #' + esc(it.num || it.no) + '</div>' +
+        '<div class="small">' + (s.use ? '용도: ' + esc(s.use) : '용도 미입력') + ' · ' + (s.photo ? '사진 있음' : '사진 없음') + '</div></div>' +
+        '<div class="qty"><span class="badge ' + (s.stop ? 'wait' : s.matched ? 'ok' : 'short') + '">' + (s.stop ? '구매 중단' : s.matched ? '매칭 완료' : '미완료') + '</span></div></div>';
+    }).join('') || '<div class="muted">미완료 없음</div>';
+    $('stockList').querySelectorAll('.row.tap').forEach(function (el) { el.onclick = function () { openItem(el.dataset.no); }; });
+  }
+  function fillItemInfo(no) {
+    $('iInfo').classList.add('hide'); $('iX').classList.add('hide');
+    if (sxOff) return;
+    call('apiItemInfo', token, no).then(function (x) {
+      if (!curItem || String(curItem.no) !== String(no)) return;
+      $('iInfo').classList.toggle('hide', !(x.use || x.photo || x.first || x.stop));
+      $('iPhoto').classList.toggle('hide', !x.photo); if (x.photo) $('iPhoto').src = x.photo;
+      $('iUse').innerHTML = (x.use ? '<b>용도</b> ' + esc(x.use) : '') + (x.first ? ' <span class="badge over">아이마켓 재고 우선 소진</span>' : '') + (x.stop ? ' <span class="badge wait">구매 중단</span>' : '');
+      if (isMgr()) {
+        $('iX').classList.remove('hide');
+        $('ixUse').value = x.use || ''; $('ixStop').checked = x.stop; $('ixFirst').checked = x.first;
+        $('ixP').classList.toggle('hide', !x.photo); $('ixP').src = x.photo || ''; sxPending = '';
+        $('ixState').textContent = x.matched ? '매칭 완료 ' + x.matched : '매칭 미완료 (용도 + 사진 필요)';
+      }
+    }).catch(function (e) { if (offMsg(e)) sxOff = true; });
+  }
+  $('ixF').onchange = function () { var f = $('ixF').files[0]; if (f) shrinkPhoto(f, 640, 47000, function (u) { sxPending = u; $('ixP').src = u; $('ixP').classList.remove('hide'); }); };
+  $('ixSave').onclick = function () {
+    if (!curItem) return;
+    var no = curItem.no;
+    $('ixSave').disabled = true;
+    call('apiStockInfoSave', token, no, { use: $('ixUse').value, photo: sxPending, stop: $('ixStop').checked, first: $('ixFirst').checked }).then(function (x) {
+      sxInfo[String(no)] = { use: x.use, photo: !!x.photo, stop: x.stop, first: x.first, matched: x.matched };
+      toast(x.matched ? '매칭 완료' : '저장 완료'); fillItemInfo(no); renderStock();
+    }).catch(function (e) { toast(e.message); }).then(function () { $('ixSave').disabled = false; });
+  };
+
+  // ----- 대휴 기한 연장 (승인 관리, 우디 팀장) -----
+  function admExt() {
+    var s = lvAdmData.settings;
+    $('lvAbody').innerHTML = '<div class="card"><h3>대휴 기한 연장</h3><div class="small">미입력 시 12/31 · 연장 시 전원 일괄 적용</div>' +
+      '<label>' + esc(s.prevKey.replace('연말기한_', '')) + '년분 기한</label><input class="in" type="date" id="exPrev" value="' + esc(s.prevExt) + '">' +
+      '<label>' + esc(s.yearKey.replace('연말기한_', '')) + '년분 기한</label><input class="in" type="date" id="exYear" value="' + esc(s.yearExt) + '">' +
+      '<button class="btn" id="exSaveExt">저장</button></div>';
+    $('exSaveExt').onclick = function () {
+      $('exSaveExt').disabled = true;
+      call('apiLeaveSettings', token, { yearKey: s.yearKey, yearExt: $('exYear').value, prevKey: s.prevKey, prevExt: $('exPrev').value })
+        .then(function (nd) { lvAdmData = nd; toast('저장 완료'); admExt(); loadLeave(); })
+        .catch(function (e) { toast(e.message); $('exSaveExt').disabled = false; });
+    };
+  }
 </script>
 </body>
 </html>
