@@ -72,6 +72,17 @@
   nav button { flex: 1; border: 0; background: none; font-size: 11px; color: var(--sub); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
   nav button i { font-style: normal; font-size: 20px; }
   nav button.on { color: var(--ink); font-weight: 700; }
+  /* 시설팀 인턴(AI 에이전트) 캐릭터 */
+  .inCard { display: flex; gap: 12px; align-items: flex-start; }
+  .inAv { width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--ink); flex: none; background: var(--y); }
+  .inName { font-weight: 800; font-size: 15px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .inTag { background: var(--ink); color: var(--y); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+  .inOn { font-size: 12px; color: var(--sub); font-weight: 400; }
+  .inOn::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #1db954; margin-right: 4px; vertical-align: 1px; }
+  .inMsg { margin-top: 6px; background: #fff6bf; border: 1.5px solid var(--ink); border-radius: 4px 14px 14px 14px; padding: 9px 12px; font-size: 14px; line-height: 1.5; }
+  .inHello { width: 112px; height: 112px; border-radius: 50%; border: 2px solid var(--ink); display: block; margin: 0 auto 14px; background: var(--y); }
+  .toast { display: flex; align-items: center; gap: 8px; }
+  .toast img { width: 24px; height: 24px; border-radius: 50%; flex: none; }
   .toast { position: fixed; left: 50%; bottom: 140px; transform: translateX(-50%); background: rgba(0,0,0,.8); color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px; z-index: 9; }
   .pcOnly { display: none; }
   .me .right { flex: 1; display: flex; justify-content: space-between; align-items: center; }
@@ -101,7 +112,7 @@
     .row.tap:hover { box-shadow: 0 0 0 2px var(--ink) inset; }
     #homeCard { display: none; } /* 휴대폰 홈 화면 설정은 PC에서 숨김 */
     #tHome .pad, #tAdmin .pad { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
-    #tHome .pad > .search { grid-column: 1 / -1; }
+    #tHome .pad > .search, #tHome .pad > #inCard { grid-column: 1 / -1; }
     #tHome .pad > .card, #tAdmin .pad > .card { margin: 0 !important; }
     .toast { bottom: 40px; }
     /* 자재 1개 화면: PC는 가운데 창으로 */
@@ -219,6 +230,7 @@
   .calkey span::before { content: ""; display: inline-block; width: 4px; height: 12px; margin-right: 5px; vertical-align: -2px; background: var(--c); }
   .calkey span.dot::before { background: none; border-left: 3px dotted var(--ink); width: 0; }
   /* v0.8 예정 업무 */
+  @media (max-width: 599px) { .scrow .when { min-width: 66px; max-width: 70px; font-size: 12px; line-height: 1.4; } }
   .scrow .ck { flex: none; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--ink); background: #fff; font-size: 14px; line-height: 1; padding: 0; }
   .scrow.sdone .ck { background: var(--ink); color: var(--y); }
   .scrow.sdone .tx .main, .scrow.sdone .when { color: #9a9a94; text-decoration: line-through; }
@@ -305,6 +317,7 @@
 <!-- 로그인 -->
 <section id="vLogin" class="center hide">
   <div class="box">
+    <img class="inHello" src="https://likpooh734.github.io/facility-team-app/assets/intern/hello_360.png" alt="시설팀 인턴">
     <h1>카카오아지트 시설팀</h1>
     <p class="lead">시설팀 전용 업무 앱</p>
     <label for="lid">LDAP ID</label>
@@ -352,6 +365,13 @@
       <div class="top"><h2>오늘</h2></div>
       <div class="pad">
         <input class="search" id="homeQ" placeholder="자재 검색 (예: 테이프, 요비선)">
+        <div class="card inCard" id="inCard" style="margin-top:12px">
+          <img class="inAv" src="https://likpooh734.github.io/facility-team-app/assets/intern/avatar_128.png" alt="">
+          <div style="flex:1;min-width:0">
+            <div class="inName">시설팀 인턴 <span class="inTag">AI 에이전트</span> <span class="inOn">온라인</span></div>
+            <div class="inMsg" id="inMsg"></div>
+          </div>
+        </div>
         <div class="card hide" id="ofcCard" style="margin-top:12px"></div>
         <div class="card" id="scCard">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">예정 업무</h3><button class="mini hide" id="scAddBtn">+ 등록</button></div>
@@ -591,10 +611,25 @@
   var lastHits = [], qrBase = '', curItem = null, moveType = '출고';
   var stock = [], stockFilter = '', stockLoaded = false, leaveLoaded = false, allLoaded = false;
 
+  var INTERN_IMG = 'https://likpooh734.github.io/facility-team-app/assets/intern/';
+  /** 시설팀 인턴 인사: 시간대별 인사 + 금일 예정 업무 건수 */
+  var inSched = null, inOfc = '';
+  function internGreet() {
+    if (!me) return;
+    var h = new Date().getHours();
+    var hi = h < 11 ? '좋은 아침입니다.' : h < 18 ? '안녕하세요.' : '오늘도 수고 많으셨습니다.';
+    var t = me.nick + '님, ' + hi;
+    if (inOfc) t += ' 금일 오피스 점검은 ' + inOfc + '층입니다.';
+    if (inSched !== null) t += inSched ? ' 금일 예정 업무는 ' + inSched + '건입니다.' : ' 금일 예정 업무는 없습니다.';
+    $('inMsg').textContent = t;
+  }
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function toast(msg) {
-    var d = document.createElement('div'); d.className = 'toast'; d.textContent = msg;
+    var d = document.createElement('div'); d.className = 'toast';
+    var im = document.createElement('img'); im.src = INTERN_IMG + 'avatar_128.png'; im.alt = '';
+    var tx = document.createElement('span'); tx.textContent = msg;
+    d.appendChild(im); d.appendChild(tx);
     document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2200);
   }
   function show(id) {
@@ -714,6 +749,7 @@
     }).catch(function () {});
     loadStock();
     loadStockInfo();
+    inSched = null; internGreet();
     loadToday();
     loadSched();
     if (!viewer) setTimeout(function () { if (me && !lvLoading) loadLeave(); }, 600); // 대휴 탭 미리 받기
@@ -1398,6 +1434,7 @@
     if (!checks || !checks.length || !today) { $('ofcCard').classList.add('hide'); return; }
     var dow = dObj(today).getUTCDay(), names = ['월', '화', '수', '목', '금'];
     var t = dow >= 1 && dow <= 5 ? checks[dow - 1] : '';
+    inOfc = t;
     $('ofcCard').innerHTML = '<h3>금일 오피스 점검</h3><div class="ofc"><b>' + (t ? esc(t) + '층' : '<span class="muted" style="font-size:15px;font-weight:400">주말 · 월요일은 ' + esc(checks[0] || '-') + '층</span>') + '</b></div>' +
       '<div class="ofc"><div class="wk">' + names.map(function (n, i) { return checks[i] ? '<span' + (i === dow - 1 ? ' class="on"' : '') + '>' + n + ' ' + esc(checks[i]) + '</span>' : ''; }).join('') + '</div></div>';
     $('ofcCard').classList.remove('hide');
@@ -1413,6 +1450,7 @@
       $('scOwner').innerHTML = '<option value="">(지정 안 함)</option>' + (r.people || []).map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.nick) + '</option>'; }).join('');
       var tm = dAdd(r.today, 1), g = { p: [], t: [], n: [], l: [] };
       r.list.forEach(function (x) { (x.date < r.today ? g.p : x.date === r.today ? g.t : x.date === tm ? g.n : g.l).push(x); });
+      inSched = g.t.filter(function (x) { return x.st === '예정'; }).length; internGreet();
       var h = '';
       [['p', '지난 미완료'], ['t', '금일'], ['n', '명일'], ['l', '이후']].forEach(function (k) { if (g[k[0]].length) h += '<div class="schead">' + k[1] + '</div>' + g[k[0]].map(scRowHtml).join(''); });
       $('scList').className = '';
