@@ -80,6 +80,22 @@
   .inOn { font-size: 12px; color: var(--sub); font-weight: 400; }
   .inOn::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #1db954; margin-right: 4px; vertical-align: 1px; }
   .inMsg { margin-top: 6px; background: #fff6bf; border: 1.5px solid var(--ink); border-radius: 4px 14px 14px 14px; padding: 9px 12px; font-size: 14px; line-height: 1.5; }
+  /* 내 프로필 한 줄 (모바일 하단 · PC 상단 오른쪽) */
+  .pfRow { display: flex; align-items: center; gap: 10px; border: 0; background: none; padding: 0; text-align: left; color: var(--ink); cursor: pointer; flex: 1; min-width: 0; font: inherit; }
+  .pfAv { width: 40px; height: 40px; border-radius: 50%; background: var(--y); border: 2px solid var(--ink); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; letter-spacing: -0.5px; color: var(--blue); flex: none; }
+  .pfT { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+  .pfN { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pfN b { font-size: 15px; }
+  .pfN span { color: var(--blue); font-weight: 700; font-size: 13px; }
+  .pfS { font-size: 12px; color: var(--sub); margin-top: 1px; }
+  .pfS i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #1db954; margin-right: 4px; vertical-align: 1px; }
+  .pfGo { font-size: 13px; color: var(--sub); white-space: nowrap; }
+  .pfRow.big { margin-top: 14px; cursor: default; }
+  .pfRow.big .pfAv { width: 56px; height: 56px; font-size: 17px; }
+  .meList { margin-top: 12px; }
+  .meList button { display: flex; justify-content: space-between; align-items: center; width: 100%; border: 0; border-bottom: 1px solid var(--line); background: none; padding: 14px 2px; font-size: 15px; color: var(--ink); cursor: pointer; text-align: left; }
+  .meList button span { color: var(--sub); font-size: 13px; }
+  .meList #meRoleRow { cursor: default; }
   .inAvBtn { border: 0; background: none; padding: 0; flex: none; cursor: pointer; border-radius: 50%; }
   .inChg { margin-left: auto; border: 0; background: none; color: var(--sub); font-size: 12px; text-decoration: underline; padding: 0; cursor: pointer; }
   .pickGrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px; }
@@ -100,6 +116,8 @@
     .me .brand .logo { width: 34px; height: 34px; border-radius: 9px; background: var(--y); border: 2px solid var(--ink); display: flex; align-items: center; justify-content: center; font-size: 17px; }
     .me .brand small { display: block; font-size: 11px; font-weight: 400; color: var(--sub); }
     .me .right { flex: none; gap: 14px; }
+    .me .pfRow { flex: none; }
+    .me .pfT { flex: none; }
     .me .links button { border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; background: #fff; color: var(--ink); }
     .me .links button:hover { background: var(--bg); }
     nav { top: 64px; bottom: 0; right: auto; width: 220px; height: auto; flex-direction: column; gap: 4px; padding: 24px 14px; border-top: 0; border-right: 1px solid var(--line); }
@@ -347,6 +365,17 @@
 </section>
 
 <!-- 홈 화면 추가 안내 (휴대폰에서만) -->
+<div class="sheet hide" id="vMe"><div class="in2">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>내 정보</h3><button class="mini" id="meClose">닫기</button></div>
+  <div class="pfRow big"><span class="pfAv" id="meAv2"></span><span class="pfT"><span class="pfN"><b id="meNick2"></b> <span id="meRank2"></span></span><span class="pfS"><i></i>온라인 · <span id="meId2"></span></span></span></div>
+  <div class="meList">
+    <button id="meRoleRow">권한<span id="meRole"></span></button>
+    <button id="meChar">인턴 캐릭터<span id="meCharName"></span></button>
+    <button id="meAdmin" class="hide">관리<span>›</span></button>
+    <button id="meInst" class="hide">홈 화면에 앱 추가<span>›</span></button>
+    <button id="bLogout">로그아웃<span></span></button>
+  </div>
+</div></div>
 <div class="sheet hide" id="vPick"><div class="in2">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>시설팀 인턴 캐릭터</h3><button class="mini" id="pickClose">닫기</button></div>
   <div class="small" style="margin-top:4px">이 기기에서 보는 캐릭터만 바뀝니다. 말투·안내 내용은 같습니다.</div>
@@ -540,11 +569,12 @@
   <div class="me">
     <div class="brand pcOnly"><span class="logo"><i class="ic" data-ic="logo"></i></span><div>카카오아지트 시설팀<small>시설팀 전용 업무 앱</small></div></div>
     <div class="right">
-      <div><b id="meNick"></b> <span class="muted" id="meRole"></span></div>
-      <div class="links">
-        <button id="bAdmin" class="hide">관리</button>
-        <button id="bLogout">로그아웃</button>
-      </div>
+      <button class="pfRow" id="bMe" aria-label="내 정보">
+        <span class="pfAv" id="meAv"></span>
+        <span class="pfT"><span class="pfN"><b id="meNick"></b> <span id="meRank"></span></span><span class="pfS"><i></i>온라인 · <span id="meId"></span></span></span>
+        <span class="pfGo">내 정보 ›</span>
+      </button>
+      <div class="links pcOnly"><button id="bAdmin" class="hide">관리</button></div>
     </div>
   </div>
   <nav id="nav">
@@ -785,11 +815,33 @@
   })();
   $('lpw').addEventListener('keydown', function (e) { if (e.key === 'Enter') doLogin(); });
 
+  /** 내 프로필 한 줄 (주안 회사 앱 구조: 아바타·이름·직급·소속 / 온라인·아이디 / 내 정보 ›) */
+  var meRank = '';
+  function meFill(u) {
+    var ini = String(u.nick || '?').slice(0, 3); // 닉네임 전체(시설팀은 모두 2글자)
+    ['meAv', 'meAv2'].forEach(function (k) { $(k).textContent = ini; });
+    ['meNick', 'meNick2'].forEach(function (k) { $(k).textContent = u.nick; });
+    ['meRank', 'meRank2'].forEach(function (k) { $(k).textContent = (meRank ? meRank + ' · ' : '') + '시설팀'; });
+    ['meId', 'meId2'].forEach(function (k) { $(k).textContent = u.id; });
+    $('meRole').textContent = u.role;
+    $('meAdmin').classList.toggle('hide', u.role !== '관리자');
+  }
+  function meSetRank(r) { if (r && r !== meRank && me) { meRank = r; meFill(me); } }
+  $('bMe').onclick = function () {
+    var c = INTERN_SETS.filter(function (x) { return x[0] === inKey; })[0];
+    $('meCharName').textContent = (c ? c[1] : '기본') + ' ›';
+    $('vMe').classList.remove('hide');
+  };
+  function meClose() { $('vMe').classList.add('hide'); }
+  $('meClose').onclick = meClose;
+  $('vMe').onclick = function (e) { if (e.target === $('vMe')) meClose(); };
+  $('meChar').onclick = function () { meClose(); inPickOpen(); };
+  $('meAdmin').onclick = function () { meClose(); go('tAdmin'); };
+  $('meInst').onclick = function () { meClose(); if (window.instOpen) window.instOpen(); };
   function enter(u) {
     me = u;
     if (u.mustChange) { show('vPw'); return; }
-    $('meNick').textContent = u.nick;
-    $('meRole').textContent = u.role;
+    meFill(u);
     var admin = u.role === '관리자', stockMgr = admin || u.role === '자재담당', viewer = u.role === '열람자';
     $('bAdmin').classList.toggle('hide', !admin);
     document.querySelectorAll('.adminOnly').forEach(function (b) { b.classList.toggle('hide', !admin); });
@@ -821,6 +873,7 @@
   };
 
   $('bLogout').onclick = function () {
+    meClose();
     call('apiLogout', token).catch(function () {});
     lvCacheClear(); lv = null; leaveLoaded = false;
     tokStore.clear(); token = null; me = null; show('vLogin');
@@ -1083,6 +1136,7 @@
     return lvLoading;
   }
   function setLeave(d) {
+    meSetRank(d.myRank);
     lv = d; leaveLoaded = true;
     if (d.sched && d.monthFrom) {
       resetSched(); if (!scInfo) scInfo = d.sched;
@@ -1747,6 +1801,8 @@
       '<div class="small">미입력 시 12/31 · 연장 시 전원 일괄 적용</div>' +
       '<label>직원 표시 순서</label><input class="in" data-sk="직원순서" value="' + esc(s['직원순서']) + '"' + ro + '>' +
       '<div class="small">닉네임을 쉼표로 · 앱 전체 목록·달력에 이 순서 적용 · 목록에 없는 사람은 뒤에</div>' +
+      '<label>직급 (내 정보 표시)</label><input class="in" data-sk="직급" value="' + esc(s['직급']) + '"' + ro + '>' +
+      '<div class="small">예: 우디 팀장, 빌리 선임 · 목록에 없는 사람은 「사원」</div>' +
       '<label>요일별 오피스 점검 (오늘 화면 안내)</label><div style="display:flex;gap:6px;flex-wrap:wrap">' + ['월', '화', '수', '목', '금'].map(function (w) {
         return '<div style="flex:1;min-width:90px"><div class="small">' + w + '</div><input class="in" data-sk="점검_' + w + '" value="' + esc(s['점검_' + w]) + '"' + ro + '></div>'; }).join('') + '</div>' +
       '<div class="small">예: A 14·13·12 (「층」은 자동으로 붙음)</div></div>';
@@ -1988,6 +2044,7 @@
     function close() { $('vInst').classList.add('hide'); }
     $('bInst').classList.remove('hide');
     $('bInst').onclick = open;
+    window.instOpen = open; $('meInst').classList.remove('hide');
     $('instClose').onclick = close; $('instOk').onclick = close;
     $('vInst').onclick = function (e) { if (e.target === $('vInst')) close(); };
     document.querySelectorAll('#instSeg button').forEach(function (b) { b.onclick = function () { tab = b.dataset.v; draw(); }; });
