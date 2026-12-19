@@ -80,6 +80,28 @@
   .inOn { font-size: 12px; color: var(--sub); font-weight: 400; }
   .inOn::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #1db954; margin-right: 4px; vertical-align: 1px; }
   .inMsg { margin-top: 6px; background: #fff6bf; border: 1.5px solid var(--ink); border-radius: 4px 14px 14px 14px; padding: 9px 12px; font-size: 14px; line-height: 1.5; }
+  /* 내 프로필 한 줄 (모바일 하단 · PC 상단 오른쪽) */
+  .pfRow { display: flex; align-items: center; gap: 10px; border: 0; background: none; padding: 0; text-align: left; color: var(--ink); cursor: pointer; flex: 1; min-width: 0; font: inherit; }
+  .pfAv { width: 42px; height: 42px; border-radius: 50%; background: var(--y); border: 2.5px solid var(--ink); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; letter-spacing: -0.5px; color: var(--ink); flex: none; }
+  .pfT { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+  .pfN { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pfN b { font-size: 15px; }
+  .pfN .pfRk { color: var(--sub); font-size: 13px; }
+  .pfN .inTag, .pfN .inOn { vertical-align: 1px; }
+  .pfS { font-size: 12px; color: var(--sub); margin-top: 1px; }
+  .pfGo { font-size: 13px; color: var(--sub); white-space: nowrap; }
+  .pfRow.big { margin-top: 14px; cursor: default; }
+  .pfRow.big .pfAv { width: 56px; height: 56px; font-size: 17px; border-width: 3px; }
+  .meList { margin-top: 12px; }
+  .meList button { display: flex; justify-content: space-between; align-items: center; width: 100%; border: 0; border-bottom: 1px solid var(--line); background: none; padding: 14px 2px; font-size: 15px; color: var(--ink); cursor: pointer; text-align: left; }
+  .meList button span { color: var(--sub); font-size: 13px; }
+  .meList #meRoleRow { cursor: default; }
+  .inAvBtn { border: 0; background: none; padding: 0; flex: none; cursor: pointer; border-radius: 50%; }
+  .inChg { margin-left: auto; border: 0; background: none; color: var(--sub); font-size: 12px; text-decoration: underline; padding: 0; cursor: pointer; }
+  .pickGrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px; }
+  .pickGrid button { border: 2px solid var(--line); background: #fff; border-radius: 14px; padding: 10px 4px 8px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; color: var(--ink); cursor: pointer; }
+  .pickGrid button img { width: 64px; height: 64px; border-radius: 50%; border: 2px solid var(--ink); background: var(--y); }
+  .pickGrid button.on { border-color: var(--ink); background: #fff6bf; font-weight: 700; }
   .inHello { width: 112px; height: 112px; border-radius: 50%; border: 2px solid var(--ink); display: block; margin: 0 auto 14px; background: var(--y); }
   .toast { display: flex; align-items: center; gap: 8px; }
   .toast img { width: 24px; height: 24px; border-radius: 50%; flex: none; }
@@ -94,6 +116,8 @@
     .me .brand .logo { width: 34px; height: 34px; border-radius: 9px; background: var(--y); border: 2px solid var(--ink); display: flex; align-items: center; justify-content: center; font-size: 17px; }
     .me .brand small { display: block; font-size: 11px; font-weight: 400; color: var(--sub); }
     .me .right { flex: none; gap: 14px; }
+    .me .pfRow { flex: none; }
+    .me .pfT { flex: none; }
     .me .links button { border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; background: #fff; color: var(--ink); }
     .me .links button:hover { background: var(--bg); }
     nav { top: 64px; bottom: 0; right: auto; width: 220px; height: auto; flex-direction: column; gap: 4px; padding: 24px 14px; border-top: 0; border-right: 1px solid var(--line); }
@@ -226,6 +250,13 @@
   .lvcal .nm.wk { background: #ececea; border-left: 3px solid var(--ink); border-radius: 3px; padding: 0 3px; }
   .lvcal .nm.wk.out { border-left: 3px dotted var(--ink); background: #fff; }
   .lvflt i.b { width: 4px !important; border-radius: 1px !important; }
+  i.ic { font-style: normal; display: inline-flex; vertical-align: -4px; }
+  .svi { width: 18px; height: 18px; display: block; }
+  nav button i.ic .svi { width: 24px; height: 24px; }
+  .me .brand .logo .svi { width: 22px; height: 22px; }
+  .scrow .tel .svi { width: 14px; height: 14px; display: inline-block; vertical-align: -2px; }
+  kbd .svi { width: 15px; height: 15px; display: inline-block; vertical-align: -3px; }
+  .calnote { white-space: pre-wrap; font-size: 14px; line-height: 1.6; margin-top: 8px; }
   .calkey { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--sub); margin-top: 8px; }
   .calkey span::before { content: ""; display: inline-block; width: 4px; height: 12px; margin-right: 5px; vertical-align: -2px; background: var(--c); }
   .calkey span.dot::before { background: none; border-left: 3px dotted var(--ink); width: 0; }
@@ -317,7 +348,7 @@
 <!-- 로그인 -->
 <section id="vLogin" class="center hide">
   <div class="box">
-    <img class="inHello" src="https://likpooh734.github.io/facility-team-app/assets/intern/hello_360.png" alt="시설팀 인턴">
+    <img class="inHello" data-in="hello_360.png" alt="시설팀 인턴">
     <h1>카카오아지트 시설팀</h1>
     <p class="lead">시설팀 전용 업무 앱</p>
     <label for="lid">LDAP ID</label>
@@ -329,11 +360,27 @@
     <div class="hint" id="keepHint"></div>
     <button class="btn" id="bLogin">로그인</button>
     <div class="err" id="eLogin"></div>
-    <button class="instBtn hide" id="bInst">📲 홈 화면에 앱 추가</button>
+    <button class="instBtn hide" id="bInst"><i class="ic" data-ic="addhome"></i> 홈 화면에 앱 추가</button>
   </div>
 </section>
 
 <!-- 홈 화면 추가 안내 (휴대폰에서만) -->
+<div class="sheet hide" id="vMe"><div class="in2">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>내 정보</h3><button class="mini" id="meClose">닫기</button></div>
+  <div class="pfRow big"><span class="pfAv" id="meAv2"></span><span class="pfT"><span class="pfN"><b id="meNick2"></b> <span class="pfRk" id="meRank2"></span> <span class="inTag">시설팀</span> <span class="inOn">온라인</span></span><span class="pfS" id="meId2"></span></span></div>
+  <div class="meList">
+    <button id="meRoleRow">권한<span id="meRole"></span></button>
+    <button id="meChar">인턴 캐릭터<span id="meCharName"></span></button>
+    <button id="meAdmin" class="hide">관리<span>›</span></button>
+    <button id="meInst" class="hide">홈 화면에 앱 추가<span>›</span></button>
+    <button id="bLogout">로그아웃<span></span></button>
+  </div>
+</div></div>
+<div class="sheet hide" id="vPick"><div class="in2">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>시설팀 인턴 캐릭터</h3><button class="mini" id="pickClose">닫기</button></div>
+  <div class="small" style="margin-top:4px">이 기기에서 보는 캐릭터만 바뀝니다. 말투·안내 내용은 같습니다.</div>
+  <div class="pickGrid" id="pickGrid"></div>
+</div></div>
 <div class="sheet hide" id="vInst"><div class="in2">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>홈 화면에 앱 추가</h3><button class="mini" id="instClose">닫기</button></div>
   <div class="small" style="margin-top:4px">주소 입력 없이 아이콘으로 바로 열립니다.</div>
@@ -366,9 +413,9 @@
       <div class="pad">
         <input class="search" id="homeQ" placeholder="자재 검색 (예: 테이프, 요비선)">
         <div class="card inCard" id="inCard" style="margin-top:12px">
-          <img class="inAv" src="https://likpooh734.github.io/facility-team-app/assets/intern/avatar_128.png" alt="">
+          <button class="inAvBtn" id="inPick" title="캐릭터 바꾸기" aria-label="캐릭터 바꾸기"><img class="inAv" data-in="avatar_128.png" alt=""></button>
           <div style="flex:1;min-width:0">
-            <div class="inName">시설팀 인턴 <span class="inTag">AI 에이전트</span> <span class="inOn">온라인</span></div>
+            <div class="inName">시설팀 인턴 <span class="inTag">AI 에이전트</span> <span class="inOn">온라인</span><button class="inChg" id="inPick2">캐릭터 바꾸기</button></div>
             <div class="inMsg" id="inMsg"></div>
           </div>
         </div>
@@ -401,8 +448,8 @@
           <h3>바로가기</h3>
           <div class="chips">
             <a class="chip" data-link="old" href="#">자료실·업무분류 (기존 앱)</a>
-            <a class="chip" data-link="tiago" href="#">민원·방문일정 (티아고 앱)</a>
-            <a class="chip" data-link="steve" href="#">근태·결재 (스티브 앱)</a>
+            <a class="chip" data-link="tiago" href="#">민원·방문일정 (원이앤에스 통합 어플리케이션)</a>
+            <a class="chip" data-link="steve" href="#">근태·결재 (원이앤에스 통합 인사 관리 시스템)</a>
           </div>
         </div>
         <div class="card stockOnly hide">
@@ -520,21 +567,22 @@
   </div>
 
   <div class="me">
-    <div class="brand pcOnly"><span class="logo">🏢</span><div>카카오아지트 시설팀<small>시설팀 전용 업무 앱</small></div></div>
+    <div class="brand pcOnly"><span class="logo"><i class="ic" data-ic="logo"></i></span><div>카카오아지트 시설팀<small>시설팀 전용 업무 앱</small></div></div>
     <div class="right">
-      <div><b id="meNick"></b> <span class="muted" id="meRole"></span></div>
-      <div class="links">
-        <button id="bAdmin" class="hide">관리</button>
-        <button id="bLogout">로그아웃</button>
-      </div>
+      <button class="pfRow" id="bMe" aria-label="내 정보">
+        <span class="pfAv" id="meAv"></span>
+        <span class="pfT"><span class="pfN"><b id="meNick"></b> <span class="pfRk" id="meRank"></span> <span class="inTag">시설팀</span> <span class="inOn">온라인</span></span><span class="pfS" id="meId"></span></span>
+        <span class="pfGo">내 정보 ›</span>
+      </button>
+      <div class="links pcOnly"><button id="bAdmin" class="hide">관리</button></div>
     </div>
   </div>
   <nav id="nav">
-    <button data-t="tHome" class="on"><i>💬</i>오늘</button>
-    <button data-t="tLeave" id="navLeave"><i>🌴</i>대휴</button>
-    <button data-t="tCal"><i>🗂️</i>업무분류</button>
-    <button data-t="tDocs"><i>📂</i>자료</button>
-    <button data-t="tStock"><i>📦</i>자재</button>
+    <button data-t="tHome" class="on"><i class="ic" data-ic="today"></i>오늘</button>
+    <button data-t="tLeave" id="navLeave"><i class="ic" data-ic="leave"></i>대휴</button>
+    <button data-t="tCal"><i class="ic" data-ic="tag"></i>업무분류</button>
+    <button data-t="tDocs"><i class="ic" data-ic="folder"></i>자료</button>
+    <button data-t="tStock"><i class="ic" data-ic="box"></i>자재</button>
   </nav>
 </section>
 
@@ -567,7 +615,7 @@
     <div class="card hide" id="iX">
       <h3>실물 매칭 (담당자)</h3><div class="small" id="ixState"></div>
       <label for="ixUse">용도</label><input class="in" id="ixUse" maxlength="100" placeholder="예: 전등, 오피스용">
-      <label>사진</label><img class="sxPh hide" id="ixP" alt=""><label class="mini fileBtn" for="ixF">📷 사진 촬영·선택</label><input type="file" accept="image/*" capture="environment" id="ixF" class="fileIn">
+      <label>사진</label><img class="sxPh hide" id="ixP" alt=""><label class="mini fileBtn" for="ixF"><i class="ic" data-ic="camera"></i> 사진 촬영·선택</label><input type="file" accept="image/*" capture="environment" id="ixF" class="fileIn">
       <label class="chk"><input type="checkbox" id="ixStop">구매 중단 (직원 검색에서 숨김)</label>
       <label class="chk"><input type="checkbox" id="ixFirst">아이마켓 재고 우선 소진</label>
       <button class="btn" id="ixSave">저장</button>
@@ -611,7 +659,43 @@
   var lastHits = [], qrBase = '', curItem = null, moveType = '출고';
   var stock = [], stockFilter = '', stockLoaded = false, leaveLoaded = false, allLoaded = false;
 
+  /** 시설팀 앱 전용 선 아이콘 (검정 2px 외곽선 + 노랑 포인트). 이모지·다른 앱 그림 사용 안 함 */
+  var IC = (function () {
+    function sv(b) { return '<svg class="svi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + b + '</svg>'; }
+    var Y = 'fill="#ffd60a"';
+    return {
+      logo: sv('<path d="M4 21V8l8-4 8 4v13" ' + Y + '/><path d="M2.5 21h19"/><path d="M9 21v-5h6v5"/><path d="M8 10h2M14 10h2M8 13h2M14 13h2"/>'),
+      today: sv('<rect x="5" y="4" width="14" height="17" rx="2"/><rect x="9" y="2.5" width="6" height="3.5" rx="1" ' + Y + '/><path d="M8.5 13l2.5 2.5 4.5-5"/>'),
+      leave: sv('<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17" /><path d="M3.5 7a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v3h-17z" ' + Y + '/><path d="M8 3v4M16 3v4"/><circle cx="15.5" cy="15.5" r="2" ' + Y + '/>'),
+      tag: sv('<path d="M3.5 12.5V4.5a1 1 0 0 1 1-1h8l8 8-9 9z" ' + Y + '/><circle cx="8" cy="8" r="1.6" fill="#fff"/><path d="M11 14l3 3"/>'),
+      folder: sv('<path d="M3 7.5V18a1.5 1.5 0 0 0 1.5 1.5h15A1.5 1.5 0 0 0 21 18V9a1.5 1.5 0 0 0-1.5-1.5H12L10 5H4.5A1.5 1.5 0 0 0 3 6.5z"/><path d="M3 10h18" /><path d="M3 7.5V6.5A1.5 1.5 0 0 1 4.5 5H10l2 2.5" ' + Y + '/>'),
+      box: sv('<path d="M3.5 8L12 4l8.5 4v9L12 21l-8.5-4z"/><path d="M3.5 8L12 12l8.5-4M12 12v9"/><path d="M7.7 6l8.5 4v3.5l-2-1v-2.5L5.7 7z" ' + Y + '/>'),
+      addhome: sv('<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/><circle cx="12" cy="11" r="3.6" ' + Y + '/><path d="M12 9.3v3.4M10.3 11h3.4"/>'),
+      camera: sv('<path d="M4 8h3l1.5-2.5h7L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.4" ' + Y + '/>'),
+      phone: sv('<path d="M6.5 3.5h3l1.5 4-2 1.5a11 11 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 4.5 5.5a2 2 0 0 1 2-2z" ' + Y + '/>'),
+      plusbox: sv('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8.5v7M8.5 12h7"/>'),
+      share: sv('<path d="M8 9.5H6.5v11h11v-11H16"/><path d="M12 3.5v11M8.8 6.7L12 3.5l3.2 3.2"/>')
+    };
+  })();
+  document.querySelectorAll('i.ic[data-ic]').forEach(function (e) { e.innerHTML = IC[e.dataset.ic] || ''; });
   var INTERN_IMG = 'https://likpooh734.github.io/facility-team-app/assets/intern/';
+  /** 인턴 캐릭터 4종: 기본은 assets/intern/ 바로 아래, 나머지는 폴더별. 고른 캐릭터 그림만 불러온다(기기별 저장) */
+  var INTERN_SETS = [['f_green', '기본'], ['m_green', '초록'], ['f_blue', '파랑'], ['m_navy', '네이비']];
+  var inKey = (function () { try { var k = localStorage.getItem('fa_intern'); return INTERN_SETS.some(function (x) { return x[0] === k; }) ? k : 'f_green'; } catch (e) { return 'f_green'; } })();
+  function inImg(n, k) { k = k || inKey; return INTERN_IMG + (k === 'f_green' ? '' : k + '/') + n; }
+  function inApply() { document.querySelectorAll('img[data-in]').forEach(function (im) { im.src = inImg(im.dataset.in); }); }
+  inApply();
+  function inPickOpen() {
+    $('pickGrid').innerHTML = INTERN_SETS.map(function (x) {
+      return '<button data-k="' + x[0] + '"' + (x[0] === inKey ? ' class="on"' : '') + '><img src="' + inImg('avatar_128.png', x[0]) + '" alt="">' + x[1] + '</button>'; }).join('');
+    $('pickGrid').querySelectorAll('button').forEach(function (b) { b.onclick = function () {
+      inKey = b.dataset.k; try { localStorage.setItem('fa_intern', inKey); } catch (e) {}
+      inApply(); $('vPick').classList.add('hide'); toast('캐릭터를 바꿨습니다.'); }; });
+    $('vPick').classList.remove('hide');
+  }
+  ['inPick', 'inPick2'].forEach(function (id) { $(id).onclick = inPickOpen; });
+  $('pickClose').onclick = function () { $('vPick').classList.add('hide'); };
+  $('vPick').onclick = function (e) { if (e.target === $('vPick')) $('vPick').classList.add('hide'); };
   /** 시설팀 인턴 인사: 시간대별 인사 + 금일 예정 업무 건수 */
   var inSched = null, inOfc = '';
   function internGreet() {
@@ -627,7 +711,7 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function toast(msg) {
     var d = document.createElement('div'); d.className = 'toast';
-    var im = document.createElement('img'); im.src = INTERN_IMG + 'avatar_128.png'; im.alt = '';
+    var im = document.createElement('img'); im.src = inImg('avatar_128.png'); im.alt = '';
     var tx = document.createElement('span'); tx.textContent = msg;
     d.appendChild(im); d.appendChild(tx);
     document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2200);
@@ -731,11 +815,33 @@
   })();
   $('lpw').addEventListener('keydown', function (e) { if (e.key === 'Enter') doLogin(); });
 
+  /** 내 프로필 한 줄 (주안 회사 앱 구조: 아바타·이름·직급·소속 / 온라인·아이디 / 내 정보 ›) */
+  var meRank = '';
+  function meFill(u) {
+    var ini = String(u.nick || '?').slice(0, 3); // 닉네임 전체(시설팀은 모두 2글자)
+    ['meAv', 'meAv2'].forEach(function (k) { $(k).textContent = ini; });
+    ['meNick', 'meNick2'].forEach(function (k) { $(k).textContent = u.nick; });
+    ['meRank', 'meRank2'].forEach(function (k) { $(k).textContent = meRank; });
+    ['meId', 'meId2'].forEach(function (k) { $(k).textContent = u.id; });
+    $('meRole').textContent = u.role;
+    $('meAdmin').classList.toggle('hide', u.role !== '관리자');
+  }
+  function meSetRank(r) { if (r && r !== meRank && me) { meRank = r; meFill(me); } }
+  $('bMe').onclick = function () {
+    var c = INTERN_SETS.filter(function (x) { return x[0] === inKey; })[0];
+    $('meCharName').textContent = (c ? c[1] : '기본') + ' ›';
+    $('vMe').classList.remove('hide');
+  };
+  function meClose() { $('vMe').classList.add('hide'); }
+  $('meClose').onclick = meClose;
+  $('vMe').onclick = function (e) { if (e.target === $('vMe')) meClose(); };
+  $('meChar').onclick = function () { meClose(); inPickOpen(); };
+  $('meAdmin').onclick = function () { meClose(); go('tAdmin'); };
+  $('meInst').onclick = function () { meClose(); if (window.instOpen) window.instOpen(); };
   function enter(u) {
     me = u;
     if (u.mustChange) { show('vPw'); return; }
-    $('meNick').textContent = u.nick;
-    $('meRole').textContent = u.role;
+    meFill(u);
     var admin = u.role === '관리자', stockMgr = admin || u.role === '자재담당', viewer = u.role === '열람자';
     $('bAdmin').classList.toggle('hide', !admin);
     document.querySelectorAll('.adminOnly').forEach(function (b) { b.classList.toggle('hide', !admin); });
@@ -767,6 +873,7 @@
   };
 
   $('bLogout').onclick = function () {
+    meClose();
     call('apiLogout', token).catch(function () {});
     lvCacheClear(); lv = null; leaveLoaded = false;
     tokStore.clear(); token = null; me = null; show('vLogin');
@@ -859,7 +966,7 @@
       return '<div class="row tap" data-no="' + esc(it.no) + '"><div>' +
         '<div class="name">' + esc(tidy(it.field || it.name)) + '</div>' +
         (it.field ? '<div class="small">' + esc(tidy(it.name)) + '</div>' : '') +
-        (sxOf(it.no).use ? '<div class="small">용도: ' + esc(tidy(sxOf(it.no).use)) + (sxOf(it.no).photo ? ' · 📷' : '') + '</div>' : '') +
+        (sxOf(it.no).use ? '<div class="small">용도: ' + esc(tidy(sxOf(it.no).use)) + (sxOf(it.no).photo ? ' · 사진' : '') + '</div>' : '') +
         '<div class="meta">' + [it.spec, it.cat, it.vendor].filter(Boolean).map(function (v) { return '<span>' + esc(tidy(v)) + '</span>'; }).join('') + '<span>#' + esc(it.num || it.no) + '</span></div>' +
         '</div><div class="qty"><div class="big">' + esc(it.cur == null ? '–' : (it.cur === 99 ? '다량' : it.cur)) + '</div>' +
         '<div class="small">' + (mgr ? '장부 ' + esc(it.book || '–') + ' ' : '') + esc(it.unit) + '</div>' +
@@ -1029,6 +1136,7 @@
     return lvLoading;
   }
   function setLeave(d) {
+    meSetRank(d.myRank);
     lv = d; leaveLoaded = true;
     if (d.sched && d.monthFrom) {
       resetSched(); if (!scInfo) scInfo = d.sched;
@@ -1144,7 +1252,7 @@
       '<label>메모 (선택)</label><input class="in" id="lvEm" maxlength="200" placeholder="작업 내용">' +
       '<button class="btn" id="lvEsave">등록</button><div class="err" id="lvEerr"></div></div>';
     // 연차 등록
-    h += '<div class="card hide" id="lvAnnForm"><h3>연차 등록</h3><div class="small">스티브 앱 결재 완료 연차 입력 (달력 인원 반영)</div>' +
+    h += '<div class="card hide" id="lvAnnForm"><h3>연차 등록</h3><div class="small">원이앤에스 통합 인사 관리 시스템에서 결재 완료된 연차 입력 (달력 인원 반영)</div>' +
       '<label>날짜</label><input type="date" class="in" id="lvAd" value="' + today + '">' +
       '<label>구분</label><select class="in" id="lvAp"><option>종일</option><option>오전</option><option>오후</option></select>' +
       '<button class="btn" id="lvAsave">등록</button><div class="err" id="lvAerr"></div></div>';
@@ -1352,7 +1460,7 @@
       (x.vendor ? '<b>' + esc(x.vendor) + '</b> ' : '') + esc(x.text) + '</div>' +
       (moved ? '<span class="chg">변경</span>' : '') + (SC_ST[x.st] ? '<span class="st">' + SC_ST[x.st] + '</span>' : '') +
       (x.memo && x.memo.length ? ' <span class="small">· 메모 ' + x.memo.length + '</span>' : '') +
-      (x.phone ? '<div><a class="tel" href="tel:' + esc(x.phone) + '" target="_top">📞 ' + esc(x.phone) + '</a></div>' : '') +
+      (x.phone ? '<div><a class="tel" href="tel:' + esc(x.phone) + '" target="_top">' + IC.phone + ' ' + esc(x.phone) + '</a></div>' : '') +
       '<div class="small">' + (x.owner ? '담당 ' + esc(x.owner) + ' · ' : '') + (done ? '완료 ' + esc(x.doneBy) + ' ' + esc(String(x.doneAt).slice(5)) : '등록 ' + esc(x.by)) + '</div>' +
       (scOpen[x.id] ? scMoreHtml(x) : '') + '</div></div>';
     return h;
@@ -1435,7 +1543,8 @@
     var dow = dObj(today).getUTCDay(), names = ['월', '화', '수', '목', '금'];
     var t = dow >= 1 && dow <= 5 ? checks[dow - 1] : '';
     inOfc = t;
-    $('ofcCard').innerHTML = '<h3>금일 오피스 점검</h3><div class="ofc"><b>' + (t ? esc(t) + '층' : '<span class="muted" style="font-size:15px;font-weight:400">주말 · 월요일은 ' + esc(checks[0] || '-') + '층</span>') + '</b></div>' +
+    if (!t) { $('ofcCard').classList.add('hide'); return; } // 주말(토·일)은 점검 없음: 카드 숨김
+    $('ofcCard').innerHTML = '<h3>금일 오피스 점검</h3><div class="ofc"><b>' + esc(t) + '층</b></div>' +
       '<div class="ofc"><div class="wk">' + names.map(function (n, i) { return checks[i] ? '<span' + (i === dow - 1 ? ' class="on"' : '') + '>' + n + ' ' + esc(checks[i]) + '</span>' : ''; }).join('') + '</div></div>';
     $('ofcCard').classList.remove('hide');
   }
@@ -1518,6 +1627,28 @@
   }
   function resetSched() { scData = {}; scRanges = []; }
 
+  /** 달력 비고 (사무실 보드 「비고」 칸): 누구나 수정, 수정자·시각 표시 */
+  function renderNote(edit) {
+    var box = $('lvNote'); if (!box) return;
+    var n = lv.calNote || { text: '', by: '' };
+    if (edit) {
+      box.innerHTML = '<h3>비고</h3><textarea class="in" id="lvNoteIn" rows="12" maxlength="3000" style="width:100%;font-size:14px;line-height:1.5"></textarea>' +
+        '<div style="display:flex;gap:8px;margin-top:8px"><button class="btn" id="lvNoteSave" style="flex:1">저장</button><button class="btn gray" id="lvNoteCancel" style="flex:1">취소</button></div>';
+      $('lvNoteIn').value = n.text;
+      $('lvNoteCancel').onclick = function () { renderNote(); };
+      $('lvNoteSave').onclick = function () {
+        $('lvNoteSave').disabled = true;
+        call('apiCalNote', token, $('lvNoteIn').value).then(function (r) { lv.calNote = r; lvCacheClear(); toast('저장 완료'); renderNote(); })
+          .catch(function (e) { toast(e.message); $('lvNoteSave').disabled = false; });
+      };
+      return;
+    }
+    box.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">비고</h3>' +
+      (lv.canNote ? '<button class="mini" id="lvNoteEdit">수정</button>' : '') + '</div>' +
+      (n.text ? '<div class="calnote">' + esc(n.text) + '</div>' : '<div class="muted" style="margin-top:8px">상시 안내·매월 반복 업무·냉난방 시간표 등</div>') +
+      (n.by ? '<div class="small" style="margin-top:6px">수정 ' + esc(n.by) + '</div>' : '');
+    if ($('lvNoteEdit')) $('lvNoteEdit').onclick = function () { renderNote(true); };
+  }
   function renderCal() {
     var h = '<div class="lvCalWrap"><div class="card"><div class="lvhead"><button class="mini" id="lvCp">‹ 이전</button><b id="lvCm">' + ymText(lvCalMonth) + '</b><button class="mini" id="lvCn">다음 ›</button></div>' +
       '<div class="lvflt" id="lvFlt"><button data-f="vac"' + (lvFlt.vac ? ' class="on"' : '') + '><i class="b" style="background:#f2c200"></i>휴가</button>' +
@@ -1526,8 +1657,10 @@
       '<div class="lvcal" id="lvCgrid">' + monthGrid(lvCalMonth, 'cal') + '</div>' +
       '<div class="calkey"><span style="--c:#f2c200">휴가 (연차·대휴, ½ 반차)</span><span style="--c:var(--ink)">휴일·대체근무·지원</span><span class="dot">파견</span><span style="--c:#9a9a94">예정 업무</span></div>' +
       '<div class="small" style="margin-top:4px">노란 칸: 휴가 ' + lv.warnAt + '명 이상</div></div>' +
-      '<div class="card" id="lvCday"></div></div>';
+      '<div class="card" id="lvCday"></div></div>' +
+      '<div class="card" id="lvNote" style="margin-top:12px"></div>';
     $('lvCal').innerHTML = h;
+    renderNote();
     function redraw() { $('lvCm').textContent = ymText(lvCalMonth); $('lvCgrid').innerHTML = monthGrid(lvCalMonth, 'cal'); bindCal(); drawDay(); }
     function move(n) { lvCalMonth = ymAdd(lvCalMonth, n); redraw(); ensureMonth(lvCalMonth, function () { ensureSched(lvCalMonth, function () { ensureWork(lvCalMonth, redraw); }); }); }
     $('lvCp').onclick = function () { move(-1); };
@@ -1668,6 +1801,8 @@
       '<div class="small">미입력 시 12/31 · 연장 시 전원 일괄 적용</div>' +
       '<label>직원 표시 순서</label><input class="in" data-sk="직원순서" value="' + esc(s['직원순서']) + '"' + ro + '>' +
       '<div class="small">닉네임을 쉼표로 · 앱 전체 목록·달력에 이 순서 적용 · 목록에 없는 사람은 뒤에</div>' +
+      '<label>직급 (내 정보 표시)</label><input class="in" data-sk="직급" value="' + esc(s['직급']) + '"' + ro + '>' +
+      '<div class="small">예: 우디 팀장, 빌리 선임 · 목록에 없는 사람은 「사원」</div>' +
       '<label>요일별 오피스 점검 (오늘 화면 안내)</label><div style="display:flex;gap:6px;flex-wrap:wrap">' + ['월', '화', '수', '목', '금'].map(function (w) {
         return '<div style="flex:1;min-width:90px"><div class="small">' + w + '</div><input class="in" data-sk="점검_' + w + '" value="' + esc(s['점검_' + w]) + '"' + ro + '></div>'; }).join('') + '</div>' +
       '<div class="small">예: A 14·13·12 (「층」은 자동으로 붙음)</div></div>';
@@ -1896,8 +2031,8 @@
       setSeg('instSeg', tab);
       var h = '';
       if (kakao) h += '<div class="tip">지금은 <b>카카오톡 안</b>에서 열려 있습니다. 오른쪽 아래 <kbd>⋮</kbd> 또는 <kbd>공유</kbd> → <b>다른 브라우저로 열기</b>를 누른 뒤 아래 순서대로 해 주세요.</div>';
-      if (tab === 'ios') h += '<ol class="steps">' + step(1, '<b>사파리</b>로 이 화면을 엽니다.') + step(2, '아래 가운데 <kbd>공유 □↑</kbd> 버튼을 누릅니다.') +
-        step(3, '메뉴를 내려 <kbd>홈 화면에 추가 ⊞</kbd> → 오른쪽 위 <b>추가</b>.') + '</ol>';
+      if (tab === 'ios') h += '<ol class="steps">' + step(1, '<b>사파리</b>로 이 화면을 엽니다.') + step(2, '아래 가운데 <kbd>공유 ' + IC.share + '</kbd> 버튼을 누릅니다.') +
+        step(3, '메뉴를 내려 <kbd>홈 화면에 추가 ' + IC.plusbox + '</kbd> → 오른쪽 위 <b>추가</b>.') + '</ol>';
       else h += (deferred ? '<button class="btn" id="instGo" style="margin-top:12px">바로 설치</button>' : '') +
         '<ol class="steps">' + step(1, '<b>크롬</b> 또는 <b>삼성 인터넷</b>으로 이 화면을 엽니다.') + step(2, '오른쪽 위 <kbd>⋮</kbd> (삼성 인터넷은 오른쪽 아래 <kbd>≡</kbd>)를 누릅니다.') +
         step(3, '<kbd>홈 화면에 추가</kbd> 또는 <kbd>앱 설치</kbd>를 누릅니다.') + '</ol>';
@@ -1909,6 +2044,7 @@
     function close() { $('vInst').classList.add('hide'); }
     $('bInst').classList.remove('hide');
     $('bInst').onclick = open;
+    window.instOpen = open; $('meInst').classList.remove('hide');
     $('instClose').onclick = close; $('instOk').onclick = close;
     $('vInst').onclick = function (e) { if (e.target === $('vInst')) close(); };
     document.querySelectorAll('#instSeg button').forEach(function (b) { b.onclick = function () { tab = b.dataset.v; draw(); }; });
@@ -2174,7 +2310,7 @@
     $('exForm').innerHTML = '<div class="card"><h3>' + (x.id ? '관리 외 자재 수정' : '관리 외 자재 등록') + '</h3><label>품명</label><input class="in" id="exN" value="' + esc(x.name) + '">' +
       '<div style="display:flex;gap:8px"><div style="flex:1"><label>수량</label><input class="in" id="exQ" value="' + esc(x.qty) + '"></div><div style="flex:1"><label>단위</label><input class="in" id="exU" value="' + esc(x.unit) + '"></div></div>' +
       '<label>보관 위치</label><input class="in" id="exL" value="' + esc(x.loc) + '" placeholder="예: 창고 랙 최상층"><label>구매 요청처 (선택)</label><input class="in" id="exB" value="' + esc(x.buy) + '">' +
-      '<label>메모</label><input class="in" id="exM" value="' + esc(x.memo) + '"><label>사진</label><img class="sxPh' + (x.photo ? '' : ' hide') + '" id="exP" src="' + esc(x.photo) + '" alt=""><label class="mini fileBtn" for="exF">📷 사진 촬영·선택</label><input type="file" accept="image/*" capture="environment" id="exF" class="fileIn">' +
+      '<label>메모</label><input class="in" id="exM" value="' + esc(x.memo) + '"><label>사진</label><img class="sxPh' + (x.photo ? '' : ' hide') + '" id="exP" src="' + esc(x.photo) + '" alt=""><label class="mini fileBtn" for="exF"><i class="ic" data-ic="camera"></i> 사진 촬영·선택</label><input type="file" accept="image/*" capture="environment" id="exF" class="fileIn">' +
       '<button class="btn" id="exSave">저장</button>' + (x.id ? '<button class="btn gray" id="exDel">삭제</button>' : '') + '<div class="err" id="exErr"></div></div>';
     $('exForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
     $('exF').onchange = function () { var f = $('exF').files[0]; if (f) shrinkPhoto(f, 480, 29000, function (u) { newPhoto = u; $('exP').src = u; $('exP').classList.remove('hide'); }); };
