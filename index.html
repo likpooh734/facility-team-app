@@ -15,7 +15,8 @@
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body { margin: 0; font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; background: var(--bg); color: var(--ink); }
   .hide { display: none !important; }
-  button { font: inherit; cursor: pointer; }
+  button { font: inherit; cursor: pointer; color: var(--ink); }
+  a { color: var(--ink); }
   input, textarea, select { font: inherit; }
   /* 로그인 */
   .center { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
@@ -24,8 +25,8 @@
   .box p.lead { margin: 0 0 20px; color: var(--sub); font-size: 13px; text-align: center; }
   label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 6px; }
   .in { width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; font-size: 16px; background: #fafafa; }
-  .btn { width: 100%; padding: 13px; border: 0; border-radius: 10px; background: var(--y); font-weight: 700; font-size: 16px; margin-top: 18px; }
-  .btn.gray { background: #eee; }
+  .btn { width: 100%; padding: 13px; border: 0; border-radius: 10px; background: var(--y); color: var(--blue); font-weight: 700; font-size: 16px; margin-top: 18px; }
+  .btn.gray { background: #eee; color: var(--ink); }
   .keep { display: flex; align-items: center; gap: 8px; font-weight: 600; margin: 14px 0 0; cursor: pointer; }
   .keep input { width: 20px; height: 20px; accent-color: var(--ink); margin: 0; }
   .err { color: var(--red); font-size: 13px; margin-top: 10px; min-height: 18px; }
@@ -82,16 +83,16 @@
   .inMsg { margin-top: 6px; background: #fff6bf; border: 1.5px solid var(--ink); border-radius: 4px 14px 14px 14px; padding: 9px 12px; font-size: 14px; line-height: 1.5; }
   /* 내 프로필 한 줄 (모바일 하단 · PC 상단 오른쪽) */
   .pfRow { display: flex; align-items: center; gap: 10px; border: 0; background: none; padding: 0; text-align: left; color: var(--ink); cursor: pointer; flex: 1; min-width: 0; font: inherit; }
-  .pfAv { width: 42px; height: 42px; border-radius: 50%; background: var(--y); border: 2.5px solid var(--ink); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; letter-spacing: -0.5px; color: var(--ink); flex: none; }
+  .pfAv { position: relative; width: 42px; height: 42px; border-radius: 12px; background: #fff3b0; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; letter-spacing: -0.5px; color: var(--ink); flex: none; }
+  .pfAv::after { content: ""; position: absolute; right: -2px; bottom: -2px; width: 11px; height: 11px; border-radius: 50%; background: #1db954; border: 2px solid #fff; }
   .pfT { display: flex; flex-direction: column; min-width: 0; flex: 1; }
   .pfN { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .pfN b { font-size: 15px; }
-  .pfN .pfRk { color: var(--sub); font-size: 13px; }
-  .pfN .inTag, .pfN .inOn { vertical-align: 1px; }
-  .pfS { font-size: 12px; color: var(--sub); margin-top: 1px; }
+  .pfN span { font-weight: 700; font-size: 14px; }
+  .pfS { font-size: 12.5px; color: #1e9e4a; margin-top: 2px; }
   .pfGo { font-size: 13px; color: var(--sub); white-space: nowrap; }
   .pfRow.big { margin-top: 14px; cursor: default; }
-  .pfRow.big .pfAv { width: 56px; height: 56px; font-size: 17px; border-width: 3px; }
+  .pfRow.big .pfAv { width: 56px; height: 56px; font-size: 17px; border-radius: 16px; }
   .meList { margin-top: 12px; }
   .meList button { display: flex; justify-content: space-between; align-items: center; width: 100%; border: 0; border-bottom: 1px solid var(--line); background: none; padding: 14px 2px; font-size: 15px; color: var(--ink); cursor: pointer; text-align: left; }
   .meList button span { color: var(--sub); font-size: 13px; }
@@ -99,7 +100,7 @@
   .inAvBtn { border: 0; background: none; padding: 0; flex: none; cursor: pointer; border-radius: 50%; }
   .inChg { margin-left: auto; border: 0; background: none; color: var(--sub); font-size: 12px; text-decoration: underline; padding: 0; cursor: pointer; }
   .pickGrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px; }
-  .pickGrid button { border: 2px solid var(--line); background: #fff; border-radius: 14px; padding: 10px 4px 8px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; color: var(--ink); cursor: pointer; }
+  .pickGrid button { border: 2px solid var(--line); background: #fff; border-radius: 14px; padding: 10px 4px 8px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; word-break: keep-all; text-align: center; line-height: 1.3; color: var(--ink); cursor: pointer; }
   .pickGrid button img { width: 64px; height: 64px; border-radius: 50%; border: 2px solid var(--ink); background: var(--y); }
   .pickGrid button.on { border-color: var(--ink); background: #fff6bf; font-weight: 700; }
   .inHello { width: 112px; height: 112px; border-radius: 50%; border: 2px solid var(--ink); display: block; margin: 0 auto 14px; background: var(--y); }
@@ -367,7 +368,7 @@
 <!-- 홈 화면 추가 안내 (휴대폰에서만) -->
 <div class="sheet hide" id="vMe"><div class="in2">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>내 정보</h3><button class="mini" id="meClose">닫기</button></div>
-  <div class="pfRow big"><span class="pfAv" id="meAv2"></span><span class="pfT"><span class="pfN"><b id="meNick2"></b> <span class="pfRk" id="meRank2"></span> <span class="inTag">시설팀</span> <span class="inOn">온라인</span></span><span class="pfS" id="meId2"></span></span></div>
+  <div class="pfRow big"><span class="pfAv" id="meAv2"></span><span class="pfT"><span class="pfN"><b id="meNick2"></b> <span id="meRank2"></span></span><span class="pfS">● 온라인 · <span id="meId2"></span></span></span></div>
   <div class="meList">
     <button id="meRoleRow">권한<span id="meRole"></span></button>
     <button id="meChar">인턴 캐릭터<span id="meCharName"></span></button>
@@ -571,7 +572,7 @@
     <div class="right">
       <button class="pfRow" id="bMe" aria-label="내 정보">
         <span class="pfAv" id="meAv"></span>
-        <span class="pfT"><span class="pfN"><b id="meNick"></b> <span class="pfRk" id="meRank"></span> <span class="inTag">시설팀</span> <span class="inOn">온라인</span></span><span class="pfS" id="meId"></span></span>
+        <span class="pfT"><span class="pfN"><b id="meNick"></b> <span id="meRank"></span></span><span class="pfS">● 온라인 · <span id="meId"></span></span></span>
         <span class="pfGo">내 정보 ›</span>
       </button>
       <div class="links pcOnly"><button id="bAdmin" class="hide">관리</button></div>
@@ -680,7 +681,7 @@
   document.querySelectorAll('i.ic[data-ic]').forEach(function (e) { e.innerHTML = IC[e.dataset.ic] || ''; });
   var INTERN_IMG = 'https://likpooh734.github.io/facility-team-app/assets/intern/';
   /** 인턴 캐릭터 4종: 기본은 assets/intern/ 바로 아래, 나머지는 폴더별. 고른 캐릭터 그림만 불러온다(기기별 저장) */
-  var INTERN_SETS = [['f_green', '기본'], ['m_green', '초록'], ['f_blue', '파랑'], ['m_navy', '네이비']];
+  var INTERN_SETS = [['f_green', '초록 헤드셋'], ['m_green', '초록 카디건'], ['f_blue', '파랑 카디건'], ['m_navy', '네이비 니트']];
   var inKey = (function () { try { var k = localStorage.getItem('fa_intern'); return INTERN_SETS.some(function (x) { return x[0] === k; }) ? k : 'f_green'; } catch (e) { return 'f_green'; } })();
   function inImg(n, k) { k = k || inKey; return INTERN_IMG + (k === 'f_green' ? '' : k + '/') + n; }
   function inApply() { document.querySelectorAll('img[data-in]').forEach(function (im) { im.src = inImg(im.dataset.in); }); }
@@ -821,7 +822,7 @@
     var ini = String(u.nick || '?').slice(0, 3); // 닉네임 전체(시설팀은 모두 2글자)
     ['meAv', 'meAv2'].forEach(function (k) { $(k).textContent = ini; });
     ['meNick', 'meNick2'].forEach(function (k) { $(k).textContent = u.nick; });
-    ['meRank', 'meRank2'].forEach(function (k) { $(k).textContent = meRank; });
+    ['meRank', 'meRank2'].forEach(function (k) { $(k).textContent = (meRank || '') + (meRank ? ' · ' : '') + '시설팀'; });
     ['meId', 'meId2'].forEach(function (k) { $(k).textContent = u.id; });
     $('meRole').textContent = u.role;
     $('meAdmin').classList.toggle('hide', u.role !== '관리자');
@@ -829,7 +830,7 @@
   function meSetRank(r) { if (r && r !== meRank && me) { meRank = r; meFill(me); } }
   $('bMe').onclick = function () {
     var c = INTERN_SETS.filter(function (x) { return x[0] === inKey; })[0];
-    $('meCharName').textContent = (c ? c[1] : '기본') + ' ›';
+    $('meCharName').textContent = (c ? c[1] : INTERN_SETS[0][1]) + ' ›';
     $('vMe').classList.remove('hide');
   };
   function meClose() { $('vMe').classList.add('hide'); }
