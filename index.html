@@ -346,6 +346,19 @@
     .dcPv { height: 240px; }
   }
   .schead { font-size: 12px; font-weight: 700; color: var(--sub); margin: 10px 0 2px; }
+  /* 12/20 소프트 3D 미니멀: 검정 외곽선 제거 → 연한 테두리·옅은 그림자 (벤치: 애플 HIG·토스·Fluent) */
+  .card { box-shadow: 0 1px 2px rgba(0,0,0,.03), 0 6px 18px rgba(0,0,0,.04); }
+  .inAv, .inHello, .pickGrid button img { border: 0; box-shadow: 0 2px 8px rgba(0,0,0,.10); }
+  .inMsg { border: 0; background: #fff6bf; box-shadow: 0 2px 8px rgba(0,0,0,.05); }
+  .me .brand .logo { border: 0; box-shadow: 0 2px 6px rgba(0,0,0,.10); }
+  .pickGrid button.on, .stat.click.on, .lvflt button.on { border-color: var(--y); background: #fff6bf; }
+  .types button { border: 1px solid var(--line); box-shadow: 0 1px 3px rgba(0,0,0,.04); }
+  .lvcal .dc.today { border-color: var(--y); box-shadow: inset 0 0 0 1px var(--y); }
+  .row.tap:hover { box-shadow: 0 4px 14px rgba(0,0,0,.08); }
+  .scrow .ck { border: 2px solid #cfcfc8; }
+  .scrow.sdone .ck { border-color: var(--ink); }
+  .ofc .wk span.on { border: 0; }
+  .instBtn { border: 1px solid var(--line); box-shadow: 0 1px 3px rgba(0,0,0,.04); }
 </style>
 </head>
 <body>
