@@ -48,6 +48,11 @@
   .card { background: #fff; border-radius: 14px; padding: 14px 16px; margin-bottom: 10px; }
   .card h3 { margin: 0 0 8px; font-size: 15px; }
   .muted { color: var(--sub); font-size: 13px; }
+  .loadIl { display: flex; align-items: center; gap: 8px; padding: 4px 0; }
+  .loadIl img { animation: ilBob 1.2s ease-in-out infinite; }
+  @keyframes ilBob { 50% { transform: translateY(-3px) rotate(-4deg); } }
+  @media (prefers-reduced-motion: reduce) { .loadIl img { animation: none; } }
+  .loginIl { display: block; width: 220px; max-width: 80%; height: auto; margin: 0 auto 10px; }
   .emptyIl { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0 2px; }
   .search { width: 100%; padding: 13px 16px; border: 0; border-radius: 12px; font-size: 16px; background: #fff; box-shadow: 0 1px 0 var(--line); }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -357,7 +362,7 @@
 <!-- 로그인 -->
 <section id="vLogin" class="center hide">
   <div class="box">
-    <img class="inHello" data-in="hello_360.png" alt="AI 어시스턴트">
+    <img class="loginIl" src="assets/illust/login.png" alt="">
     <h1>카카오아지트 시설팀</h1>
     <p class="lead">시설팀 전용 업무 앱</p>
     <label for="lid">LDAP ID</label>
@@ -478,7 +483,7 @@
       <div class="top"><h2>업무분류</h2>
         <div class="seg" id="clSeg"><button data-v="run" class="on">분류</button><button data-v="rev" class="hide" id="clRevBtn">사례 검토</button><button data-v="bulk" class="hide" id="clBulkBtn">대량 검증</button><button data-v="space" class="hide" id="clSpBtn">공간 사전</button></div>
       </div>
-      <div class="pad" id="clBody"><div class="muted">불러오는 중…</div></div>
+      <div class="pad" id="clBody"><div class="loadIl"><img src="assets/illust/loading.png" alt="" width="40" height="40"><span class="muted">불러오는 중…</span></div></div>
     </div>
 
     <!-- 자료·분류 -->
@@ -486,7 +491,7 @@
       <div class="top"><h2>자료</h2><input class="search" id="dcQ" placeholder="자료명·분류·위치" style="margin-top:10px" type="search"></div>
       <div class="pad"><div class="dcWrap">
         <div class="card dcTree" id="dcTree"></div>
-        <div id="dcList"><div class="muted">불러오는 중…</div></div>
+        <div id="dcList"><div class="loadIl"><img src="assets/illust/loading.png" alt="" width="40" height="40"><span class="muted">불러오는 중…</span></div></div>
         <div class="card dcDetail" id="dcDetail"><div class="muted">자료 선택</div></div>
       </div></div>
       <div class="lvDim hide" id="dcDim"></div>
@@ -502,13 +507,13 @@
           <button data-v="adm" class="hide" id="lvAdmBtn">승인 관리</button>
         </div>
       </div>
-      <div class="pad" id="lvCal"><div class="muted">불러오는 중…</div></div>
+      <div class="pad" id="lvCal"><div class="loadIl"><img src="assets/illust/loading.png" alt="" width="40" height="40"><span class="muted">불러오는 중…</span></div></div>
       <div class="pad hide lvMineWrap" id="lvMineWrap">
-        <div id="lvMine"><div class="muted">불러오는 중…</div></div>
+        <div id="lvMine"><div class="loadIl"><img src="assets/illust/loading.png" alt="" width="40" height="40"><span class="muted">불러오는 중…</span></div></div>
         <div class="lvReqBox" id="lvReqBox"><div class="lvReqHead"><b>대휴 신청</b><button class="mini" id="lvReqClose">닫기</button></div><div id="lvReq"></div></div>
       </div>
       <div class="lvDim hide" id="lvDim"></div>
-      <div class="pad hide" id="lvAdm"><div class="muted">불러오는 중…</div></div>
+      <div class="pad hide" id="lvAdm"><div class="loadIl"><img src="assets/illust/loading.png" alt="" width="40" height="40"><span class="muted">불러오는 중…</span></div></div>
     </div>
 
     <!-- 자재 -->
@@ -559,7 +564,7 @@
         <div class="card" style="grid-column:1 / -1">
           <h3>대휴 설정</h3>
           <div class="muted">승인자, 특별 부여(비공개), 기한 연장, 직원 순서, 오피스 점검, 기존 대장 이월</div>
-          <div id="admLeaveSet" style="margin-top:10px"><div class="muted">불러오는 중…</div></div>
+          <div id="admLeaveSet" style="margin-top:10px"><div class="loadIl"><img src="assets/illust/loading.png" alt="" width="40" height="40"><span class="muted">불러오는 중…</span></div></div>
         </div>
         <div class="card">
           <h3>검토용 예시 (12월 보드)</h3>
@@ -717,9 +722,13 @@
   }
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  /** 빈 화면 그림(해성 GPT 제작, assets/illust/) */
+  function emptyIl(img, text) { return '<div class="emptyIl"><img src="assets/illust/' + img + '" alt="" width="64" height="64"><div class="muted">' + esc(text) + '</div></div>'; }
+  /** 토스트: 완료 문구는 완료 그림, 연결 실패는 오류 그림, 그 외는 어시스턴트 얼굴 */
   function toast(msg) {
     var d = document.createElement('div'); d.className = 'toast';
-    var im = document.createElement('img'); im.src = inImg('avatar_128.png'); im.alt = '';
+    var im = document.createElement('img'); im.alt = '';
+    im.src = /연결 실패|네트워크/.test(msg) ? 'assets/illust/error.png' : /완료|저장했|등록했/.test(msg) ? 'assets/illust/done.png' : inImg('avatar_128.png');
     var tx = document.createElement('span'); tx.textContent = msg;
     d.appendChild(im); d.appendChild(tx);
     document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2200);
@@ -1058,7 +1067,7 @@
     call('apiTodayMoves', token).then(function (list) {
       $('todayList').innerHTML = list.length ? '<table>' + list.map(function (r) {
         return '<tr><td class="small">' + esc(r.at) + '</td><td>' + esc(r.nick) + '</td><td>' + esc(r.label) + '</td><td><b>' + esc(r.type) + ' ' + esc(r.qty) + '</b></td></tr>';
-      }).join('') + '</table>' : '금일 입출고 없음';
+      }).join('') + '</table>' : emptyIl('empty_io.png', '금일 입출고 없음');
     }).catch(function (e) { $('todayList').textContent = e.message; });
   }
   function loadAlerts() {
@@ -1682,6 +1691,7 @@
     function drawDay() {
       var d = lvCalPick || lv.today, list = lvCalData[d] || [], pend = myPending()[d], sc = scData[d] || [];
       var h = '<h3>' + md(d) + (lv.holidays[d] ? ' · ' + esc(lv.holidays[d]) : '') + '</h3>';
+      if (!list.length && !pend && !sc.length && !(wkData[d] || []).length) h += emptyIl('empty_cal.png', '이 날 등록된 일정 없음');
       h += '<div class="schead">휴가 ' + countOn(d) + '명</div>' + (list.length ? '<div>' + list.map(function (x) { return esc(x.nick) + ' <span class="small">' + esc(x.kind || '') + (x.part === '종일' ? '' : ' ' + x.part) + '</span>'; }).join(', ') + '</div>' : '<div class="muted">휴가자 없음</div>');
       if (pend) h += '<div class="small" style="margin-top:6px">승인 대기 (' + esc(pend) + ')</div>';
       var wk = wkData[d] || [];
@@ -1711,7 +1721,7 @@
       .catch(function (e) { $('admLeaveSet').innerHTML = '<div class="muted">' + esc(e.message) + '</div>'; });
   }
   function loadAdm() {
-    $('lvAdm').innerHTML = '<div class="muted">불러오는 중…</div>';
+    $('lvAdm').innerHTML = '<div class="loadIl"><img src="assets/illust/loading.png" alt="" width="40" height="40"><span class="muted">불러오는 중…</span></div>';
     call('apiLeaveAdmin', token).then(function (d) { lvAdmData = d; lvAdmLoaded = true; renderAdm(); })
       .catch(function (e) { $('lvAdm').innerHTML = '<div class="card muted">' + esc(e.message) + '</div>'; });
   }
@@ -1840,7 +1850,7 @@
         .catch(function (e) { toast(e.message); $('lvSsave').disabled = false; });
     };
     $('lvCload').onclick = function () {
-      $('lvClist').innerHTML = '<div class="muted">불러오는 중…</div>';
+      $('lvClist').innerHTML = '<div class="loadIl"><img src="assets/illust/loading.png" alt="" width="40" height="40"><span class="muted">불러오는 중…</span></div>';
       call('apiLeaveImportPreview', token).then(function (list) {
         $('lvClist').innerHTML = '<table><tr><th>근무자</th><th>잔여</th><th>예정</th><th>가용</th><th>이월(시간)</th></tr>' + list.map(function (r) {
           return '<tr><td>' + esc(r.nick) + '</td><td>' + (r.found ? (r.remain == null ? '-' : r.remain) : '<span class="small">탭 없음</span>') + '</td><td>' + (r.planned == null ? '-' : r.planned) + '</td><td>' + (r.avail == null ? '-' : r.avail) + '</td><td>' +
@@ -2119,7 +2129,7 @@
     }).catch(function (e) { toast(e.message); });
   }
   function clRev() {
-    $('clBody').innerHTML = '<div class="muted">불러오는 중…</div>';
+    $('clBody').innerHTML = '<div class="loadIl"><img src="assets/illust/loading.png" alt="" width="40" height="40"><span class="muted">불러오는 중…</span></div>';
     call('apiClassReview', token).then(drawRev).catch(function (e) { $('clBody').innerHTML = '<div class="card muted">' + esc(e.message) + '</div>'; });
   }
   function drawRev(d) {
@@ -2131,7 +2141,7 @@
         '<button class="mini" data-ca="수정승인">승인</button><button class="mini" data-ca="버림">버림</button></div><div class="small">' + esc(p.src) + ' · ' + esc(p.by) + ' · ' + esc(p.at) + '</div></div>';
     }).join('') : '<div class="muted">검토 대기 없음</div>') + '</div>';
     h += '<div class="card"><h3>최근 승인</h3>' + d.recent.map(function (p) { return '<div class="lvday"><span>' + esc(p.text) + '</span><span class="small">' + esc(p.cat) + '</span></div>'; }).join('') + '</div>';
-    h += '<div class="card" id="clFails"><h3>분류 실패 기록</h3><div class="muted">불러오는 중…</div></div>';
+    h += '<div class="card" id="clFails"><h3>분류 실패 기록</h3><div class="loadIl"><img src="assets/illust/loading.png" alt="" width="40" height="40"><span class="muted">불러오는 중…</span></div></div>';
     $('clBody').innerHTML = '<div class="clGrid">' + h + '</div>';
     $('clBody').querySelectorAll('[data-cr]').forEach(function (row) {
       row.querySelectorAll('[data-ca]').forEach(function (b) {
@@ -2294,7 +2304,7 @@
     $('stockStats').classList.add('hide');
     if (sxOff) { $('stockList').innerHTML = '<div class="card muted">' + OFF_TXT + '</div>'; $('stockInfo').textContent = ''; return; }
     if (!sxExtra) {
-      $('stockList').innerHTML = '<div class="muted">불러오는 중…</div>';
+      $('stockList').innerHTML = '<div class="loadIl"><img src="assets/illust/loading.png" alt="" width="40" height="40"><span class="muted">불러오는 중…</span></div>';
       call('apiExtraList', token).then(function (d) { sxExtra = d; renderExtra(); }).catch(function (e) { if (offMsg(e)) sxOff = true; $('stockList').innerHTML = '<div class="card muted">' + esc(offMsg(e) ? OFF_TXT : e.message) + '</div>'; });
       return;
     }
