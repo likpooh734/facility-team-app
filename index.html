@@ -720,7 +720,7 @@
   document.querySelectorAll('i.ic[data-ic]').forEach(function (e) { e.innerHTML = IC[e.dataset.ic] || ''; });
   var INTERN_IMG = 'https://likpooh734.github.io/facility-team-app/assets/intern/';
   /** AI 어시스턴트 캐릭터 4종: 기본은 assets/intern/ 바로 아래, 나머지는 폴더별. 고른 캐릭터 그림만 불러온다(기기별 저장) */
-  var INTERN_SETS = [['f_green', '초록 헤드셋'], ['m_green', '초록 카디건'], ['f_blue', '파랑 카디건'], ['m_navy', '네이비 니트']];
+  var INTERN_SETS = [['f_green', '안내'], ['m_green', '점검'], ['f_blue', '자재'], ['m_navy', '일정']]; // 12/20 3D 캐릭터 4명(v5_3D), 폴더 키는 기기 저장값 유지 위해 그대로
   var inKey = (function () { try { var k = localStorage.getItem('fa_intern'); return INTERN_SETS.some(function (x) { return x[0] === k; }) ? k : 'f_green'; } catch (e) { return 'f_green'; } })();
   function inImg(n, k) { k = k || inKey; return INTERN_IMG + (k === 'f_green' ? '' : k + '/') + n; }
   function inApply() { document.querySelectorAll('img[data-in]').forEach(function (im) { im.src = inImg(im.dataset.in); }); }
