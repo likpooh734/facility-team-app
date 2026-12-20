@@ -1065,7 +1065,7 @@
     call('apiAlerts', token).then(function (list) {
       $('alertList').innerHTML = list.length ? list.slice(0, 8).map(function (a) {
         return '<div style="padding:6px 0;border-bottom:1px solid var(--line)"><div>' + esc(a.text) + '</div><div class="small">' + esc(a.at) + ' · 카톡 ' + esc(a.kakao) + '</div></div>';
-      }).join('') : '알림 없음';
+      }).join('') : '<div class="emptyIl"><img src="assets/illust/empty_stock.png" alt="" width="64" height="64"><div class="muted">알림 없음</div></div>';
     }).catch(function (e) { $('alertList').textContent = e.message; });
   }
 
