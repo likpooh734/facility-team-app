@@ -150,7 +150,8 @@
     .row.tap:hover { box-shadow: 0 0 0 2px var(--ink) inset; }
     #homeCard { display: none; } /* 휴대폰 홈 화면 설정은 PC에서 숨김 */
     #tHome .pad, #tAdmin .pad { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
-    #tHome .pad > .search, #tHome .pad > #inCard { grid-column: 1 / -1; }
+    #tHome .pad > .search, #tHome .pad > #inCard, #tHome .pad > #lvCal { grid-column: 1 / -1; }
+    #tHome .pad > #lvCal { margin: 0 !important; }
     #tHome .pad > .card, #tAdmin .pad > .card { margin: 0 !important; }
     .toast { bottom: 40px; }
     /* 자재 1개 화면: PC는 가운데 창으로 */
@@ -527,6 +528,7 @@
             <div class="inMsg" id="inMsg"></div>
           </div>
         </div>
+        <div id="lvCal" class="homeCal" style="margin-top:12px"><div class="card"><div class="loadIl"><img src="assets/illust/loading.png" alt="" width="40" height="40"><span class="muted">달력 불러오는 중…</span></div></div></div>
         <div class="card hide" id="ofcCard" style="margin-top:12px"></div>
         <div class="card" id="scCard">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">예정 업무</h3><button class="mini hide" id="scAddBtn">+ 등록</button></div>
@@ -595,13 +597,11 @@
       <div class="top">
         <h2>대휴</h2>
         <div class="seg" id="leaveSeg">
-          <button data-v="cal" class="on">휴가 달력</button>
-          <button data-v="mine">내 대휴</button>
+          <button data-v="mine" class="on">내 대휴</button>
           <button data-v="adm" class="hide" id="lvAdmBtn">승인 관리</button>
         </div>
       </div>
-      <div class="pad" id="lvCal"><div class="loadIl"><img src="assets/illust/loading.png" alt="" width="40" height="40"><span class="muted">불러오는 중…</span></div></div>
-      <div class="pad hide lvMineWrap" id="lvMineWrap">
+      <div class="pad lvMineWrap" id="lvMineWrap">
         <div id="lvMine"><div class="loadIl"><img src="assets/illust/loading.png" alt="" width="40" height="40"><span class="muted">불러오는 중…</span></div></div>
         <div class="lvReqBox" id="lvReqBox"><div class="lvReqHead"><b>대휴 신청</b><button class="mini" id="lvReqClose">닫기</button></div><div id="lvReq"></div></div>
       </div>
@@ -1001,7 +1001,7 @@
     document.querySelectorAll('.tab').forEach(function (d) { d.classList.toggle('hide', d.id !== t); });
     document.querySelectorAll('#nav button').forEach(function (b) { b.classList.toggle('on', b.dataset.t === t); });
     window.scrollTo(0, 0);
-    if (t === 'tLeave' && (!leaveLoaded || Date.now() - lvAt > 120000)) loadLeave();
+    if ((t === 'tLeave' || t === 'tHome') && (!leaveLoaded || Date.now() - lvAt > 120000)) loadLeave();
     if (t === 'tAdmin') { loadUsers(); loadLeaveSet(); call('apiDemoCount', token).then(demoShow).catch(function () { $('demoOut').textContent = ''; }); }
     if (t === 'tCal') loadClass();
     if (t === 'tDocs') loadDocs();
@@ -1271,7 +1271,7 @@
     b.onclick = function () {
       var v = b.dataset.v;
       setSeg('leaveSeg', v);
-      ['mine', 'cal', 'adm'].forEach(function (k) { $({ mine: 'lvMineWrap', cal: 'lvCal', adm: 'lvAdm' }[k]).classList.toggle('hide', k !== v); });
+      ['mine', 'adm'].forEach(function (k) { $({ mine: 'lvMineWrap', adm: 'lvAdm' }[k]).classList.toggle('hide', k !== v); });
       if (v !== 'mine') closeReq();
       if (v === 'adm' && !lvAdmLoaded) loadAdm();
     };
@@ -1279,6 +1279,7 @@
   function lvGo(v) { document.querySelector('#leaveSeg button[data-v="' + v + '"]').click(); window.scrollTo(0, 0); }
   /** 대휴 신청: PC는 오른쪽 칸(항상 표시), 모바일은 아래에서 올라오는 창 */
   function openReq() {
+    if ($('tLeave').classList.contains('hide')) go('tLeave');
     lvGo('mine');
     if (window.innerWidth < 900) { $('lvReqBox').classList.add('open'); $('lvDim').classList.remove('hide'); $('lvReqBox').scrollTop = 0; }
   }
