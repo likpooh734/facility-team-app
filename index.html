@@ -249,7 +249,9 @@
   }
   .scrow { display: flex; gap: 10px; align-items: flex-start; padding: 9px 0; border-bottom: 1px solid var(--line); }
   .scrow:last-child { border-bottom: 0; }
-  .scrow .when { min-width: 78px; font-size: 13px; color: var(--sub); }
+  .scrow .when { flex: none; width: 82px; font-size: 13px; color: var(--sub); line-height: 1.45; }
+  .scrow .when .wd, .scrow .when .wt { display: block; white-space: nowrap; }
+  .scrow .when .wt { font-size: 12px; }
   .scrow .tx { flex: 1; font-size: 14px; }
   .sctag { display: inline-block; font-size: 11px; font-weight: 700; border-radius: 5px; padding: 1px 6px; margin-right: 6px; border: 1px solid; }
   .sctag.t이사 { color: #9a4b2f; background: #f8e3d8; border-color: #e7b9a3; }
@@ -275,7 +277,7 @@
   .calkey span::before { content: ""; display: inline-block; width: 4px; height: 12px; margin-right: 5px; vertical-align: -2px; background: var(--c); }
   .calkey span.dot::before { background: none; border-left: 3px dotted var(--ink); width: 0; }
   /* v0.8 예정 업무 */
-  @media (max-width: 599px) { .scrow .when { min-width: 66px; max-width: 70px; font-size: 12px; line-height: 1.4; } }
+  @media (max-width: 599px) { .scrow .when { width: 70px; font-size: 12px; line-height: 1.4; } }
   .scrow .ck { flex: none; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--ink); background: #fff; font-size: 14px; line-height: 1; padding: 0; }
   .scrow.sdone .ck { background: var(--ink); color: var(--y); }
   .scrow.sdone .tx .main, .scrow.sdone .when { color: #9a9a94; text-decoration: line-through; }
@@ -485,9 +487,8 @@
         <div class="card" style="margin-top:12px">
           <h3>바로가기</h3>
           <div class="chips">
-            <a class="chip" data-link="old" href="#">자료실·업무분류 (기존 앱)</a>
-            <a class="chip" data-link="tiago" href="#">민원·방문일정 (원이앤에스 통합 어플리케이션)</a>
-            <a class="chip" data-link="steve" href="#">근태·결재 (원이앤에스 통합 인사 관리 시스템)</a>
+            <a class="chip" data-link="tiago" href="#">원이앤에스 통합 어플리케이션</a>
+            <a class="chip" data-link="steve" href="#">원이앤에스 통합 인사 관리 시스템</a>
           </div>
         </div>
         <div class="card stockOnly hide">
@@ -1495,7 +1496,7 @@
     var old = moved ? '<span class="old">' + esc(md2(x.date0 || x.date) + (x.time0 && x.time0 !== '-' ? ' ' + x.time0 : '')) + '</span>' : '';
     var h = '<div class="scrow' + (done ? ' sdone' : '') + (cx ? ' cx' : '') + '" data-sr="' + esc(x.id) + '">' +
       (scInfo && scInfo.canAdd ? '<button class="ck" data-ck="' + esc(x.id) + '" aria-label="완료">' + (done ? '✓' : '') + '</button>' : '') +
-      '<div class="when">' + (scLate(x) ? '<span class="late" title="지난 미완료"></span>' : '') + old + esc(scWhen(x)) + '</div>' +
+      '<div class="when">' + (scLate(x) ? '<span class="late" title="지난 미완료"></span>' : '') + old + '<span class="wd">' + esc(md(x.date)) + '</span>' + (x.time ? '<span class="wt">' + esc(x.time) + '</span>' : '') + '</div>' +
       '<div class="tx" data-tg="' + esc(x.id) + '"><div class="main"><span class="sctag t' + esc(x.type) + '">' + esc(x.type) + '</span>' +
       (x.vendor ? '<b>' + esc(x.vendor) + '</b> ' : '') + esc(x.text) + '</div>' +
       (moved ? '<span class="chg">변경</span>' : '') + (SC_ST[x.st] ? '<span class="st">' + SC_ST[x.st] + '</span>' : '') +
