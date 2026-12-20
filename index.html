@@ -73,7 +73,7 @@
   nav button { flex: 1; border: 0; background: none; font-size: 11px; color: var(--sub); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
   nav button i { font-style: normal; font-size: 20px; }
   nav button.on { color: var(--ink); font-weight: 700; }
-  /* 시설팀 인턴(AI 에이전트) 캐릭터 */
+  /* AI 어시스턴트 캐릭터 */
   .inCard { display: flex; gap: 12px; align-items: flex-start; }
   .inAv { width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--ink); flex: none; background: var(--y); }
   .inName { font-weight: 800; font-size: 15px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
@@ -90,6 +90,7 @@
   .pfN b { font-size: 15px; }
   .pfN span { font-weight: 700; font-size: 14px; }
   .pfS { font-size: 12.5px; color: #1e9e4a; margin-top: 2px; }
+  .pfN .inTag { font-size: 11px; font-weight: 700; vertical-align: 2px; margin-left: 2px; }
   .pfGo { font-size: 13px; color: var(--sub); white-space: nowrap; }
   .pfRow.big { margin-top: 14px; cursor: default; }
   .pfRow.big .pfAv { width: 56px; height: 56px; font-size: 17px; border-radius: 16px; }
@@ -349,7 +350,7 @@
 <!-- 로그인 -->
 <section id="vLogin" class="center hide">
   <div class="box">
-    <img class="inHello" data-in="hello_360.png" alt="시설팀 인턴">
+    <img class="inHello" data-in="hello_360.png" alt="AI 어시스턴트">
     <h1>카카오아지트 시설팀</h1>
     <p class="lead">시설팀 전용 업무 앱</p>
     <label for="lid">LDAP ID</label>
@@ -371,14 +372,14 @@
   <div class="pfRow big"><span class="pfAv" id="meAv2"></span><span class="pfT"><span class="pfN"><b id="meNick2"></b> <span id="meRank2"></span></span><span class="pfS">● 온라인 · <span id="meId2"></span></span></span></div>
   <div class="meList">
     <button id="meRoleRow">권한<span id="meRole"></span></button>
-    <button id="meChar">인턴 캐릭터<span id="meCharName"></span></button>
+    <button id="meChar">AI 어시스턴트 캐릭터<span id="meCharName"></span></button>
     <button id="meAdmin" class="hide">관리<span>›</span></button>
     <button id="meInst" class="hide">홈 화면에 앱 추가<span>›</span></button>
     <button id="bLogout">로그아웃<span></span></button>
   </div>
 </div></div>
 <div class="sheet hide" id="vPick"><div class="in2">
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>시설팀 인턴 캐릭터</h3><button class="mini" id="pickClose">닫기</button></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>AI 어시스턴트 캐릭터</h3><button class="mini" id="pickClose">닫기</button></div>
   <div class="small" style="margin-top:4px">이 기기에서 보는 캐릭터만 바뀝니다. 말투·안내 내용은 같습니다.</div>
   <div class="pickGrid" id="pickGrid"></div>
 </div></div>
@@ -416,7 +417,7 @@
         <div class="card inCard" id="inCard" style="margin-top:12px">
           <button class="inAvBtn" id="inPick" title="캐릭터 바꾸기" aria-label="캐릭터 바꾸기"><img class="inAv" data-in="avatar_128.png" alt=""></button>
           <div style="flex:1;min-width:0">
-            <div class="inName">시설팀 인턴 <span class="inTag">AI 에이전트</span> <span class="inOn">온라인</span><button class="inChg" id="inPick2">캐릭터 바꾸기</button></div>
+            <div class="inName">AI 어시스턴트 <span class="inTag">시설팀</span> <span class="inOn">온라인</span><button class="inChg" id="inPick2">캐릭터 바꾸기</button></div>
             <div class="inMsg" id="inMsg"></div>
           </div>
         </div>
@@ -680,7 +681,7 @@
   })();
   document.querySelectorAll('i.ic[data-ic]').forEach(function (e) { e.innerHTML = IC[e.dataset.ic] || ''; });
   var INTERN_IMG = 'https://likpooh734.github.io/facility-team-app/assets/intern/';
-  /** 인턴 캐릭터 4종: 기본은 assets/intern/ 바로 아래, 나머지는 폴더별. 고른 캐릭터 그림만 불러온다(기기별 저장) */
+  /** AI 어시스턴트 캐릭터 4종: 기본은 assets/intern/ 바로 아래, 나머지는 폴더별. 고른 캐릭터 그림만 불러온다(기기별 저장) */
   var INTERN_SETS = [['f_green', '초록 헤드셋'], ['m_green', '초록 카디건'], ['f_blue', '파랑 카디건'], ['m_navy', '네이비 니트']];
   var inKey = (function () { try { var k = localStorage.getItem('fa_intern'); return INTERN_SETS.some(function (x) { return x[0] === k; }) ? k : 'f_green'; } catch (e) { return 'f_green'; } })();
   function inImg(n, k) { k = k || inKey; return INTERN_IMG + (k === 'f_green' ? '' : k + '/') + n; }
@@ -697,15 +698,15 @@
   ['inPick', 'inPick2'].forEach(function (id) { $(id).onclick = inPickOpen; });
   $('pickClose').onclick = function () { $('vPick').classList.add('hide'); };
   $('vPick').onclick = function (e) { if (e.target === $('vPick')) $('vPick').classList.add('hide'); };
-  /** 시설팀 인턴 인사: 시간대별 인사 + 금일 예정 업무 건수 */
+  /** AI 어시스턴트 인사: 닉네임(님 없이)+존댓말, 오피스 점검은 이름 없이 전체 안내 */
   var inSched = null, inOfc = '';
   function internGreet() {
     if (!me) return;
     var h = new Date().getHours();
     var hi = h < 11 ? '좋은 아침입니다.' : h < 18 ? '안녕하세요.' : '오늘도 수고 많으셨습니다.';
-    var t = me.nick + '님, ' + hi;
-    if (inOfc) t += ' 금일 오피스 점검은 ' + inOfc + '층입니다.';
-    if (inSched !== null) t += inSched ? ' 금일 예정 업무는 ' + inSched + '건입니다.' : ' 금일 예정 업무는 없습니다.';
+    var t = me.nick + ', ' + hi;
+    if (inOfc) t += ' 오늘 오피스 점검은 ' + inOfc + '층입니다.';
+    if (inSched !== null) t += inSched ? ' 오늘 예정 업무는 ' + inSched + '건입니다.' : ' 오늘 예정 업무는 없습니다.';
     $('inMsg').textContent = t;
   }
   function $(id) { return document.getElementById(id); }
@@ -816,18 +817,18 @@
   })();
   $('lpw').addEventListener('keydown', function (e) { if (e.key === 'Enter') doLogin(); });
 
-  /** 내 프로필 한 줄 (주안 회사 앱 구조: 아바타·이름·직급·소속 / 온라인·아이디 / 내 정보 ›) */
+  /** 내 프로필 한 줄 (주안 회사 앱 구조: 아바타·이름·시설팀 태그 / 온라인·아이디 / 내 정보 ›). 직급은 표시하지 않음(12/20) */
   var meRank = '';
   function meFill(u) {
     var ini = String(u.nick || '?').slice(0, 3); // 닉네임 전체(시설팀은 모두 2글자)
     ['meAv', 'meAv2'].forEach(function (k) { $(k).textContent = ini; });
     ['meNick', 'meNick2'].forEach(function (k) { $(k).textContent = u.nick; });
-    ['meRank', 'meRank2'].forEach(function (k) { $(k).textContent = (meRank || '') + (meRank ? ' · ' : '') + '시설팀'; });
+    ['meRank', 'meRank2'].forEach(function (k) { $(k).textContent = '시설팀'; $(k).className = 'inTag'; });
     ['meId', 'meId2'].forEach(function (k) { $(k).textContent = u.id; });
     $('meRole').textContent = u.role;
     $('meAdmin').classList.toggle('hide', u.role !== '관리자');
   }
-  function meSetRank(r) { if (r && r !== meRank && me) { meRank = r; meFill(me); } }
+  function meSetRank(r) { meRank = r || ''; } // 직급은 받기만 하고 표시하지 않음
   $('bMe').onclick = function () {
     var c = INTERN_SETS.filter(function (x) { return x[0] === inKey; })[0];
     $('meCharName').textContent = (c ? c[1] : INTERN_SETS[0][1]) + ' ›';
@@ -1545,7 +1546,7 @@
     var t = dow >= 1 && dow <= 5 ? checks[dow - 1] : '';
     inOfc = t;
     if (!t) { $('ofcCard').classList.add('hide'); return; } // 주말(토·일)은 점검 없음: 카드 숨김
-    $('ofcCard').innerHTML = '<h3>금일 오피스 점검</h3><div class="ofc"><b>' + esc(t) + '층</b></div>' +
+    $('ofcCard').innerHTML = '<h3>오늘 오피스 점검</h3><div class="ofc"><b>' + esc(t) + '층</b></div>' +
       '<div class="ofc"><div class="wk">' + names.map(function (n, i) { return checks[i] ? '<span' + (i === dow - 1 ? ' class="on"' : '') + '>' + n + ' ' + esc(checks[i]) + '</span>' : ''; }).join('') + '</div></div>';
     $('ofcCard').classList.remove('hide');
   }
@@ -1802,7 +1803,6 @@
       '<div class="small">미입력 시 12/31 · 연장 시 전원 일괄 적용</div>' +
       '<label>직원 표시 순서</label><input class="in" data-sk="직원순서" value="' + esc(s['직원순서']) + '"' + ro + '>' +
       '<div class="small">닉네임을 쉼표로 · 앱 전체 목록·달력에 이 순서 적용 · 목록에 없는 사람은 뒤에</div>' +
-      '<label>직급 (내 정보 표시)</label><input class="in" data-sk="직급" value="' + esc(s['직급']) + '"' + ro + '>' +
       '<div class="small">예: 우디 팀장, 빌리 선임 · 목록에 없는 사람은 「사원」</div>' +
       '<label>요일별 오피스 점검 (오늘 화면 안내)</label><div style="display:flex;gap:6px;flex-wrap:wrap">' + ['월', '화', '수', '목', '금'].map(function (w) {
         return '<div style="flex:1;min-width:90px"><div class="small">' + w + '</div><input class="in" data-sk="점검_' + w + '" value="' + esc(s['점검_' + w]) + '"' + ro + '></div>'; }).join('') + '</div>' +
