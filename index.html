@@ -13,7 +13,13 @@
 <style>
   :root { --y: #fee500; --ink: #1f1f1f; --sub: #777; --bg: #f5f5f2; --line: #e6e6e1; --blue: #1a56c4; --red: #b3261e; --green: #1e7b34; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body { margin: 0; font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; background: var(--bg); color: var(--ink); }
+  /* 카카오 글씨(카카오 공개, SIL OFL 1.1): 본문 작은글씨, 제목 큰글씨. swap이라 글꼴을 받기 전에도 글자는 바로 보임 */
+  @font-face { font-family: "KakaoSmall"; src: url(assets/fonts/kakao-small-sans-korean-400-normal.woff2) format("woff2"); font-weight: 100 500; font-display: swap; }
+  @font-face { font-family: "KakaoSmall"; src: url(assets/fonts/kakao-small-sans-korean-700-normal.woff2) format("woff2"); font-weight: 600 900; font-display: swap; }
+  @font-face { font-family: "KakaoBig"; src: url(assets/fonts/kakao-big-sans-korean-800-normal.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+  h1, h2, h3, .inName, .pfN b, .brand > div { font-family: "KakaoBig", "KakaoSmall", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+  input, select, textarea, button { font-family: inherit; }
+  body { margin: 0; font-family: "KakaoSmall", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; background: var(--bg); color: var(--ink); }
   .hide { display: none !important; }
   button { font: inherit; cursor: pointer; color: var(--ink); }
   a { color: var(--ink); }
