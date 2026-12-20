@@ -236,11 +236,12 @@
   .lvflt button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 5px 12px; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; }
   .lvflt button.on { border-color: var(--ink); font-weight: 700; }
   .lvflt i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
-  /* v0.8 달력 칩: 왼쪽 색 막대 (휴가 노랑 · 근무 검정 · 파견 검정 점선 · 예정 업무 회색) */
-  .lvcal .nm.sc { background: #f1f1ee; border-left: 3px solid #9a9a94; border-radius: 3px; padding: 0 3px; }
+  /* v0.8 달력 칩: 왼쪽 색 막대 (휴가 노랑 · 근무 파랑 · 파견 초록 · 예정 업무 보라 (v0.9.3)) */
+  .lvcal .nm.sc { background: #efe9ff; border-left: 3px solid #8a63e8; border-radius: 3px; padding: 0 3px; }
   .lvcal .nm.sc.sdone { color: #9a9a94; text-decoration: line-through; }
-  .lvcal .nm.vc { background: #fff8c4; border-left: 3px solid #f2c200; border-radius: 3px; padding: 0 3px; }
+  .lvcal .nm.vc { background: #ffef9e; border-left: 3px solid #f2b800; border-radius: 3px; padding: 0 3px; }
   .lvcal .nm .k { font-size: 10px; color: var(--sub); margin-left: 2px; }
+  .lvcal .nm .hf { font-size: 10px; margin-left: 2px; }
   @media (max-width: 899px) {
     .lvcal { gap: 3px; }
     .lvcal .dc { padding: 3px 2px; }
@@ -263,8 +264,8 @@
   .fileIn { position: absolute; width: 1px; height: 1px; opacity: 0; }
   .fileBtn { display: inline-block; padding: 9px 14px; font-size: 14px; cursor: pointer; margin: 2px 0 4px; }
   .sctag.tw { color: #5b3a8f; background: #ece4f7; border-color: #c9b5e6; }
-  .lvcal .nm.wk { background: #ececea; border-left: 3px solid var(--ink); border-radius: 3px; padding: 0 3px; }
-  .lvcal .nm.wk.out { border-left: 3px dotted var(--ink); background: #fff; }
+  .lvcal .nm.wk { background: #dde9ff; border-left: 3px solid #2f6fe4; border-radius: 3px; padding: 0 3px; }
+  .lvcal .nm.wk.out { border-left: 3px solid #1e9e4a; background: #dcf3e3; }
   .lvflt i.b { width: 4px !important; border-radius: 1px !important; }
   i.ic { font-style: normal; display: inline-flex; vertical-align: -4px; }
   .svi { width: 18px; height: 18px; display: block; }
@@ -275,7 +276,7 @@
   .calnote { white-space: pre-wrap; font-size: 14px; line-height: 1.6; margin-top: 8px; }
   .calkey { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--sub); margin-top: 8px; }
   .calkey span::before { content: ""; display: inline-block; width: 4px; height: 12px; margin-right: 5px; vertical-align: -2px; background: var(--c); }
-  .calkey span.dot::before { background: none; border-left: 3px dotted var(--ink); width: 0; }
+  .calkey span.dot::before { background: #1e9e4a; }
   /* v0.8 예정 업무 */
   @media (max-width: 599px) { .scrow .when { width: 70px; font-size: 12px; line-height: 1.4; } }
   .scrow .ck { flex: none; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--ink); background: #fff; font-size: 14px; line-height: 1; padding: 0; }
@@ -506,7 +507,7 @@
     <!-- 업무분류 -->
     <div id="tCal" class="tab hide">
       <div class="top"><h2>업무분류</h2>
-        <div class="seg" id="clSeg"><button data-v="run" class="on">분류</button><button data-v="rev" class="hide" id="clRevBtn">사례 검토</button><button data-v="bulk" class="hide" id="clBulkBtn">대량 검증</button><button data-v="space" class="hide" id="clSpBtn">공간 사전</button></div>
+        <div class="seg" id="clSeg"><button data-v="run" class="on">분류</button><button data-v="rev" class="hide" id="clRevBtn">사례 검토</button><button data-v="bulk" class="hide" id="clBulkBtn">대량 검증</button></div>
       </div>
       <div class="pad" id="clBody"><div class="loadIl"><img src="assets/illust/loading.png" alt="" width="40" height="40"><span class="muted">불러오는 중…</span></div></div>
     </div>
@@ -1250,8 +1251,8 @@
       } else {
         var shown = [];
         var pc = window.innerWidth >= 900;
-        // 보드 표기 그대로 짧게: 「호프 연차」 「딩거½ 대휴」 「우디 8시」 「카이 15층」 「레오 H스퀘어」
-        if (lvFlt.vac) list.forEach(function (x) { shown.push('<span class="nm vc" title="' + esc(x.nick + ' ' + (x.kind || '') + ' ' + x.part) + '">' + esc(x.nick) + (x.part === '종일' ? '' : '½') + (x.kind ? '<span class="k">' + (pc ? esc(x.kind) : esc(x.kind.slice(0, 1))) + '</span>' : '') + '</span>'); });
+        // 보드 표기 그대로 짧게: 「호프 연차」 「딩거 반차 대휴」 「우디 8시」 「카이 15층」 「레오 H스퀘어」
+        if (lvFlt.vac) list.forEach(function (x) { shown.push('<span class="nm vc" title="' + esc(x.nick + ' ' + (x.kind || '') + ' ' + x.part) + '">' + esc(x.nick) + (x.part === '종일' ? '' : '<span class="hf">반차</span>') + (x.kind ? '<span class="k">' + (pc ? esc(x.kind) : esc(x.kind.slice(0, 1))) + '</span>' : '') + '</span>'); });
         if (lvFlt.wk) (wkData[d] || []).forEach(function (x) {
           var tail = x.type === '대체근무' && x.time ? (pc ? ' ' : '') + (+x.time) + (pc ? '시' : '') : (x.type === '지원' || x.type === '파견') && x.memo ? (pc ? ' ' + x.memo : x.memo.replace(/층$/, '')) : '';
           shown.push('<span class="nm wk' + (x.type === '파견' ? ' out' : '') + '" title="' + esc(x.type + ' ' + x.who + ' ' + (x.time ? x.time + '시 ' : '') + (x.memo || '')) + '">' + esc(x.who) + esc(tail) + (x.type === '휴일근무' && pc ? '<span class="k">휴일</span>' : '') + '</span>');
@@ -1686,17 +1687,17 @@
     }
     box.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">비고</h3>' +
       (lv.canNote ? '<button class="mini" id="lvNoteEdit">수정</button>' : '') + '</div>' +
-      (n.text ? '<div class="calnote">' + esc(n.text) + '</div>' : '<div class="muted" style="margin-top:8px">상시 안내·매월 반복 업무·냉난방 시간표 등</div>') +
-      (n.by ? '<div class="small" style="margin-top:6px">수정 ' + esc(n.by) + '</div>' : '');
+      (n.text ? '<div class="calnote">' + esc(n.text) + '</div>' : '') +
+      (n.text && n.by ? '<div class="small" style="margin-top:6px">수정 ' + esc(n.by) + '</div>' : '');
     if ($('lvNoteEdit')) $('lvNoteEdit').onclick = function () { renderNote(true); };
   }
   function renderCal() {
     var h = '<div class="lvCalWrap"><div class="card"><div class="lvhead"><button class="mini" id="lvCp">‹ 이전</button><b id="lvCm">' + ymText(lvCalMonth) + '</b><button class="mini" id="lvCn">다음 ›</button></div>' +
-      '<div class="lvflt" id="lvFlt"><button data-f="vac"' + (lvFlt.vac ? ' class="on"' : '') + '><i class="b" style="background:#f2c200"></i>휴가</button>' +
-      (wkOff ? '' : '<button data-f="wk"' + (lvFlt.wk ? ' class="on"' : '') + '><i class="b" style="background:var(--ink)"></i>근무</button>') +
-      (scOff ? '' : '<button data-f="sch"' + (lvFlt.sch ? ' class="on"' : '') + '><i class="b" style="background:#9a9a94"></i>일정</button>') + '</div>' +
+      '<div class="lvflt" id="lvFlt"><button data-f="vac"' + (lvFlt.vac ? ' class="on"' : '') + '><i class="b" style="background:#f2b800"></i>휴가</button>' +
+      (wkOff ? '' : '<button data-f="wk"' + (lvFlt.wk ? ' class="on"' : '') + '><i class="b" style="background:#2f6fe4"></i>근무</button>') +
+      (scOff ? '' : '<button data-f="sch"' + (lvFlt.sch ? ' class="on"' : '') + '><i class="b" style="background:#8a63e8"></i>일정</button>') + '</div>' +
       '<div class="lvcal" id="lvCgrid">' + monthGrid(lvCalMonth, 'cal') + '</div>' +
-      '<div class="calkey"><span style="--c:#f2c200">휴가 (연차·대휴, ½ 반차)</span><span style="--c:var(--ink)">휴일·대체근무·지원</span><span class="dot">파견</span><span style="--c:#9a9a94">예정 업무</span></div>' +
+      '<div class="calkey"><span style="--c:#f2b800">휴가 (연차·대휴·반차)</span><span style="--c:#2f6fe4">휴일·대체근무·지원</span><span class="dot">파견</span><span style="--c:#8a63e8">예정 업무</span></div>' +
       '<div class="small" style="margin-top:4px">노란 칸: 휴가 ' + lv.warnAt + '명 이상</div></div>' +
       '<div class="card" id="lvCday"></div></div>' +
       '<div class="card" id="lvNote" style="margin-top:12px"></div>';
@@ -2098,7 +2099,7 @@
     if (cl) { renderClass(); return; }
     call('apiClassInit', token).then(function (d) {
       cl = d;
-      $('clRevBtn').classList.toggle('hide', !d.canReview); $('clSpBtn').classList.toggle('hide', !d.canReview); $('clBulkBtn').classList.toggle('hide', !d.isAdmin);
+      $('clRevBtn').classList.toggle('hide', !d.canReview); $('clBulkBtn').classList.toggle('hide', !d.isAdmin);
       if (d.pending && d.canReview) $('clRevBtn').textContent = '사례 검토 ' + d.pending;
       renderClass();
     }).catch(function (e) {
