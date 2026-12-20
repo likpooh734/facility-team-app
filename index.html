@@ -359,6 +359,14 @@
   .scrow.sdone .ck { border-color: var(--ink); }
   .ofc .wk span.on { border: 0; }
   .instBtn { border: 1px solid var(--line); box-shadow: 0 1px 3px rgba(0,0,0,.04); }
+  /* 브랜드: 머리 kakao 워드마크, 바닥 원이앤에스 CI(회색) */
+  .brandH { display: flex; align-items: baseline; justify-content: center; gap: 6px; flex-wrap: wrap; }
+  .brandH .kk { height: 0.95em; width: auto; transform: translateY(0.08em); }
+  .me .brand .brandH { justify-content: flex-start; gap: 5px; }
+  .me .brand .brandH small { flex-basis: 100%; }
+  .ciFoot { display: block; height: 22px; width: auto; margin: 22px auto 6px; opacity: .9; }
+  #vMe .ciFoot { margin-top: 18px; }
+  @media (min-width: 900px) { nav .ciFoot { margin: auto 12px 4px; height: 20px; width: auto; align-self: flex-start; flex: none; } }
 </style>
 </head>
 <body>
@@ -376,7 +384,7 @@
 <section id="vLogin" class="center hide">
   <div class="box">
     <img class="loginIl" src="assets/illust/login.png" alt="">
-    <h1>카카오아지트 시설팀</h1>
+    <h1 class="brandH"><img class="kk" src="assets/brand/kakao.png" alt="kakao"><span>아지트 시설팀</span></h1>
     <p class="lead">시설팀 전용 업무 앱</p>
     <label for="lid">LDAP ID</label>
     <input id="lid" class="in" placeholder="예: hope.01" autocapitalize="off" autocomplete="username">
@@ -388,6 +396,7 @@
     <button class="btn" id="bLogin">로그인</button>
     <div class="err" id="eLogin"></div>
     <button class="instBtn hide" id="bInst"><i class="ic" data-ic="addhome"></i> 홈 화면에 앱 추가</button>
+    <img class="ciFoot" src="assets/brand/oneens_gray.png" alt="원이앤에스">
   </div>
 </section>
 
@@ -402,6 +411,7 @@
     <button id="meInst" class="hide">홈 화면에 앱 추가<span>›</span></button>
     <button id="bLogout">로그아웃<span></span></button>
   </div>
+  <img class="ciFoot" src="assets/brand/oneens_gray.png" alt="원이앤에스">
 </div></div>
 <div class="sheet hide" id="vPick"><div class="in2">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>AI 어시스턴트 캐릭터</h3><button class="mini" id="pickClose">닫기</button></div>
@@ -594,7 +604,7 @@
   </div>
 
   <div class="me">
-    <div class="brand pcOnly"><span class="logo"><i class="ic" data-ic="logo"></i></span><div>카카오아지트 시설팀<small>시설팀 전용 업무 앱</small></div></div>
+    <div class="brand pcOnly"><span class="logo"><i class="ic" data-ic="logo"></i></span><div class="brandH"><img class="kk" src="assets/brand/kakao.png" alt="kakao"><span>아지트 시설팀</span><small>시설팀 전용 업무 앱</small></div></div>
     <div class="right">
       <button class="pfRow" id="bMe" aria-label="내 정보">
         <span class="pfAv" id="meAv"></span>
@@ -610,6 +620,7 @@
     <button data-t="tCal"><i class="ic" data-ic="tag"></i>업무분류</button>
     <button data-t="tDocs"><i class="ic" data-ic="folder"></i>자료</button>
     <button data-t="tStock"><i class="ic" data-ic="box"></i>자재</button>
+    <img class="ciFoot pcOnly" src="assets/brand/oneens_gray.png" alt="원이앤에스">
   </nav>
 </section>
 
