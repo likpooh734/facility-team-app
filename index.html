@@ -48,6 +48,7 @@
   .card { background: #fff; border-radius: 14px; padding: 14px 16px; margin-bottom: 10px; }
   .card h3 { margin: 0 0 8px; font-size: 15px; }
   .muted { color: var(--sub); font-size: 13px; }
+  .emptyIl { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0 2px; }
   .search { width: 100%; padding: 13px 16px; border: 0; border-radius: 12px; font-size: 16px; background: #fff; box-shadow: 0 1px 0 var(--line); }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .chip { display: inline-block; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; font-size: 14px; color: var(--ink); text-decoration: none; }
@@ -1570,7 +1571,7 @@
       var h = '';
       [['p', '지난 미완료'], ['t', '금일'], ['n', '명일'], ['l', '이후']].forEach(function (k) { if (g[k[0]].length) h += '<div class="schead">' + k[1] + '</div>' + g[k[0]].map(scRowHtml).join(''); });
       $('scList').className = '';
-      $('scList').innerHTML = h || '<div class="muted">예정 업무 없음</div>';
+      $('scList').innerHTML = h || '<div class="emptyIl"><img src="assets/illust/empty_sched.png" alt="" width="64" height="64"><div class="muted">예정 업무 없음</div></div>';
       bindScDel($('scList'));
     }).catch(function (e) {
       if (String(e.message).indexOf('알 수 없는 요청') >= 0) { scOff = true; $('scList').innerHTML = '<div class="muted">서버 업데이트(v0.6) 후 사용할 수 있습니다.</div>'; }
