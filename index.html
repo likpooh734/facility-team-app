@@ -698,14 +698,13 @@
   ['inPick', 'inPick2'].forEach(function (id) { $(id).onclick = inPickOpen; });
   $('pickClose').onclick = function () { $('vPick').classList.add('hide'); };
   $('vPick').onclick = function (e) { if (e.target === $('vPick')) $('vPick').classList.add('hide'); };
-  /** AI 어시스턴트 인사: 닉네임(님 없이)+존댓말, 오피스 점검은 이름 없이 전체 안내 */
+  /** AI 어시스턴트 인사: 닉네임(님 없이)+존댓말. 오피스 점검은 인사에 넣지 않고 아래 카드로만 안내 */
   var inSched = null, inOfc = '';
   function internGreet() {
     if (!me) return;
     var h = new Date().getHours();
     var hi = h < 11 ? '좋은 아침입니다.' : h < 18 ? '안녕하세요.' : '오늘도 수고 많으셨습니다.';
     var t = me.nick + ', ' + hi;
-    if (inOfc) t += ' 오늘 오피스 점검은 ' + inOfc + '층입니다.';
     if (inSched !== null) t += inSched ? ' 오늘 예정 업무는 ' + inSched + '건입니다.' : ' 오늘 예정 업무는 없습니다.';
     $('inMsg').textContent = t;
   }
