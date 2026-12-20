@@ -96,7 +96,7 @@
   /* 내 프로필 한 줄 (모바일 하단 · PC 상단 오른쪽) */
   .pfRow { display: flex; align-items: center; gap: 10px; border: 0; background: none; padding: 0; text-align: left; color: var(--ink); cursor: pointer; flex: 1; min-width: 0; font: inherit; }
   .pfAv { position: relative; width: 42px; height: 42px; border-radius: 12px; background: #fff3b0; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; letter-spacing: -0.5px; color: var(--ink); flex: none; }
-  .pfAv::after { content: ""; position: absolute; right: -2px; bottom: -2px; width: 11px; height: 11px; border-radius: 50%; background: #1db954; border: 2px solid #fff; }
+  .pfAv::after { display: none; content: ""; position: absolute; right: -2px; bottom: -2px; width: 11px; height: 11px; border-radius: 50%; background: #1db954; border: 2px solid #fff; }
   .pfT { display: flex; flex-direction: column; min-width: 0; flex: 1; }
   .pfN { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .pfN b { font-size: 15px; }
@@ -385,8 +385,7 @@
 <!-- 로그인 -->
 <section id="vLogin" class="center hide">
   <div class="box">
-    <img class="loginIl" src="assets/illust/login.png" alt="">
-    <h1 class="brandH"><span class="plate">KAKAO AGIT</span><span>시설팀</span></h1>
+    <h1 class="brandH"><span class="plate">KAKAO AGIT</span></h1>
     <p class="lead">시설팀 전용 업무 앱</p>
     <label for="lid">LDAP ID</label>
     <input id="lid" class="in" placeholder="예: hope.01" autocapitalize="off" autocomplete="username">
@@ -405,7 +404,7 @@
 <!-- 홈 화면 추가 안내 (휴대폰에서만) -->
 <div class="sheet hide" id="vMe"><div class="in2">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>내 정보</h3><button class="mini" id="meClose">닫기</button></div>
-  <div class="pfRow big"><span class="pfAv" id="meAv2"></span><span class="pfT"><span class="pfN"><b id="meNick2"></b> <span id="meRank2"></span></span><span class="pfS">● 온라인 · <span id="meId2"></span></span></span></div>
+  <div class="pfRow big"><span class="pfAv" id="meAv2"></span><span class="pfT"><span class="pfN"><b id="meId2"></b></span><span class="pfS">● 온라인</span></span></div>
   <div class="meList">
     <button id="meRoleRow">권한<span id="meRole"></span></button>
     <button id="meChar">AI 어시스턴트 캐릭터<span id="meCharName"></span></button>
@@ -606,11 +605,11 @@
   </div>
 
   <div class="me">
-    <div class="brand pcOnly"><span class="logo"><i class="ic" data-ic="logo"></i></span><div class="brandH"><span class="plate">KAKAO AGIT</span><span>시설팀</span><small>시설팀 전용 업무 앱</small></div></div>
+    <div class="brand pcOnly"><span class="logo"><i class="ic" data-ic="logo"></i></span><div class="brandH"><span class="plate">KAKAO AGIT</span><small>시설팀 전용 업무 앱</small></div></div>
     <div class="right">
       <button class="pfRow" id="bMe" aria-label="내 정보">
         <span class="pfAv" id="meAv"></span>
-        <span class="pfT"><span class="pfN"><b id="meNick"></b> <span id="meRank"></span></span><span class="pfS">● 온라인 · <span id="meId"></span></span></span>
+        <span class="pfT"><span class="pfN"><b id="meId"></b></span><span class="pfS">● 온라인</span></span>
         <span class="pfGo">내 정보 ›</span>
       </button>
       <div class="links pcOnly"><button id="bAdmin" class="hide">관리</button></div>
@@ -863,8 +862,6 @@
   function meFill(u) {
     var ini = String(u.nick || '?').slice(0, 3); // 닉네임 전체(시설팀은 모두 2글자)
     ['meAv', 'meAv2'].forEach(function (k) { $(k).textContent = ini; });
-    ['meNick', 'meNick2'].forEach(function (k) { $(k).textContent = u.nick; });
-    ['meRank', 'meRank2'].forEach(function (k) { $(k).textContent = '시설팀'; $(k).className = 'inTag'; });
     ['meId', 'meId2'].forEach(function (k) { $(k).textContent = u.id; });
     $('meRole').textContent = u.role;
     $('meAdmin').classList.toggle('hide', u.role !== '관리자');
