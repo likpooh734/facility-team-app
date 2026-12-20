@@ -395,6 +395,26 @@
   .ciFoot { display: block; height: 22px; width: auto; margin: 22px auto 6px; opacity: .9; }
   #vMe .ciFoot { margin-top: 18px; }
   @media (max-width: 899px) { nav .ciFoot { display: none; } }
+  /* v0.9.3 알림 종 · 모바일 상단 머리글(KAKAO AGIT + 원이앤에스 CI, 오른쪽 알림·프로필) */
+  .bell { position: relative; flex: none; width: 38px; height: 38px; border: 0; background: none; padding: 0; display: flex; align-items: center; justify-content: center; color: var(--ink); }
+  .bell .svi { width: 24px; height: 24px; }
+  .bell .bdot { position: absolute; top: 6px; right: 7px; width: 8px; height: 8px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 2px #fff; }
+  .brandMo { display: none; }
+  @media (max-width: 899px) {
+    .me { top: 0; bottom: auto; border-top: 0; border-bottom: 1px solid var(--line); padding: 6px 12px 6px 16px; padding-top: calc(6px + env(safe-area-inset-top)); }
+    .brandMo { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; flex: none; }
+    .brandMo .plate { font-family: "KakaoBig", -apple-system, sans-serif; font-weight: 800; font-size: 16px; line-height: 1.1; letter-spacing: .01em; word-spacing: -.08em; text-shadow: 0 1px 0 #cfcfc9, 0 2px 0 #b9b9b2, 0 3px 4px rgba(0,0,0,.18); }
+    .brandMo img { height: 13px; width: auto; opacity: .9; }
+    .me .right { flex: 1; justify-content: flex-end; gap: 6px; min-width: 0; }
+    .me .pfRow { min-width: 0; flex: 0 1 auto; }
+    .me .right .bell { order: 1; }
+    .me .pfAv { width: 36px; height: 36px; border-radius: 10px; font-size: 12.5px; }
+    .me .pfGo { display: none; }
+    #main { padding-top: calc(56px + env(safe-area-inset-top)); padding-bottom: 80px; }
+    .top { top: calc(56px + env(safe-area-inset-top)); }
+    .toast { bottom: 90px; }
+  }
+  @media (min-width: 900px) { .me .right .bell { order: -1; } }
   @media (min-width: 900px) { nav .ciFoot { margin: auto 12px 4px; height: 20px; width: auto; align-self: flex-start; flex: none; } }
 </style>
 </head>
@@ -464,6 +484,10 @@
   <label>추가 작업 표현</label><textarea class="in" id="csAlias" style="min-height:70px" placeholder="같은 분류로 처리할 작업 문구를 한 줄에 하나씩 입력"></textarea>
   <div class="err" id="csErr"></div>
   <div class="lvbtns" style="margin-top:14px"><button class="btn gray" id="csCancel">취소</button><button class="btn" id="csGo">승인하여 적용</button></div>
+</div></div>
+<div class="sheet hide" id="vBell"><div class="in2">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>알림</h3><button class="mini" id="bellClose">닫기</button></div>
+  <div class="loadIl" style="padding:24px 0"><img src="assets/illust/done.png" alt="" width="56" height="56"><span class="muted">새 알림 없음</span></div>
 </div></div>
 <div class="sheet hide" id="vInst"><div class="in2">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>홈 화면에 앱 추가</h3><button class="mini" id="instClose">닫기</button></div>
@@ -651,7 +675,9 @@
 
   <div class="me">
     <div class="brand pcOnly"><span class="logo"><i class="ic" data-ic="logo"></i></span><div class="brandH"><span class="plate">KAKAO AGIT</span><small>시설팀 전용 업무 앱</small></div></div>
+    <div class="brandMo"><span class="plate">KAKAO AGIT</span><img src="assets/brand/oneens_gray.png" alt="원이앤에스"></div>
     <div class="right">
+      <button class="bell" id="bBell" aria-label="알림"><i class="ic" data-ic="bell"></i><span class="bdot hide" id="bellDot"></span></button>
       <button class="pfRow" id="bMe" aria-label="내 정보">
         <span class="pfAv" id="meAv"></span>
         <span class="pfT"><span class="pfN"><b id="meId"></b></span><span class="pfS">● 온라인</span></span>
@@ -757,6 +783,7 @@
       addhome: sv('<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/><circle cx="12" cy="11" r="3.6" ' + Y + '/><path d="M12 9.3v3.4M10.3 11h3.4"/>'),
       camera: sv('<path d="M4 8h3l1.5-2.5h7L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.4" ' + Y + '/>'),
       phone: sv('<path d="M6.5 3.5h3l1.5 4-2 1.5a11 11 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 4.5 5.5a2 2 0 0 1 2-2z" ' + Y + '/>'),
+      bell: sv('<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z" ' + Y + '/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/><path d="M12 3v2"/>'),
       plusbox: sv('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8.5v7M8.5 12h7"/>'),
       share: sv('<path d="M8 9.5H6.5v11h11v-11H16"/><path d="M12 3.5v11M8.8 6.7L12 3.5l3.2 3.2"/>')
     };
@@ -779,6 +806,10 @@
   }
   ['inPick', 'inPick2'].forEach(function (id) { $(id).onclick = inPickOpen; });
   $('pickClose').onclick = function () { $('vPick').classList.add('hide'); };
+  // 알림 종: 자리만 먼저 (알림 기능은 다음 단계에서 연결)
+  $('bBell').onclick = function () { $('vBell').classList.remove('hide'); };
+  $('bellClose').onclick = function () { $('vBell').classList.add('hide'); };
+  $('vBell').onclick = function (e) { if (e.target === $('vBell')) $('vBell').classList.add('hide'); };
   $('vPick').onclick = function (e) { if (e.target === $('vPick')) $('vPick').classList.add('hide'); };
   /** AI 어시스턴트 인사: 닉네임(님 없이)+존댓말. 오피스 점검은 인사에 넣지 않고 아래 카드로만 안내 */
   var inSched = null, inOfc = '';
