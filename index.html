@@ -210,6 +210,29 @@
   .lvhid { display: none; font-size: 12px; color: var(--ink); background: #f3f3ee; border-radius: 8px; padding: 8px 10px; margin-top: 6px; }
   .lvhid.on { display: block; }
   .lvin { padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fafafa; font-size: 15px; }
+  /* v0.9.3 분류 매뉴얼·사례 검토 */
+  details.man > summary { cursor: pointer; font-weight: 700; padding: 10px 0; list-style: none; }
+  details.man > summary::-webkit-details-marker { display: none; }
+  details.man > summary::before { content: "▸"; display: inline-block; width: 16px; color: var(--sub); transition: transform .15s; }
+  details.man[open] > summary::before { transform: rotate(90deg); }
+  details.man.mtop > summary { font-size: 16px; padding-top: 0; }
+  details.man.grp { border-top: 1px solid var(--line); }
+  .manRule { margin: 0 0 8px; padding-left: 20px; font-size: 14px; line-height: 1.7; }
+  .manLine { font-size: 14px; color: var(--sub); padding: 4px 0 4px 16px; line-height: 1.5; }
+  .manLine b { color: var(--ink); }
+  .manSub { font-size: 13px; font-weight: 700; margin: 6px 0 2px 16px; }
+  .newTag { display: inline-block; font-size: 11px; font-weight: 700; background: #e7f6ec; color: #1e7a3c; border-radius: 6px; padding: 1px 6px; margin-left: 6px; vertical-align: 1px; }
+  .crBar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 10px 0; }
+  .crRow { display: flex; gap: 10px; align-items: flex-start; border-bottom: 1px solid var(--line); padding: 10px 0; }
+  .crRow:last-child { border-bottom: 0; }
+  .crRow input[type=checkbox], .crAll input { width: 18px; height: 18px; flex: none; margin-top: 2px; accent-color: var(--ink); }
+  .crRow .tx { flex: 1; min-width: 0; font-size: 14px; }
+  .crAll { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--sub); }
+  .mini.red { color: var(--red); }
+  #vCase .in2 { max-width: 640px; }
+  #vCase label { display: block; font-size: 13px; font-weight: 700; margin: 12px 0 4px; }
+  .csBox { background: #f8f8f5; border-radius: 12px; padding: 4px 14px 10px; margin-top: 14px; }
+  .csPrev { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 14px; margin-top: 6px; }
   .lvrow { border-bottom: 1px solid var(--line); padding: 10px 0; }
   .lvrow:last-child { border-bottom: 0; }
   .lvrow .tt { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
@@ -371,6 +394,7 @@
   .me .brand .brandH small { flex-basis: 100%; }
   .ciFoot { display: block; height: 22px; width: auto; margin: 22px auto 6px; opacity: .9; }
   #vMe .ciFoot { margin-top: 18px; }
+  @media (max-width: 899px) { nav .ciFoot { display: none; } }
   @media (min-width: 900px) { nav .ciFoot { margin: auto 12px 4px; height: 20px; width: auto; align-self: flex-start; flex: none; } }
 </style>
 </head>
@@ -421,6 +445,25 @@
   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>AI 어시스턴트 캐릭터</h3><button class="mini" id="pickClose">닫기</button></div>
   <div class="small" style="margin-top:4px">이 기기에서 보는 캐릭터만 바뀝니다. 말투·안내 내용은 같습니다.</div>
   <div class="pickGrid" id="pickGrid"></div>
+</div></div>
+<div class="sheet hide" id="vCase"><div class="in2">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 id="csTitle">검토·승인</h3><button class="mini" id="csClose">닫기</button></div>
+  <label>제목 / 실제 작업</label><input class="in" id="csText" maxlength="300">
+  <label>작업 내용 / 검토 메모</label><textarea class="in" id="csMemo" style="min-height:70px" maxlength="500"></textarea>
+  <label>적용 상태</label><select class="in" id="csSt"><option value="승인">승인</option><option value="대기">검토 대기</option><option value="버림">제외</option></select>
+  <div style="display:flex;gap:8px"><div style="flex:1;min-width:0"><label>대분류</label><select class="in" id="csMaj"></select></div><div style="flex:1;min-width:0"><label>중분류</label><select class="in" id="csMin"></select></div></div>
+  <div class="csBox">
+    <details class="man"><summary>원래 접수 내용</summary><div class="small" id="csOrig"></div></details>
+    <label style="margin-top:0">매뉴얼에 표시할 핵심 작업</label><input class="in" id="csMan" maxlength="200">
+    <div class="csPrev" id="csPrev"></div>
+    <details class="man" style="margin-top:6px"><summary>같은 말·현장 적용 기준</summary><div id="csSame"></div></details>
+    <label class="crAll" style="font-weight:400;margin-top:4px"><input type="checkbox" id="csOk">등록 문구·분류·적용 기준을 확인했습니다.</label>
+    <details class="man"><summary>변경 이력</summary><div class="small" id="csHist" style="white-space:pre-line"></div></details>
+  </div>
+  <label>분류 이유와 적용 범위</label><textarea class="in" id="csReason" style="min-height:70px" maxlength="500"></textarea>
+  <label>추가 작업 표현</label><textarea class="in" id="csAlias" style="min-height:70px" placeholder="같은 분류로 처리할 작업 문구를 한 줄에 하나씩 입력"></textarea>
+  <div class="err" id="csErr"></div>
+  <div class="lvbtns" style="margin-top:14px"><button class="btn gray" id="csCancel">취소</button><button class="btn" id="csGo">승인하여 적용</button></div>
 </div></div>
 <div class="sheet hide" id="vInst"><div class="in2">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>홈 화면에 앱 추가</h3><button class="mini" id="instClose">닫기</button></div>
@@ -2109,12 +2152,17 @@
   function oldLink() { var a = document.querySelector('a[data-link="old"]'); return a ? a.getAttribute('href') : '#'; }
   function renderClass() { if (!cl) return; ({ run: clRun, rev: clRev, bulk: clBulk, space: clSpace })[clView](); }
   function clRun() {
+    if (!cl.manual && !cl._manLoad) {
+      cl._manLoad = 1;
+      call('apiClassInit', token).then(function (d) { cl.manual = d.manual || []; cl.caseCount = d.caseCount; cl.cats = d.cats; })
+        .catch(function () { cl.manual = []; }).then(function () { cl._manLoad = 0; if (clView === 'run' && !($('clIn') && $('clIn').value)) clRun(); });
+    }
     var ex = cl.examples[clExIdx % cl.examples.length];
     $('clBody').innerHTML = '<div class="clWrap"><div class="card"><h3>업무 내용</h3>' +
       '<textarea class="in" id="clIn" style="min-height:90px" placeholder="예: ' + esc(ex) + '"></textarea>' +
       '<div id="clAsk"></div><button class="btn" id="clGo">분류</button><div class="err" id="clErr"></div>' +
       '<div class="small" style="margin-top:8px">사례 ' + cl.caseCount + '건 기준' + (cl.ai ? ' · AI 보조' : '') + '</div></div>' +
-      '<div id="clOut"></div></div>';
+      '<div id="clOut"></div></div>' + clManHtml();
     $('clGo').onclick = function () { clDo($('clIn').value); };
     $('clIn').addEventListener('keydown', function (e) { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) clDo($('clIn').value); });
     if (clLast) clShow(clLast);
@@ -2153,37 +2201,135 @@
       r.judged = ok ? '확인 완료' : '정정 접수 · 사례 검토 대기'; toast(r.judged); clShow(r); if (!ok) { cl.pending++; }
     }).catch(function (e) { toast(e.message); });
   }
+  /** 대분류 이름 「건축 · 누수 점검」 → [대분류, 중분류] */
+  function clSplit(c) { var i = String(c || '').indexOf(' · '); return i < 0 ? [String(c || ''), ''] : [c.slice(0, i), c.slice(i + 3)]; }
+  function clManHtml() {
+    var man = cl.manual || [], g = {}, order = [];
+    (cl.cats || []).forEach(function (c) { var m = clSplit(c.name)[0]; if (!g[m]) { g[m] = {}; order.push(m); } });
+    man.forEach(function (x) { var p = clSplit(x.cat); if (!g[p[0]]) { g[p[0]] = {}; order.push(p[0]); } (g[p[0]][p[1]] = g[p[0]][p[1]] || []).push(x); });
+    return '<div class="card" style="margin-top:16px"><details class="man mtop"><summary>분류 매뉴얼</summary>' +
+      '<ol class="manRule"><li>처음 나타난 증상보다 <b>확인된 원인과 실제로 점검·조치한 대상</b>을 기준으로 분류합니다.</li>' +
+      '<li>원인·조치 대상이나 적용 기준이 불명확하면 임의로 판단하지 않고, <b>시설방에 공유해 주세요.</b></li></ol>' +
+      order.map(function (m) {
+        var subs = Object.keys(g[m]), n = 0; subs.forEach(function (k) { n += g[m][k].length; });
+        return '<details class="man grp"><summary>' + esc(m) + ' <span class="small">' + n + '</span></summary>' + (n ? subs.map(function (k) {
+          return (subs.length > 1 && k ? '<div class="manSub">' + esc(k) + '</div>' : '') + g[m][k].map(function (x) {
+            return '<div class="manLine">' + esc(x.t) + ' → <b>' + esc(k || m) + '</b>' + (x.n ? '<span class="newTag">추가</span>' : '') + '</div>';
+          }).join('');
+        }).join('') : '<div class="manLine">승인 사례 없음</div>') + '</details>';
+      }).join('') + '</details></div>';
+  }
+  var crTab = 'wait', crQ = '', crN = 20, crSel = {}, crData = null;
+  var CR_TABS = [['wait', '검토 대기', 'pending'], ['ok', '승인 사례', 'ok'], ['drop', '제외', 'drop'], ['trash', '휴지통', 'trash']];
   function clRev() {
     $('clBody').innerHTML = '<div class="loadIl"><img src="assets/illust/loading.png" alt="" width="40" height="40"><span class="muted">불러오는 중…</span></div>';
     call('apiClassReview', token).then(drawRev).catch(function (e) { $('clBody').innerHTML = '<div class="card muted">' + esc(e.message) + '</div>'; });
   }
+  function clRevData(d) {
+    crData = d; cl.pending = d.counts.wait; cl.caseCount = d.counts.ok; cl.manual = null;
+    $('clRevBtn').textContent = '사례 검토' + (d.counts.wait ? ' ' + d.counts.wait : '');
+  }
+  function crList() {
+    var t = CR_TABS.filter(function (x) { return x[0] === crTab; })[0], q = crQ.trim();
+    var all = crData[t[2]] || [];
+    return q ? all.filter(function (p) { return [p.text, p.cat, p.memo, p.reason, p.manual].join(' ').indexOf(q) >= 0; }) : all;
+  }
   function drawRev(d) {
-    cl.pending = d.counts.wait; $('clRevBtn').textContent = '사례 검토' + (d.counts.wait ? ' ' + d.counts.wait : '');
-    function opts(sel) { return d.cats.map(function (c) { return '<option' + (c === sel ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join(''); }
-    var h = '<div class="stats" style="margin-bottom:10px"><div class="stat"><b>' + d.counts.wait + '</b><span>검토 대기</span></div><div class="stat"><b>' + d.counts.ok + '</b><span>승인 사례</span></div><div class="stat"><b>' + d.counts.drop + '</b><span>버림</span></div></div>';
-    h += '<div class="card"><h3>검토 대기</h3>' + (d.pending.length ? d.pending.map(function (p) {
-      return '<div class="lvrow" data-cr="' + p.row + '"><input class="in" data-ct value="' + esc(p.text) + '"><div style="display:flex;gap:8px;margin-top:6px;align-items:center"><select class="in" data-cc style="flex:1">' + opts(p.cat) + '</select>' +
-        '<button class="mini" data-ca="수정승인">승인</button><button class="mini" data-ca="버림">버림</button></div><div class="small">' + esc(p.src) + ' · ' + esc(p.by) + ' · ' + esc(p.at) + '</div></div>';
-    }).join('') : '<div class="muted">검토 대기 없음</div>') + '</div>';
-    h += '<div class="card"><h3>최근 승인</h3>' + d.recent.map(function (p) { return '<div class="lvday"><span>' + esc(p.text) + '</span><span class="small">' + esc(p.cat) + '</span></div>'; }).join('') + '</div>';
-    h += '<div class="card" id="clFails"><h3>분류 실패 기록</h3><div class="loadIl"><img src="assets/illust/loading.png" alt="" width="40" height="40"><span class="muted">불러오는 중…</span></div></div>';
+    if (d) clRevData(d);
+    d = crData;
+    var list = crList(), page = crN ? list.slice(0, crN) : list, trash = crTab === 'trash';
+    var h = '<div class="card" style="grid-column:1/-1"><div class="seg" id="crSeg" style="margin-top:0">' + CR_TABS.map(function (x) {
+      var n = d.counts[x[0]]; return '<button data-t="' + x[0] + '"' + (x[0] === crTab ? ' class="on"' : '') + '>' + x[1] + ' ' + n + '</button>';
+    }).join('') + '</div>' +
+      '<div class="crBar"><input class="in" id="crQ" style="flex:1;min-width:160px" placeholder="작업 내용·분류·적용 기준 검색" value="' + esc(crQ) + '">' +
+      '<select class="in" id="crN" style="width:auto">' + [20, 50, 100, 0].map(function (n) { return '<option value="' + n + '"' + (n === crN ? ' selected' : '') + '>' + (n ? n + '건' : '전체') + '</option>'; }).join('') + '</select></div>' +
+      '<div class="crBar" style="justify-content:space-between"><label class="crAll"><input type="checkbox" id="crAll">현재 페이지 전체 선택</label>' +
+      '<span style="display:flex;gap:6px;align-items:center"><span class="small" id="crCnt"></span>' +
+      (trash ? '<button class="mini" id="crRestore">복원</button>' + (d.isAdmin ? '<button class="mini red" id="crPurge" data-l="한 번 더 누르면 영구 삭제">영구 삭제</button><button class="mini red" id="crEmpty" data-l="한 번 더 누르면 휴지통 비우기">휴지통 비우기</button>' : '')
+        : '<button class="mini red" id="crDel">휴지통으로</button>') + '</span></div>' +
+      '<div class="small" style="text-align:right">총 ' + list.length + '건</div>' +
+      (page.length ? page.map(function (p) {
+        return '<div class="crRow"><input type="checkbox" data-sel="' + esc(p.id) + '"' + (crSel[p.id] ? ' checked' : '') + '><div class="tx"><div>' + esc(p.manual || p.text) + (p.cat ? ' → <b>' + esc(clSplit(p.cat)[1] || p.cat) + '</b>' : '') + '</div>' +
+          '<div class="small">' + esc(p.cat ? clSplit(p.cat)[0] : '분류 없음') + ' · ' + esc(p.src) + ' · ' + esc(p.by) + ' ' + esc(String(p.at).slice(0, 10)) + (p.rev ? ' · 검토 ' + esc(p.rev) : '') + (trash && p.prev ? ' · 이전 ' + esc(p.prev === '버림' ? '제외' : p.prev) : '') + '</div></div>' +
+          (trash ? '' : '<button class="mini" data-op="' + esc(p.id) + '">' + (crTab === 'wait' ? '검토·승인' : '수정') + '</button>') + '</div>';
+      }).join('') : '<div class="muted" style="padding:10px 0">' + (q0() ? '검색 결과 없음' : '없음') + '</div>') + '</div>';
+    h += '<div class="card" id="clFails" style="grid-column:1/-1"><h3>분류 실패 기록</h3><div class="loadIl"><img src="assets/illust/loading.png" alt="" width="40" height="40"><span class="muted">불러오는 중…</span></div></div>';
     $('clBody').innerHTML = '<div class="clGrid">' + h + '</div>';
-    $('clBody').querySelectorAll('[data-cr]').forEach(function (row) {
-      row.querySelectorAll('[data-ca]').forEach(function (b) {
-        b.onclick = function () {
-          b.disabled = true;
-          call('apiClassDecide', token, row.dataset.cr, b.dataset.ca, row.querySelector('[data-cc]').value, row.querySelector('[data-ct]').value)
-            .then(function (nd) { toast(b.dataset.ca === '버림' ? '버림 완료' : '승인 완료'); cl.caseCount = nd.counts.ok; drawRev(nd); })
-            .catch(function (e) { toast(e.message); b.disabled = false; });
-        };
-      });
-    });
+    function q0() { return crQ.trim(); }
+    function cnt() { var n = Object.keys(crSel).length; $('crCnt').textContent = n ? '선택 ' + n + '건' : ''; }
+    cnt();
+    $('crSeg').querySelectorAll('button').forEach(function (b) { b.onclick = function () { crTab = b.dataset.t; crSel = {}; drawRev(); }; });
+    var qt = null; $('crQ').oninput = function () { clearTimeout(qt); qt = setTimeout(function () { crQ = $('crQ').value; var pos = $('crQ').selectionStart; drawRev(); $('crQ').focus(); $('crQ').setSelectionRange(pos, pos); }, 250); };
+    $('crN').onchange = function () { crN = Number($('crN').value); drawRev(); };
+    var boxes = $('clBody').querySelectorAll('[data-sel]');
+    $('crAll').checked = boxes.length > 0 && [].every.call(boxes, function (x) { return x.checked; });
+    $('crAll').onchange = function () { var on = $('crAll').checked; boxes.forEach(function (x) { x.checked = on; if (on) crSel[x.dataset.sel] = 1; else delete crSel[x.dataset.sel]; }); cnt(); };
+    boxes.forEach(function (x) { x.onchange = function () { if (x.checked) crSel[x.dataset.sel] = 1; else delete crSel[x.dataset.sel]; cnt(); }; });
+    $('clBody').querySelectorAll('[data-op]').forEach(function (b) { b.onclick = function () { csOpen(b.dataset.op); }; });
+    function bulk(act, btn, msg) {
+      var ids = Object.keys(crSel);
+      if (act !== 'empty' && !ids.length) { toast('선택 없음'); return; }
+      if (btn.dataset.l && !btn.dataset.armed) { btn.dataset.armed = 1; btn.dataset.t0 = btn.textContent; btn.textContent = btn.dataset.l; return; }
+      btn.disabled = true;
+      call('apiClassTrash', token, act, ids).then(function (nd) { crSel = {}; cl.manual = null; toast(msg + ' ' + nd.done + '건'); drawRev(nd); })
+        .catch(function (e) { toast(e.message); btn.disabled = false; });
+    }
+    if ($('crDel')) $('crDel').onclick = function () { bulk('trash', this, '휴지통으로 이동'); };
+    if ($('crRestore')) $('crRestore').onclick = function () { bulk('restore', this, '복원'); };
+    if ($('crPurge')) $('crPurge').onclick = function () { bulk('purge', this, '영구 삭제'); };
+    if ($('crEmpty')) $('crEmpty').onclick = function () { if (!d.counts.trash) { toast('휴지통 비어 있음'); return; } bulk('empty', this, '휴지통 비우기'); };
     call('apiClassFails', token).then(function (f) {
       $('clFails').innerHTML = '<h3>분류 실패 기록</h3><div class="small" style="margin-bottom:6px">전체 ' + f.total + '건 중 오분류·확신 낮음</div>' + (f.list.length ? '<table><tr><th>입력</th><th>결과</th><th>판정</th></tr>' + f.list.map(function (x) {
         return '<tr><td>' + esc(x.text) + '<div class="small">' + esc(x.who) + ' · ' + esc(x.at) + '</div></td><td>' + esc(x.cat || '-') + '<div class="small">' + Math.round(Number(x.conf) * 100) + '%</div></td><td>' + esc(x.judge || '-') + (x.fix ? '<div class="small">→ ' + esc(x.fix) + '</div>' : '') + '</td></tr>';
       }).join('') + '</table>' : '<div class="muted">기록 없음</div>');
     }).catch(function (e) { $('clFails').innerHTML = '<h3>분류 실패 기록</h3><div class="muted">' + esc(e.message) + '</div>'; });
   }
+  /** 검토·승인 창 (기존 앱 「내용 수정」 구조) */
+  var csCur = null;
+  function csOpen(id) {
+    var all = [].concat(crData.pending, crData.ok, crData.drop), p = all.filter(function (x) { return x.id === id; })[0];
+    if (!p) return;
+    csCur = p;
+    var majs = [], mins = {};
+    crData.cats.forEach(function (c) { var s2 = clSplit(c); if (!mins[s2[0]]) { mins[s2[0]] = []; majs.push(s2[0]); } mins[s2[0]].push(s2[1]); });
+    var cur = clSplit(p.cat);
+    $('csTitle').textContent = p.st === '대기' ? '검토·승인' : '내용 수정';
+    $('csText').value = p.text; $('csMemo').value = p.memo || ''; $('csSt').value = p.st === '대기' ? '승인' : p.st;
+    $('csMaj').innerHTML = '<option value="">선택</option>' + majs.map(function (m) { return '<option' + (m === cur[0] ? ' selected' : '') + '>' + esc(m) + '</option>'; }).join('');
+    function fillMin(sel) {
+      var ms = mins[$('csMaj').value] || [];
+      $('csMin').innerHTML = ms.map(function (m) { return '<option value="' + esc(m) + '"' + (m === sel ? ' selected' : '') + '>' + esc(m || '(없음)') + '</option>'; }).join('');
+    }
+    fillMin(cur[1]);
+    $('csMaj').onchange = function () { fillMin(''); csPrev(); };
+    $('csMin').onchange = csPrev;
+    $('csMan').value = p.manual || p.text; $('csMan').oninput = csPrev; $('csText').oninput = csPrev;
+    $('csReason').value = p.reason || ''; $('csAlias').value = ''; $('csOk').checked = false; $('csErr').textContent = '';
+    $('csOrig').innerHTML = esc(p.text) + '<br>' + esc(p.src) + ' · ' + esc(p.by) + ' · ' + esc(p.at) + (p.space ? ' · 공간 ' + esc(p.space) : '');
+    $('csHist').textContent = p.hist || '이력 없음';
+    $('csSt').onchange = csBtn; csBtn(); csPrev();
+    $('vCase').classList.remove('hide');
+  }
+  function csCat() { var m = $('csMaj').value, n = $('csMin').value; return m ? (n ? m + ' · ' + n : m) : ''; }
+  function csBtn() { $('csGo').textContent = $('csSt').value === '승인' ? '승인하여 적용' : '저장'; }
+  function csPrev() {
+    var c = csCat(), sp = clSplit(c);
+    $('csPrev').innerHTML = esc($('csMan').value || $('csText').value) + ' → <b>' + esc(c ? (sp[1] || sp[0]) : '분류 선택') + '</b>';
+    var same = (crData.ok || []).filter(function (x) { return c && x.cat === c && x.id !== (csCur && csCur.id); }).slice(0, 15);
+    $('csSame').innerHTML = same.length ? same.map(function (x) { return '<div class="manLine" style="padding-left:0">' + esc(x.manual || x.text) + (x.reason ? '<div class="small">' + esc(x.reason) + '</div>' : '') + '</div>'; }).join('') : '<div class="small">같은 분류 승인 사례 없음</div>';
+  }
+  function csHide() { $('vCase').classList.add('hide'); }
+  $('csClose').onclick = csHide; $('csCancel').onclick = csHide;
+  $('vCase').onclick = function (e) { if (e.target === $('vCase')) csHide(); };
+  $('csGo').onclick = function () {
+    var st = $('csSt').value;
+    if (st === '승인' && !csCat()) { $('csErr').textContent = '대분류 선택 필요'; return; }
+    if (st === '승인' && !$('csOk').checked) { $('csErr').textContent = '확인 체크 필요'; return; }
+    var b = $('csGo'); b.disabled = true; $('csErr').textContent = '';
+    call('apiClassSave', token, { id: csCur.id, text: $('csText').value, memo: $('csMemo').value, st: st, cat: csCat(), manual: $('csMan').value === $('csText').value ? '' : $('csMan').value, reason: $('csReason').value, alias: $('csAlias').value })
+      .then(function (nd) { csHide(); cl.manual = null; toast((st === '승인' ? '승인 완료' : '저장 완료') + (nd.added ? ' · 추가 표현 ' + nd.added + '건' : '')); delete crSel[csCur.id]; drawRev(nd); })
+      .catch(function (e) { $('csErr').textContent = e.message; }).then(function () { b.disabled = false; });
+  };
   function clBulk() {
     $('clBody').innerHTML = '<div class="card"><h3>대량 검증</h3><div class="muted">1줄 1문장 · 최대 500줄 · AI 미사용</div>' +
       '<textarea class="in" id="clBin" style="margin-top:10px" placeholder="업무일지 문장 붙여 넣기"></textarea><button class="btn" id="clBgo">일괄 분류</button></div><div id="clBout"></div>';
