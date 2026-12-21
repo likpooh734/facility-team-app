@@ -110,7 +110,7 @@
   .me .links button { border: 0; background: none; color: var(--sub); font-size: 13px; padding: 4px 6px; }
   nav { position: fixed; left: 0; right: 0; bottom: 0; height: 62px; background: #fff; border-top: 1px solid var(--line); display: flex; z-index: 6; }
   nav button { flex: 1; border: 0; background: none; font-size: 11px; color: var(--sub); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
-  nav button i { font-style: normal; font-size: 20px; }
+  nav button img { width: 30px; height: 30px; flex: none; }
   nav button.on { color: var(--ink); font-weight: 700; }
   /* AI 어시스턴트 캐릭터 */
   .inCard { display: flex; gap: 12px; align-items: flex-start; }
@@ -163,8 +163,8 @@
     .me .links button:hover { background: var(--bg); }
     nav { top: 64px; bottom: 0; right: auto; width: 220px; height: auto; flex-direction: column; gap: 4px; padding: 24px 14px; border-top: 0; border-right: 1px solid var(--line); }
     nav::before { content: "시설팀 업무 공간"; font-size: 11px; color: var(--sub); margin: 0 12px 10px; }
-    nav button { flex: none; flex-direction: row; justify-content: flex-start; gap: 12px; padding: 13px 14px; border-radius: 12px; font-size: 15px; color: var(--ink); font-weight: 600; }
-    nav button i { font-size: 18px; }
+    nav button { flex: none; flex-direction: row; justify-content: flex-start; gap: 10px; padding: 9px 12px; border-radius: 12px; font-size: 15px; color: var(--ink); font-weight: 600; }
+    nav button img { width: 32px; height: 32px; }
     nav button:hover { background: var(--bg); }
     nav button.on { background: #fff6bf; }
     #main { padding: 64px 0 40px 220px; }
@@ -382,7 +382,6 @@
   #vScan .scanBar { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); color: #fff; text-align: center; font-size: 15px; }
   #vScan .scanBar .x { margin-top: 12px; border: 0; background: #fff; color: var(--ink); border-radius: 999px; padding: 10px 22px; font-size: 15px; font-weight: 700; }
   .svi { width: 18px; height: 18px; display: block; }
-  nav button i.ic .svi { width: 24px; height: 24px; }
   .me .brand .logo .svi { width: 22px; height: 22px; }
   .scrow .tel .svi { width: 14px; height: 14px; display: inline-block; vertical-align: -2px; }
   kbd .svi { width: 15px; height: 15px; display: inline-block; vertical-align: -3px; }
@@ -669,9 +668,9 @@
       </div>
     </div>
 
-    <!-- 업무분류 -->
+    <!-- 일지 -->
     <div id="tCal" class="tab hide">
-      <div class="top"><h2>업무분류</h2>
+      <div class="top"><h2>일지</h2>
         <div class="seg" id="clSeg"><button data-v="run" class="on">분류</button><button data-v="rev" class="hide" id="clRevBtn">사례 검토</button><button data-v="bulk" class="hide" id="clBulkBtn">대량 검증</button></div>
       </div>
       <div class="pad" id="clBody"><div class="loadIl"><img src="assets/illust/loading.png" alt="" width="40" height="40"><span class="muted">불러오는 중…</span></div></div>
@@ -688,10 +687,10 @@
       <div class="lvDim hide" id="dcDim"></div>
     </div>
 
-    <!-- 대휴 (v0.4) -->
+    <!-- 휴가 -->
     <div id="tLeave" class="tab hide">
       <div class="top">
-        <h2>대휴</h2>
+        <h2>휴가</h2>
         <div class="seg" id="leaveSeg">
           <button data-v="mine" class="on">내 대휴</button>
           <button data-v="adm" class="hide" id="lvAdmBtn">승인 관리</button>
@@ -784,11 +783,11 @@
     </div>
   </div>
   <nav id="nav">
-    <button data-t="tHome" class="on"><i class="ic" data-ic="today"></i>오늘</button>
-    <button data-t="tLeave" id="navLeave"><i class="ic" data-ic="leave"></i>대휴</button>
-    <button data-t="tCal"><i class="ic" data-ic="tag"></i>업무분류</button>
-    <button data-t="tDocs"><i class="ic" data-ic="folder"></i>자료</button>
-    <button data-t="tStock"><i class="ic" data-ic="box"></i>자재</button>
+    <button data-t="tHome" class="on"><img src="assets/nav/01-today.png" alt="">오늘</button>
+    <button data-t="tLeave" id="navLeave"><img src="assets/nav/02-leave.png" alt="">휴가</button>
+    <button data-t="tCal"><img src="assets/nav/03-logbook.png" alt="">일지</button>
+    <button data-t="tDocs"><img src="assets/nav/04-documents.png" alt="">자료</button>
+    <button data-t="tStock"><img src="assets/nav/05-materials.png" alt="">자재</button>
     <img class="ciFoot pcOnly" src="assets/brand/oneens_gray.png" alt="원이앤에스">
   </nav>
 </section>
@@ -879,11 +878,6 @@
     var Y = 'fill="#ffd60a"';
     return {
       logo: sv('<path d="M4 21V8l8-4 8 4v13" ' + Y + '/><path d="M2.5 21h19"/><path d="M9 21v-5h6v5"/><path d="M8 10h2M14 10h2M8 13h2M14 13h2"/>'),
-      today: sv('<rect x="5" y="4" width="14" height="17" rx="2"/><rect x="9" y="2.5" width="6" height="3.5" rx="1" ' + Y + '/><path d="M8.5 13l2.5 2.5 4.5-5"/>'),
-      leave: sv('<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17" /><path d="M3.5 7a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v3h-17z" ' + Y + '/><path d="M8 3v4M16 3v4"/><circle cx="15.5" cy="15.5" r="2" ' + Y + '/>'),
-      tag: sv('<path d="M3.5 12.5V4.5a1 1 0 0 1 1-1h8l8 8-9 9z" ' + Y + '/><circle cx="8" cy="8" r="1.6" fill="#fff"/><path d="M11 14l3 3"/>'),
-      folder: sv('<path d="M3 7.5V18a1.5 1.5 0 0 0 1.5 1.5h15A1.5 1.5 0 0 0 21 18V9a1.5 1.5 0 0 0-1.5-1.5H12L10 5H4.5A1.5 1.5 0 0 0 3 6.5z"/><path d="M3 10h18" /><path d="M3 7.5V6.5A1.5 1.5 0 0 1 4.5 5H10l2 2.5" ' + Y + '/>'),
-      box: sv('<path d="M3.5 8L12 4l8.5 4v9L12 21l-8.5-4z"/><path d="M3.5 8L12 12l8.5-4M12 12v9"/><path d="M7.7 6l8.5 4v3.5l-2-1v-2.5L5.7 7z" ' + Y + '/>'),
       addhome: sv('<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/><circle cx="12" cy="11" r="3.6" ' + Y + '/><path d="M12 9.3v3.4M10.3 11h3.4"/>'),
       camera: sv('<path d="M4 8h3l1.5-2.5h7L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.4" ' + Y + '/>'),
       phone: sv('<path d="M6.5 3.5h3l1.5 4-2 1.5a11 11 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 4.5 5.5a2 2 0 0 1 2-2z" ' + Y + '/>'),
@@ -2578,7 +2572,7 @@
     }).catch(function (e) { $('demoOut').textContent = offMsg(e) ? '서버 업데이트(v0.8) 후 사용할 수 있습니다.' : e.message; })
       .then(function () { btn.disabled = false; });
   }
-  $('bDemoIn').onclick = function () { var b = this; twoTap(b, '한 번 더 누르면 넣기', function () { demoRun('apiDemoSeed', b, '예시 넣기 완료 · 대휴 탭 달력 12월에서 확인'); }); };
+  $('bDemoIn').onclick = function () { var b = this; twoTap(b, '한 번 더 누르면 넣기', function () { demoRun('apiDemoSeed', b, '예시 넣기 완료 · 휴가 탭 달력 12월에서 확인'); }); };
   $('bDemoOut').onclick = function () { var b = this; twoTap(b, '한 번 더 누르면 지우기', function () { demoRun('apiDemoClear', b, '예시 지우기 완료'); }); };
 
   // ----- 홈 화면에 앱 추가 안내 (휴대폰만) -----
@@ -2613,7 +2607,7 @@
     document.querySelectorAll('#instSeg button').forEach(function (b) { b.onclick = function () { tab = b.dataset.v; draw(); }; });
   })();
 
-  // ----- 업무분류 -----
+  // ----- 일지 (업무분류) -----
   var cl = null, clView = 'run', clLast = null, clBulkData = null, clExIdx = 0;
   document.querySelectorAll('#clSeg button').forEach(function (b) { b.onclick = function () { clView = b.dataset.v; setSeg('clSeg', clView); renderClass(); }; });
   function loadClass() {
