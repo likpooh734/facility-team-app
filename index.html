@@ -524,6 +524,7 @@
   }
   @media (min-width: 900px) { .me .right .bell { order: -1; } }
   @media (min-width: 900px) { nav .ciFoot { margin: auto 12px 4px; height: 20px; width: auto; align-self: flex-start; flex: none; } }
+#nav button.menuOff{display:none !important}
 </style>
 </head>
 <body>
@@ -1145,8 +1146,10 @@
     document.querySelectorAll('.adminOnly').forEach(function (b) { b.classList.toggle('hide', !admin); });
     document.querySelectorAll('.stockOnly').forEach(function (b) { b.classList.toggle('hide', !stockMgr); });
     $('navLeave').classList.toggle('hide', viewer);
+    document.querySelectorAll('#nav button[data-t]').forEach(function (b) { b.classList.remove('menuOff'); });
     show('main');
     homeLink();
+    loadMenus(u);
     // 바로가기 주소는 공개 화면 파일에 넣지 않고 로그인 뒤 서버에서 받음
     call('apiLinks', token).then(function (L) {
       document.querySelectorAll('a[data-link]').forEach(function (el) { if (L[el.dataset.link]) el.href = L[el.dataset.link]; });
@@ -1159,6 +1162,23 @@
     if (!viewer) setTimeout(function () { if (me === u && token && !lvLoading) loadLeave(); }, 600); // 대휴 탭 미리 받기
     if (stockMgr) loadAlerts();
     if (START_ITEM) { openItem(START_ITEM); START_ITEM = ''; }
+  }
+  // 계정별 쓸 메뉴 (사용자 탭 「메뉴」 칸, 비어 있으면 역할 기본). 서버가 아직 모르면 지금 화면 그대로
+  var MENU_TAB = { '오늘': 'tHome', '휴가': 'tLeave', '일지': 'tCal', '자료': 'tDocs', '자재': 'tStock' };
+  function loadMenus(u) {
+    call('apiMyMenus', token).then(function (m) {
+      if (me !== u || !m || !Array.isArray(m.menus) || !m.explicit) return;
+      var on = {};
+      m.menus.forEach(function (k) { if (MENU_TAB[k]) on[MENU_TAB[k]] = 1; });
+      var first = null;
+      document.querySelectorAll('#nav button[data-t]').forEach(function (b) {
+        var off = !on[b.dataset.t];
+        b.classList.toggle('menuOff', off);
+        if (!off && !first) first = b.dataset.t;
+      });
+      var cur = document.querySelector('#nav button.on');
+      if (first && (!cur || !on[cur.dataset.t])) go(first);
+    }).catch(function () {});
   }
   function isMgr() { return me && (me.role === '관리자' || me.role === '자재담당'); }
 
