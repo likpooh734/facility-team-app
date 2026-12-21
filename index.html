@@ -189,13 +189,16 @@
   }
   /* 오늘 탭 묶음: 기본은 묶음 없는 것처럼(모바일·작은 PC 그대로) */
   .homeTop, .homeSide { display: contents; }
-  /* 12/21 큰 모니터(1600px 이상): 왼쪽 달력, 오른쪽 검색·인사·예정 업무 등 → 아래로 스크롤 줄임 */
+  /* 12/21 큰 모니터(1600px 이상): 맨 위 한 줄 = 검색 + AI 어시스턴트, 아래 = 달력 | 예정 업무 | 작은 카드 (해성 선택 「상단 한 줄」) */
   @media (min-width: 1600px) {
-    #tHome .pad { grid-template-columns: minmax(0, 1fr) 400px 340px; grid-template-areas: "cal sc top" "cal sc side"; grid-template-rows: auto 1fr; }
+    #tHome .pad { grid-template-columns: minmax(0, 1fr) 400px 340px; grid-template-areas: "top top top" "cal sc side"; grid-template-rows: auto auto; }
     #tHome .pad > #lvCal { grid-area: cal; }
     #tHome .pad > #scCard { grid-area: sc; margin: 0 !important; }
     #tHome .lvCalWrap { grid-template-columns: minmax(0, 1fr) 280px; }
     #tHome .homeTop, #tHome .homeSide { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+    #tHome .homeTop { flex-direction: row; align-items: center; }
+    #tHome .homeTop > .searchRow { flex: 0 0 520px; }
+    #tHome .homeTop > #inCard { flex: 1; min-width: 0; }
     #tHome .homeTop { grid-area: top; }
     #tHome .homeSide { grid-area: side; }
     #tHome .homeTop > *, #tHome .homeSide > * { margin: 0 !important; }
