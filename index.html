@@ -9,6 +9,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="시설팀">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/brand/agit-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/brand/agit-180.png">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="robots" content="noindex">
 <style>
   :root { --y: #fee500; --ink: #1f1f1f; --sub: #777; --bg: #f5f5f2; --line: #e6e6e1; --blue: #1a56c4; --red: #b3261e; --green: #1e7b34; }
@@ -153,8 +156,7 @@
   @media (min-width: 900px) {
     .pcOnly { display: flex; }
     .me { top: 0; bottom: auto; height: 64px; padding: 0 32px; border-top: 0; border-bottom: 1px solid var(--line); }
-    .me .brand { align-items: center; gap: 10px; font-size: 18px; font-weight: 800; }
-    .me .brand .logo { width: 34px; height: 34px; border-radius: 9px; background: var(--y); border: 2px solid var(--ink); display: flex; align-items: center; justify-content: center; font-size: 17px; }
+    .me .brand { font-size: 20px; }
     .me .brand small { display: block; font-size: 11px; font-weight: 400; color: var(--sub); }
     .me .right { flex: none; gap: 14px; }
     .me .pfRow { flex: none; }
@@ -382,7 +384,6 @@
   #vScan .scanBar { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); color: #fff; text-align: center; font-size: 15px; }
   #vScan .scanBar .x { margin-top: 12px; border: 0; background: #fff; color: var(--ink); border-radius: 999px; padding: 10px 22px; font-size: 15px; font-weight: 700; }
   .svi { width: 18px; height: 18px; display: block; }
-  .me .brand .logo .svi { width: 22px; height: 22px; }
   .scrow .tel .svi { width: 14px; height: 14px; display: inline-block; vertical-align: -2px; }
   kbd .svi { width: 15px; height: 15px; display: inline-block; vertical-align: -3px; }
   .calnote { white-space: pre-wrap; font-size: 14px; line-height: 1.6; margin-top: 8px; }
@@ -466,7 +467,6 @@
   .card { box-shadow: 0 1px 2px rgba(0,0,0,.03), 0 6px 18px rgba(0,0,0,.04); }
   .inAv, .inHello, .pickGrid button img { border: 0; box-shadow: 0 2px 8px rgba(0,0,0,.10); }
   .inMsg { border: 0; background: #fff6bf; box-shadow: 0 2px 8px rgba(0,0,0,.05); }
-  .me .brand .logo { border: 0; box-shadow: 0 2px 6px rgba(0,0,0,.10); }
   .pickGrid button.on, .stat.click.on, .lvflt button.on { border-color: var(--y); background: #fff6bf; }
   .types button { border: 1px solid var(--line); box-shadow: 0 1px 3px rgba(0,0,0,.04); }
   .lvcal .dc.today { border-color: var(--y); box-shadow: inset 0 0 0 1px var(--y); }
@@ -475,35 +475,45 @@
   .scrow.sdone .ck { border-color: var(--ink); }
   .ofc .wk span.on { border: 0; }
   .instBtn { border: 1px solid var(--line); box-shadow: 0 1px 3px rgba(0,0,0,.04); }
-  /* 브랜드: 머리 kakao 워드마크, 바닥 원이앤에스 CI(회색) */
-  .brandH { display: flex; align-items: baseline; justify-content: center; gap: 6px; flex-wrap: wrap; }
-  /* 아지트 정문 현판 느낌: 굵은 대문자, 좁은 자간, 입체 채널 글자처럼 아래로 얕은 두께 */
-  .brandH .plate { font-family: "KakaoBig", -apple-system, sans-serif; font-weight: 800; letter-spacing: .01em; word-spacing: -.08em; margin-right: .12em; text-shadow: 0 1px 0 #cfcfc9, 0 2px 0 #b9b9b2, 0 3px 4px rgba(0,0,0,.18); }
-  .brandH .kk { height: 0.95em; width: auto; transform: translateY(0.08em); }
-  .me .brand .brandH { justify-content: flex-start; gap: 5px; }
-  .me .brand .brandH small { flex-basis: 100%; }
+  /* 아지트 정문 현판의 산세리프 대문자 */
+  .plate { font-family: "Helvetica Neue", Arial, sans-serif; font-weight: 700; line-height: 1.1; letter-spacing: .005em; white-space: nowrap; }
+  #vLogin .plate { font-size: 24px; }
+  .appMark { display: block; width: 44px; height: 44px; border-radius: 23%; }
+  #vLogin .appMark { width: 76px; height: 76px; margin: 0 auto 15px; }
+  .me .brand { display: flex; align-items: center; gap: 10px; flex: none; }
+  .brandH { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+  .brandCI { display: none; }
   .ciFoot { display: block; height: 22px; width: auto; margin: 22px auto 6px; opacity: .9; }
   #vMe .ciFoot { margin-top: 18px; }
   @media (max-width: 899px) { nav .ciFoot { display: none; } }
   /* v0.9.3 알림 종 · 모바일 상단 머리글(KAKAO AGIT + 원이앤에스 CI, 오른쪽 알림·프로필) */
-  .bell { position: relative; flex: none; width: 38px; height: 38px; border: 0; background: none; padding: 0; display: flex; align-items: center; justify-content: center; color: var(--ink); }
-  .bell .svi { width: 24px; height: 24px; }
-  .bell .bdot { position: absolute; top: 6px; right: 7px; width: 8px; height: 8px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 2px #fff; }
-  .brandMo { display: none; }
+  .bell { position: relative; flex: none; width: 44px; height: 44px; border: 0; background: none; padding: 0; display: grid; place-items: center; }
+  .bell .bdot { position: absolute; top: 0; right: 0; min-width: 19px; padding: 0 4px; border-radius: 12px; background: #d32f36; color: white; border: 1.5px solid white; font: 700 11px/16px Arial, sans-serif; }
+  #vBell { width: min(440px, 100%); max-width: 100%; padding: 0; border: 0; border-radius: 20px; color: var(--ink); }
+  #vBell::backdrop { background: rgba(0,0,0,.32); }
+  .bellHead { display: flex; align-items: center; gap: 10px; padding: 18px; border-bottom: 1px solid var(--line); }
+  .bellHead h3 { margin: 0 auto 0 0; font-size: 18px; }
+  #bellList { max-height: 65vh; overflow-y: auto; padding: 4px 18px 12px; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+  #bellList .unread { background: #fff9d9; border-radius: 10px; padding: 10px; margin: 6px 0; border: 0; }
+  #bellList .small { margin-top: 3px; }
   @media (max-width: 899px) {
-    .me { top: 0; bottom: auto; border-top: 0; border-bottom: 1px solid var(--line); padding: 6px 12px 6px 16px; padding-top: calc(6px + env(safe-area-inset-top)); }
-    .brandMo { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; flex: none; }
-    .brandMo .plate { font-family: "KakaoBig", -apple-system, sans-serif; font-weight: 800; font-size: 16px; line-height: 1.1; letter-spacing: .01em; word-spacing: -.08em; text-shadow: 0 1px 0 #cfcfc9, 0 2px 0 #b9b9b2, 0 3px 4px rgba(0,0,0,.18); }
-    .brandMo img { height: 13px; width: auto; opacity: .9; }
+    :root { --mobile-head: calc(70px + env(safe-area-inset-top)); }
+    .me { top: 0; bottom: auto; height: var(--mobile-head); border-top: 0; border-bottom: 1px solid var(--line); padding: env(safe-area-inset-top) 10px 0 14px; gap: 8px; }
+    .me .brand { gap: 8px; font-size: clamp(18px, 5vw, 20px); }
+    .brandH { gap: 8px; }
+    .brandH small { display: none; }
+    .brandCI { display: block; width: auto; height: 21px; }
     .me .right { flex: 1; justify-content: flex-end; gap: 6px; min-width: 0; }
-    .me .pfRow { min-width: 0; flex: 0 1 auto; }
+    .me .pfRow { min-width: 0; flex: 0 1 auto; gap: 7px; }
+    .me .pfS { white-space: nowrap; }
     .me .right .bell { order: 1; }
     .me .pfAv { width: 36px; height: 36px; border-radius: 10px; font-size: 12.5px; }
     .me .pfGo { display: none; }
-    #main { padding-top: calc(56px + env(safe-area-inset-top)); padding-bottom: 80px; }
-    .top { top: calc(56px + env(safe-area-inset-top)); }
+    #main { padding-top: var(--mobile-head); padding-bottom: 80px; }
+    .top { top: var(--mobile-head); }
     .toast { bottom: 90px; }
   }
+  @media (max-width: 369px) { .me .pfAv { display: none; } }
   @media (min-width: 900px) { .me .right .bell { order: -1; } }
   @media (min-width: 900px) { nav .ciFoot { margin: auto 12px 4px; height: 20px; width: auto; align-self: flex-start; flex: none; } }
 </style>
@@ -522,7 +532,8 @@
 <!-- 로그인 -->
 <section id="vLogin" class="center hide">
   <div class="box">
-    <h1 class="brandH"><span class="plate">KAKAO AGIT</span></h1>
+    <img class="appMark" src="assets/brand/agit-192.png" alt="">
+    <h1 class="plate">KAKAO AGIT</h1>
     <p class="lead">시설팀 전용 업무 앱</p>
     <label for="lid">LDAP ID</label>
     <input id="lid" class="in" placeholder="예: hope.01" autocapitalize="off" autocomplete="username">
@@ -575,10 +586,10 @@
   <div class="err" id="csErr"></div>
   <div class="lvbtns" style="margin-top:14px"><button class="btn gray" id="csCancel">취소</button><button class="btn" id="csGo">승인하여 적용</button></div>
 </div></div>
-<div class="sheet hide" id="vBell"><div class="in2">
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>알림</h3><button class="mini" id="bellClose">닫기</button></div>
-  <div class="loadIl" style="padding:24px 0"><img src="assets/illust/done.png" alt="" width="56" height="56"><span class="muted">새 알림 없음</span></div>
-</div></div>
+<dialog id="vBell" aria-labelledby="bellTitle">
+  <div class="bellHead"><h3 id="bellTitle">알림</h3><button class="mini hide" id="bellRead">모두 읽음</button><button class="mini" id="bellClose">닫기</button></div>
+  <div id="bellList"></div>
+</dialog>
 <div class="sheet hide" id="vInst"><div class="in2">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>홈 화면에 앱 추가</h3><button class="mini" id="instClose">닫기</button></div>
   <div class="small" style="margin-top:4px">주소 입력 없이 아이콘으로 바로 열립니다.</div>
@@ -770,10 +781,9 @@
   </div>
 
   <div class="me">
-    <div class="brand pcOnly"><span class="logo"><i class="ic" data-ic="logo"></i></span><div class="brandH"><span class="plate">KAKAO AGIT</span><small>시설팀 전용 업무 앱</small></div></div>
-    <div class="brandMo"><span class="plate">KAKAO AGIT</span><img src="assets/brand/oneens_gray.png" alt="원이앤에스"></div>
+    <div class="brand"><img class="appMark" src="assets/brand/agit-192.png" alt=""><div class="brandH"><span class="plate">KAKAO AGIT</span><small>시설팀 전용 업무 앱</small><img class="brandCI" src="assets/brand/oneens_gray.png" alt="원이앤에스"></div></div>
     <div class="right">
-      <button class="bell" id="bBell" aria-label="알림"><i class="ic" data-ic="bell"></i><span class="bdot hide" id="bellDot"></span></button>
+      <button class="bell" id="bBell" aria-label="알림" aria-haspopup="dialog"><img src="assets/brand/bell-128.png" width="32" height="32" alt=""><span class="bdot hide" id="bellDot" aria-hidden="true"></span></button>
       <button class="pfRow" id="bMe" aria-label="내 정보">
         <span class="pfAv" id="meAv"></span>
         <span class="pfT"><span class="pfN"><b id="meId"></b></span><span class="pfS">● 온라인</span></span>
@@ -877,11 +887,9 @@
     function sv(b) { return '<svg class="svi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + b + '</svg>'; }
     var Y = 'fill="#ffd60a"';
     return {
-      logo: sv('<path d="M4 21V8l8-4 8 4v13" ' + Y + '/><path d="M2.5 21h19"/><path d="M9 21v-5h6v5"/><path d="M8 10h2M14 10h2M8 13h2M14 13h2"/>'),
       addhome: sv('<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/><circle cx="12" cy="11" r="3.6" ' + Y + '/><path d="M12 9.3v3.4M10.3 11h3.4"/>'),
       camera: sv('<path d="M4 8h3l1.5-2.5h7L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.4" ' + Y + '/>'),
       phone: sv('<path d="M6.5 3.5h3l1.5 4-2 1.5a11 11 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 4.5 5.5a2 2 0 0 1 2-2z" ' + Y + '/>'),
-      bell: sv('<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z" ' + Y + '/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/><path d="M12 3v2"/>'),
       plusbox: sv('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8.5v7M8.5 12h7"/>'),
       share: sv('<path d="M8 9.5H6.5v11h11v-11H16"/><path d="M12 3.5v11M8.8 6.7L12 3.5l3.2 3.2"/>')
     };
@@ -904,10 +912,73 @@
   }
   ['inPick', 'inPick2'].forEach(function (id) { $(id).onclick = inPickOpen; });
   $('pickClose').onclick = function () { $('vPick').classList.add('hide'); };
-  // 알림 종: 자리만 먼저 (알림 기능은 다음 단계에서 연결)
-  $('bBell').onclick = function () { $('vBell').classList.remove('hide'); };
-  $('bellClose').onclick = function () { $('vBell').classList.add('hide'); };
-  $('vBell').onclick = function (e) { if (e.target === $('vBell')) $('vBell').classList.add('hide'); };
+  // 기존 휴가·자재 응답을 재사용한다. 읽음 표시는 이 브라우저의 계정별 기록이다.
+  var bellFeeds = {}, bellSeen = new Set(), bellKey = '';
+  function resetBell(user) {
+    if ($('vBell').open) $('vBell').close();
+    $('bellList').textContent = '';
+    bellFeeds = {};
+    bellSeen = new Set();
+    bellKey = user ? 'fa_bell_' + String(user.id).toLowerCase() : '';
+    if (user) {
+      if (user.role !== '열람자') bellFeeds['휴가'] = null;
+      if (isMgr()) bellFeeds['자재'] = null;
+      try { bellSeen = new Set(JSON.parse(localStorage.getItem(bellKey) || '[]')); } catch (e) {}
+    }
+    renderBell();
+  }
+  function setBellFeed(source, list) {
+    if (!(source in bellFeeds)) return;
+    bellFeeds[source] = list;
+    renderBell();
+  }
+  function bellItems() {
+    var items = [];
+    Object.keys(bellFeeds).forEach(function (source) {
+      var occurrences = {};
+      (bellFeeds[source] || []).forEach(function (n) {
+        // 본문 대신 짧은 식별자만 저장한다. 같은 시각의 중복 알림도 각각 센다.
+        var s = JSON.stringify([source, n.at, n.id, n.text]), code = 0;
+        for (var i = 0; i < s.length; i++) code = (Math.imul(31, code) + s.charCodeAt(i)) | 0;
+        occurrences[code] = (occurrences[code] || 0) + 1;
+        var key = code + ':' + occurrences[code];
+        items.push({key: key, source: source, at: n.at, text: n.text, unread: !bellSeen.has(key)});
+      });
+    });
+    return items;
+  }
+  function renderBell() {
+    var items = bellItems(), count = items.filter(function (n) { return n.unread; }).length;
+    $('bellDot').textContent = count > 99 ? '99+' : String(count);
+    $('bellDot').classList.toggle('hide', !count);
+    $('bBell').setAttribute('aria-label', count ? '알림, 읽지 않은 알림 ' + count + '개' : '알림');
+    if (!$('vBell').open) return;
+    $('bellRead').classList.toggle('hide', !count);
+    var status = '';
+    Object.keys(bellFeeds).forEach(function (source) {
+      if (!bellFeeds[source]) status += '<p class="muted">' + source +
+        (bellFeeds[source] === null ? ' 알림 불러오는 중…' : ' 알림을 불러오지 못했습니다.') + '</p>';
+    });
+    items.sort(function (a, b) { return b.unread - a.unread || String(b.at).localeCompare(String(a.at)); });
+    $('bellList').innerHTML = status + items.map(function (n) {
+      return '<div class="lvrow' + (n.unread ? ' unread' : '') + '"><div>' + esc(n.text) +
+        '</div><div class="small">' + n.source + ' · ' + esc(n.at) + (n.unread ? ' · 안 읽음' : '') + '</div></div>';
+    }).join('') || emptyIl('done.png', '새 알림 없음');
+  }
+  $('bBell').onclick = function () {
+    $('vBell').showModal();
+    renderBell();
+    if (bellFeeds['휴가'] === false) loadLeave();
+    if (bellFeeds['자재'] === false) loadAlerts();
+  };
+  $('bellRead').onclick = function () {
+    bellItems().forEach(function (n) { bellSeen.add(n.key); });
+    try { localStorage.setItem(bellKey, JSON.stringify(Array.from(bellSeen).slice(-2000))); } catch (e) {}
+    renderBell();
+    $('bellClose').focus();
+  };
+  $('bellClose').onclick = function () { $('vBell').close(); };
+  $('vBell').onclick = function (e) { if (e.target === $('vBell')) $('vBell').close(); };
   $('vPick').onclick = function (e) { if (e.target === $('vPick')) $('vPick').classList.add('hide'); };
   /** AI 어시스턴트 인사: 닉네임(님 없이)+존댓말. 오피스 점검은 인사에 넣지 않고 아래 카드로만 안내 */
   var inSched = null, inOfc = '';
@@ -933,6 +1004,10 @@
     document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2200);
   }
   function show(id) {
+    if (id !== 'main') {
+      resetBell(null);
+      lvLoading = null; lv = null; leaveLoaded = false;
+    }
     ['vLogin', 'vPw', 'main'].forEach(function (v) { $(v).classList.toggle('hide', v !== id); });
   }
   /** 서버 호출 (Promise) */
@@ -1057,6 +1132,7 @@
     me = u;
     if (u.mustChange) { show('vPw'); return; }
     meFill(u);
+    resetBell(u);
     var admin = u.role === '관리자', stockMgr = admin || u.role === '자재담당', viewer = u.role === '열람자';
     $('bAdmin').classList.toggle('hide', !admin);
     document.querySelectorAll('.adminOnly').forEach(function (b) { b.classList.toggle('hide', !admin); });
@@ -1073,7 +1149,7 @@
     inSched = null; internGreet();
     loadToday();
     loadSched();
-    if (!viewer) setTimeout(function () { if (me && !lvLoading) loadLeave(); }, 600); // 대휴 탭 미리 받기
+    if (!viewer) setTimeout(function () { if (me === u && token && !lvLoading) loadLeave(); }, 600); // 대휴 탭 미리 받기
     if (stockMgr) loadAlerts();
     if (START_ITEM) { openItem(START_ITEM); START_ITEM = ''; }
   }
@@ -1090,7 +1166,7 @@
   $('bLogout').onclick = function () {
     meClose();
     call('apiLogout', token).catch(function () {});
-    lvCacheClear(); lv = null; leaveLoaded = false;
+    lvCacheClear();
     tokStore.clear(); token = null; me = null; show('vLogin');
     if (IS_GAS) { try { google.script.history.replace(null, {}); } catch (e) {} }
   };
@@ -1290,11 +1366,18 @@
     }).catch(function (e) { $('todayList').textContent = e.message; });
   }
   function loadAlerts() {
+    var session = token;
     call('apiAlerts', token).then(function (list) {
+      if (session !== token) return;
+      setBellFeed('자재', list);
       $('alertList').innerHTML = list.length ? list.slice(0, 8).map(function (a) {
         return '<div style="padding:6px 0;border-bottom:1px solid var(--line)"><div>' + esc(a.text) + '</div><div class="small">' + esc(a.at) + ' · 카톡 ' + esc(a.kakao) + '</div></div>';
       }).join('') : '<div class="emptyIl"><img src="assets/illust/empty_stock.png" alt="" width="64" height="64"><div class="muted">알림 없음</div></div>';
-    }).catch(function (e) { $('alertList').textContent = e.message; });
+    }).catch(function (e) {
+      if (session !== token) return;
+      setBellFeed('자재', false);
+      $('alertList').textContent = e.message;
+    });
   }
 
   // ===== QR 스티커 =====
@@ -1431,14 +1514,21 @@
   function loadLeave() {
     if (!lv) { var c = lvCacheGet(); if (c) setLeave(c); }
     if (lvLoading) return lvLoading;
-    lvLoading = call('apiLeaveHome', token).then(function (d) { lvAt = Date.now(); lvCachePut(d); setLeave(d); })
-      .catch(function (e) { if (lv) toast(e.message); else $('lvMine').innerHTML = '<div class="card muted">' + esc(e.message) + '</div>'; })
-      .then(function () { lvLoading = null; });
+    var session = token;
+    lvLoading = call('apiLeaveHome', token).then(function (d) {
+      if (session !== token) return;
+      lvAt = Date.now(); lvCachePut(d); setLeave(d);
+    }).catch(function (e) {
+      if (session !== token) return;
+      if (lv) toast(e.message);
+      else { setBellFeed('휴가', false); $('lvMine').innerHTML = '<div class="card muted">' + esc(e.message) + '</div>'; }
+    }).then(function () { if (session === token) lvLoading = null; });
     return lvLoading;
   }
   function setLeave(d) {
     meSetRank(d.myRank);
     lv = d; leaveLoaded = true;
+    setBellFeed('휴가', d.notes || []);
     if (d.sched && d.monthFrom) {
       resetSched(); if (!scInfo) scInfo = d.sched;
       d.sched.list.forEach(function (x) { (scData[x.date] = scData[x.date] || []).push(x); });
