@@ -150,7 +150,7 @@
     .row.tap:hover { box-shadow: 0 0 0 2px var(--ink) inset; }
     #homeCard { display: none; } /* 휴대폰 홈 화면 설정은 PC에서 숨김 */
     #tHome .pad, #tAdmin .pad { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
-    #tHome .homeTop > .search, #tHome .homeTop > #inCard, #tHome .pad > #lvCal { grid-column: 1 / -1; }
+    #tHome .homeTop > .searchRow, #tHome .homeTop > #inCard, #tHome .pad > #lvCal { grid-column: 1 / -1; }
     #tHome .pad > #lvCal { margin: 0 !important; }
     #tHome .homeSide > .card, #tAdmin .pad > .card { margin: 0 !important; }
     .toast { bottom: 40px; }
@@ -306,6 +306,16 @@
   .lvcal .nm.wk.out { border-left: 3px solid #1e9e4a; background: #dcf3e3; }
   .lvflt i.b { width: 4px !important; border-radius: 1px !important; }
   i.ic { font-style: normal; display: inline-flex; vertical-align: -4px; }
+  /* 12/21 앱 안 QR 스캔 */
+  .searchRow { display: flex; gap: 8px; align-items: stretch; }
+  .searchRow .search { flex: 1; min-width: 0; }
+  .scanBtn { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; border: 0; border-radius: 12px; background: var(--y); color: var(--ink); font-weight: 700; font-size: 14px; box-shadow: 0 1px 0 var(--line); cursor: pointer; }
+  #vScan { position: fixed; inset: 0; z-index: 80; background: #000; display: flex; flex-direction: column; }
+  #vScan.hide { display: none; }
+  #vScan video { flex: 1; width: 100%; height: 100%; object-fit: cover; min-height: 0; }
+  #vScan .scanFrame { position: absolute; left: 50%; top: 45%; width: min(64vw, 280px); aspect-ratio: 1; transform: translate(-50%, -50%); border: 3px solid var(--y); border-radius: 18px; box-shadow: 0 0 0 100vmax rgba(0,0,0,.35); pointer-events: none; }
+  #vScan .scanBar { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); color: #fff; text-align: center; font-size: 15px; }
+  #vScan .scanBar .x { margin-top: 12px; border: 0; background: #fff; color: var(--ink); border-radius: 999px; padding: 10px 22px; font-size: 15px; font-weight: 700; }
   .svi { width: 18px; height: 18px; display: block; }
   nav button i.ic .svi { width: 24px; height: 24px; }
   .me .brand .logo .svi { width: 22px; height: 22px; }
@@ -535,7 +545,7 @@
       <div class="top"><h2>오늘</h2></div>
       <div class="pad">
         <div class="homeTop">
-        <input class="search" id="homeQ" placeholder="자재 검색 (예: 테이프, 요비선)">
+        <div class="searchRow"><input class="search" id="homeQ" placeholder="자재 검색 (예: 테이프, 요비선)"><button class="scanBtn" data-scan><i class="ic" data-ic="camera"></i>QR 스캔</button></div>
         <div class="card inCard" id="inCard" style="margin-top:12px">
           <button class="inAvBtn" id="inPick" title="캐릭터 바꾸기" aria-label="캐릭터 바꾸기"><img class="inAv" data-in="avatar_128.png" alt=""></button>
           <div style="flex:1;min-width:0">
@@ -637,7 +647,7 @@
           <button data-v="match" class="stockOnly hide">매칭 작업</button>
           <button data-v="extra">관리 외</button>
         </div>
-        <input class="search" id="stockQ" placeholder="품목명·현장 자재명·규격·분류" style="margin-top:10px" type="search">
+        <div class="searchRow" style="margin-top:10px"><input class="search" id="stockQ" placeholder="품목명·현장 자재명·규격·분류" type="search"><button class="scanBtn" data-scan><i class="ic" data-ic="camera"></i>QR 스캔</button></div>
       </div>
       <div class="pad">
         <div class="stats hide" id="stockStats" style="margin-bottom:10px"></div>
@@ -753,6 +763,13 @@
 </section>
 
 <!-- QR 스티커 -->
+<!-- 앱 안 QR 스캔 (12/21) -->
+<section id="vScan" class="hide" aria-label="QR 스캔">
+  <video id="scanVideo" playsinline muted></video>
+  <div class="scanFrame"></div>
+  <div class="scanBar"><div id="scanMsg">자재 스티커의 QR을 네모 안에 맞춰 주세요</div><button class="x" id="scanClose">닫기</button></div>
+</section>
+
 <section id="vLabels" class="sheetv hide">
   <div class="head"><button class="x" id="bLabelsClose">← 닫기</button><h2>QR 스티커</h2>
     <div class="small">인쇄: Ctrl+P / Cmd+P (스티커 용지·A4)</div>
@@ -1222,6 +1239,68 @@
     });
   };
   $('bLabelsClose').onclick = function () { $('vLabels').classList.add('hide'); };
+
+  // ===== 앱 안 QR 스캔 (12/21) =====
+  // 휴대폰 기본 카메라로 찍으면 브라우저로 열리므로, 앱 안에서 찍어 바로 자재 화면을 연다.
+  // 안드로이드 크롬: 기본 내장 판독(BarcodeDetector). 아이폰 등: assets/lib/jsQR.js(Apache-2.0)를 처음 한 번만 불러옴
+  var scan = { stream: null, timer: null, det: null, busy: false, cv: null };
+  var ITEM_RE = /^[0-9A-Za-z_-]{1,12}$/;
+  function scanItemNo(text) {
+    text = String(text || '').trim();
+    var no = '';
+    try { no = new URL(text, location.href).searchParams.get('item') || ''; } catch (e) {}
+    if (!no && ITEM_RE.test(text)) no = text;
+    return ITEM_RE.test(no) ? no : '';
+  }
+  function scanClose() {
+    clearTimeout(scan.timer); scan.timer = null;
+    if (scan.stream) scan.stream.getTracks().forEach(function (t) { t.stop(); });
+    scan.stream = null; $('scanVideo').srcObject = null;
+    $('vScan').classList.add('hide');
+  }
+  function scanGot(text) {
+    var no = scanItemNo(text);
+    if (!no) { $('scanMsg').textContent = '시설팀 자재 QR이 아닙니다 · 다른 스티커를 맞춰 주세요'; return false; }
+    scanClose(); openItem(no); return true;
+  }
+  function scanLib(cb) {
+    if (window.jsQR) return cb();
+    var sc = document.createElement('script'); sc.src = 'assets/lib/jsQR.js';
+    sc.onload = cb; sc.onerror = function () { scanClose(); toast('QR 판독기를 불러오지 못했습니다 · 네트워크 확인'); };
+    document.head.appendChild(sc);
+  }
+  function scanTick() {
+    scan.timer = null;
+    if (!scan.stream) return;
+    var v = $('scanVideo');
+    if (v.readyState < 2 || !v.videoWidth) { scan.timer = setTimeout(scanTick, 150); return; }
+    if (scan.det) {
+      scan.det.detect(v).then(function (r) { if (r && r.length && scanGot(r[0].rawValue)) return; if (scan.stream) scan.timer = setTimeout(scanTick, 150); })
+        .catch(function () { scan.det = null; scanLib(function () { if (scan.stream) scanTick(); }); });
+      return;
+    }
+    var k = Math.min(1, 640 / Math.max(v.videoWidth, v.videoHeight)), w = Math.round(v.videoWidth * k), h = Math.round(v.videoHeight * k);
+    var cv = scan.cv || (scan.cv = document.createElement('canvas')); cv.width = w; cv.height = h;
+    var cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(v, 0, 0, w, h);
+    var r = window.jsQR(cx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'dontInvert' });
+    if (r && r.data && scanGot(r.data)) return;
+    if (scan.stream) scan.timer = setTimeout(scanTick, 150);
+  }
+  function scanOpen() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast('이 브라우저에서는 카메라를 쓸 수 없습니다.'); return; }
+    $('scanMsg').textContent = '자재 스티커의 QR을 네모 안에 맞춰 주세요';
+    $('vScan').classList.remove('hide');
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false }).then(function (st) {
+      if ($('vScan').classList.contains('hide')) { st.getTracks().forEach(function (t) { t.stop(); }); return; }
+      scan.stream = st;
+      var v = $('scanVideo'); v.srcObject = st; v.play().catch(function () {});
+      scan.det = null;
+      try { if ('BarcodeDetector' in window) scan.det = new window.BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { scan.det = null; }
+      if (scan.det) scanTick(); else scanLib(function () { if (scan.stream) scanTick(); });
+    }).catch(function () { scanClose(); toast('카메라를 열지 못했습니다 · 브라우저 설정에서 카메라 허용'); });
+  }
+  document.querySelectorAll('[data-scan]').forEach(function (b) { b.onclick = scanOpen; });
+  $('scanClose').onclick = scanClose;
   $('bPrint').onclick = function () { try { window.print(); } catch (e) { toast('Ctrl+P / Cmd+P로 인쇄해 주세요.'); } };
   $('bBase').onclick = function () {
     $('bBase').disabled = true;
