@@ -46,7 +46,24 @@
   .seg button.on { background: var(--ink); color: #fff; }
   .pad { padding: 0 16px; }
   .card { background: #fff; border-radius: 14px; padding: 14px 16px; margin-bottom: 10px; }
-  .card h3 { margin: 0 0 8px; font-size: 15px; }
+  .card h3 { margin: 0 0 8px; font-size: 16px; }
+  .lvhead b { font-size: 17px; }
+  @media (min-width: 900px) { .card h3 { font-size: 17px; } .lvhead b { font-size: 19px; } }
+  /* 12/21 4번: 좁은 칸에서 날짜 두 개가 잘리지 않게 자리가 모자라면 두 줄로 */
+  .fRow { display: flex; gap: 8px; flex-wrap: wrap; }
+  .fRow > div { flex: 1 1 130px; min-width: 0; }
+  #lvCday input[type="date"], #scCard input[type="date"], #scCard input[type="time"] { font-size: 14px; padding: 9px 8px; }
+  #lvCday .cdayHead h3 { font-size: 16px; }
+  .cdayAct { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
+  /* 12/21 9번: 한 묶음이 4건 이상이면 3건만 보이고 펼치기 */
+  .mini[data-arm], .wkp .x[data-arm] { border-color: var(--red); color: var(--red); font-weight: 700; } /* 12/21 14번: 한 번 더 눌러야 하는 상태를 눈에 띄게 */
+  .moreRows.hide { display: none; }
+  .moreBtn { border: 0; background: none; color: var(--sub); font-size: 13px; padding: 6px 0; cursor: pointer; text-decoration: underline; }
+  /* 12/21 10번: 같은 날·같은 구분 근무는 한 줄 */
+  .wkp { display: inline-flex; align-items: center; gap: 2px; background: #f3f3ee; border-radius: 6px; padding: 1px 4px 1px 6px; margin: 2px 4px 2px 0; font-size: 14px; }
+  .wkp .x { border: 0; background: none; color: var(--sub); font-size: 14px; line-height: 1; padding: 2px 4px; cursor: pointer; }
+  .wkp.pend { opacity: .55; }
+  .scrow .when:empty { display: none; }
   .muted { color: var(--sub); font-size: 13px; }
   .loadIl { display: flex; align-items: center; gap: 8px; padding: 4px 0; }
   .loadIl img { animation: ilBob 1.2s ease-in-out infinite; }
@@ -155,7 +172,13 @@
     .row.tap:hover { box-shadow: 0 0 0 2px var(--ink) inset; }
     #homeCard { display: none; } /* 휴대폰 홈 화면 설정은 PC에서 숨김 */
     #tHome .pad, #tAdmin .pad { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
-    #tHome .homeTop > .searchRow, #tHome .homeTop > #inCard, #tHome .pad > #lvCal { grid-column: 1 / -1; }
+    #tHome .pad > #lvCal { grid-column: 1 / -1; }
+    /* 12/21 1번: 맨 위 한 줄 = 왼쪽 절반 AI 어시스턴트 | 오른쪽 절반 자재 검색 + QR 스캔, 높이 맞춤 */
+    #tHome .homeTop { display: flex; grid-column: 1 / -1; gap: 16px; align-items: stretch; min-width: 0; }
+    #tHome .homeTop > * { flex: 1 1 0; min-width: 0; margin: 0 !important; }
+    #tHome .homeTop > #inCard { order: -1; }
+    #tHome .homeTop > .searchRow .search { height: auto; min-height: 52px; font-size: 16px; }
+    #tHome .homeTop > .searchRow .scanBtn { padding-left: 18px; padding-right: 18px; }
     #tHome .pad > #lvCal { margin: 0 !important; }
     #tHome .homeSide > .card, #tHome .pad > #scCard, #tAdmin .pad > .card { margin: 0 !important; }
     .toast { bottom: 40px; }
@@ -195,18 +218,16 @@
   /* 오늘 탭 묶음: 기본은 묶음 없는 것처럼(모바일·작은 PC 그대로) */
   .homeTop, .homeSide { display: contents; }
   /* 12/21 큰 모니터(1600px 이상): 맨 위 한 줄 = 검색 + AI 어시스턴트, 아래 = 달력 | 예정 업무 | 작은 카드 (해성 선택 「상단 한 줄」) */
+  /* 12/21 2·4번: 달력 | 오늘 상세 | 예정 업무 | 작은 카드. 오른쪽 세 칸은 같은 폭(--cw), 달력이 남는 폭을 모두 씀 */
   @media (min-width: 1600px) {
-    #tHome .pad { grid-template-columns: minmax(0, 1fr) 400px 340px; grid-template-areas: "top top top" "cal sc side"; grid-template-rows: auto auto; }
+    #tHome .pad { --cw: clamp(260px, 17vw, 360px); grid-template-columns: minmax(0, 1fr) var(--cw) var(--cw); grid-template-areas: "top top top" "cal sc side"; grid-template-rows: auto auto; }
     #tHome .pad > #lvCal { grid-area: cal; }
     #tHome .pad > #scCard { grid-area: sc; margin: 0 !important; }
-    #tHome .lvCalWrap { grid-template-columns: minmax(0, 1fr) 280px; }
-    #tHome .homeTop, #tHome .homeSide { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-    #tHome .homeTop { flex-direction: row; align-items: center; }
-    #tHome .homeTop > .searchRow { flex: 0 0 520px; }
-    #tHome .homeTop > #inCard { flex: 1; min-width: 0; }
+    #tHome .lvCalWrap { grid-template-columns: minmax(0, 1fr) var(--cw); }
+    #tHome .homeSide { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
     #tHome .homeTop { grid-area: top; }
     #tHome .homeSide { grid-area: side; }
-    #tHome .homeTop > *, #tHome .homeSide > * { margin: 0 !important; }
+    #tHome .homeSide > * { margin: 0 !important; }
   }
   @media (min-width: 1280px) {
     #stockList { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -252,6 +273,7 @@
   .lvcal .dc.sel { background: var(--y); }
   .lvcal .dc .nm { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink); }
   .lvcal .dc .nm.pend { color: var(--sub); text-decoration: underline dotted; }
+  .lvcal .dc .nm.hn { color: var(--red); font-weight: 600; font-size: 11px; } /* 12/21 17번: 웹·앱 같은 글씨 */
   .lvcal .dc .pt { display: block; font-weight: 700; font-size: 10px; margin-top: 2px; }
   .lvcal .dc .cnt { display: inline-block; background: var(--ink); color: #fff; border-radius: 999px; padding: 0 5px; font-size: 10px; margin-top: 2px; }
   .lvhead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
@@ -417,6 +439,7 @@
     .clWrap > *, .clGrid > .card { margin: 0 !important; }
     .clGrid > .stats { grid-column: 1 / -1; }
     .dcWrap { display: grid; grid-template-columns: 210px minmax(0, 1fr) 380px; gap: 16px; align-items: start; }
+    @media (max-width: 1399px) { .dcWrap { grid-template-columns: 170px minmax(0, 1fr) minmax(260px, 32%); } } /* 12/21 1109px에서 목록이 187px로 좁던 문제 */
     .dcWrap .card { margin: 0; }
     .dcTree { position: sticky; top: 150px; }
     .dcDetail { position: sticky; top: 150px; max-height: calc(100vh - 170px); overflow-y: auto; }
@@ -598,12 +621,12 @@
           <div class="hide" id="scForm" style="margin-top:8px">
             <div class="small" id="scFormTitle" style="font-weight:700"></div>
             <div class="seg" id="scType"></div>
-            <div style="display:flex;gap:8px"><div style="flex:1"><label>날짜</label><input type="date" class="in" id="scDate"></div>
-            <div style="flex:1" id="scTimeBox"><label>시간 (선택)</label><input type="time" class="in" id="scTime"></div></div>
+            <div class="fRow"><div><label>날짜</label><input type="date" class="in" id="scDate"></div>
+            <div id="scTimeBox"><label>시간 (선택)</label><input type="time" class="in" id="scTime"></div></div>
             <label class="after" id="scAfterL"><input type="checkbox" id="scAfter"> 이후</label>
             <div id="scVendBox" class="hide">
-              <div style="display:flex;gap:8px"><div style="flex:1"><label>업체명</label><input class="in" id="scVendor" maxlength="40" list="scVendList" autocomplete="off"></div>
-              <div style="flex:1"><label>전화번호</label><input class="in" id="scPhone" type="tel" maxlength="16" placeholder="010-0000-0000"></div></div>
+              <div class="fRow"><div><label>업체명</label><input class="in" id="scVendor" maxlength="40" list="scVendList" autocomplete="off"></div>
+              <div><label>전화번호</label><input class="in" id="scPhone" type="tel" maxlength="16" placeholder="010-0000-0000"></div></div>
               <datalist id="scVendList"></datalist>
             </div>
             <label>업무 내용</label><input class="in" id="scText" maxlength="200">
@@ -1480,7 +1503,7 @@
       if (mode === 'req' && lvSel[d]) cls.push('sel');
       if (mode === 'cal' && d === lvCalPick) cls.push('sel');
       var inner = '<div class="n">' + dd + '</div>';
-      if (lv.holidays[d]) inner += '<span class="nm" style="color:var(--red)">' + esc(lv.holidays[d]) + '</span>';
+      if (lv.holidays[d]) inner += '<span class="nm hn">' + esc(lv.holidays[d]) + '</span>';
       if (mode === 'req') {
         if (lvSel[d]) inner += '<span class="pt">' + esc(lvSel[d]) + '</span>';
         if (cnt) inner += '<span class="cnt">' + cnt + '명</span>';
@@ -1777,19 +1800,19 @@
   function scTimeTxt(t) { return t ? t : ''; }
   function scWhen(x) { return md(x.date) + (x.time ? ' ' + x.time : ''); }
   function scLate(x) { return x.st === '예정' && scInfo && x.date < scInfo.today; }
-  function scRowHtml(x) {
+  function scRowHtml(x, inDay) {
     scById[x.id] = x;
     var done = x.st === '완료', cx = x.st === '취소' || x.st === '연기', moved = x.date0 || x.time0;
     var old = moved ? '<span class="old">' + esc(md2(x.date0 || x.date) + (x.time0 && x.time0 !== '-' ? ' ' + x.time0 : '')) + '</span>' : '';
-    var h = '<div class="scrow' + (done ? ' sdone' : '') + (cx ? ' cx' : '') + (x.tmp ? ' pend' : '') + '" data-sr="' + esc(x.id) + '">' +
+    var h = '<div class="scrow' + (done ? ' sdone' : '') + (cx ? ' cx' : '') + (x.tmp ? ' pend' : '') + '" data-sr="' + esc(x.id) + '"' + (x.by ? ' data-by="' + esc(x.by) + '"' : '') + '>' +
       (scInfo && scInfo.canAdd && !x.tmp ? '<button class="ck" data-ck="' + esc(x.id) + '" aria-label="완료">' + (done ? '✓' : '') + '</button>' : '') +
-      '<div class="when">' + (scLate(x) ? '<span class="late" title="지난 미완료"></span>' : '') + old + '<span class="wd">' + esc(md(x.date)) + '</span>' + (x.time ? '<span class="wt">' + esc(x.time) + '</span>' : '') + '</div>' +
+      '<div class="when">' + (scLate(x) ? '<span class="late" title="지난 미완료"></span>' : '') + old + (inDay ? '' : '<span class="wd">' + esc(md(x.date)) + '</span>') + (x.time ? '<span class="wt">' + esc(x.time) + '</span>' : '') + '</div>' +
       '<div class="tx" data-tg="' + esc(x.id) + '"><div class="main"><span class="sctag t' + esc(x.type) + '">' + esc(x.type) + '</span>' +
       (x.vendor ? '<b>' + esc(x.vendor) + '</b> ' : '') + esc(x.text) + '</div>' +
       (moved ? '<span class="chg">변경</span>' : '') + (SC_ST[x.st] ? '<span class="st">' + SC_ST[x.st] + '</span>' : '') +
       (x.memo && x.memo.length ? ' <span class="small">· 메모 ' + x.memo.length + '</span>' : '') +
       (x.phone ? '<div><a class="tel" href="tel:' + esc(x.phone) + '" target="_top">' + IC.phone + ' ' + esc(x.phone) + '</a></div>' : '') +
-      '<div class="small">' + (x.owner ? '담당 ' + esc(x.owner) + ' · ' : '') + (x.tmp ? '<span class="pendTx">저장 중</span>' : done ? '완료 ' + esc(x.doneBy) + ' ' + esc(String(x.doneAt).slice(5)) : '등록 ' + esc(x.by)) + '</div>' +
+      ((x.owner || x.tmp || done) ? '<div class="small">' + [x.owner ? '담당 ' + esc(x.owner) : '', x.tmp ? '<span class="pendTx">저장 중</span>' : done ? '완료 ' + esc(x.doneBy) + ' ' + esc(String(x.doneAt).slice(5)) : ''].filter(String).join(' · ') + '</div>' : '') +
       (scOpen[x.id] ? scMoreHtml(x) : '') + '</div></div>';
     return h;
   }
@@ -1807,6 +1830,7 @@
     return h + '</div>';
   }
   function bindScDel(box) {
+    bindBy(box);
     box.querySelectorAll('[data-sd]').forEach(function (b) {
       b.onclick = function (ev) {
         ev.stopPropagation();
@@ -1839,7 +1863,7 @@
         scOpen[el.dataset.tg] = !scOpen[el.dataset.tg];
         var x = scById[el.dataset.tg]; if (!x) return;
         var row = el.closest('.scrow'), tmp = document.createElement('div');
-        tmp.innerHTML = scRowHtml(x); row.replaceWith(tmp.firstChild); bindScDel(box);
+        tmp.innerHTML = scRowHtml(x, box.id === 'lvCday'); row.replaceWith(tmp.firstChild); bindScDel(box);
       };
     });
     box.querySelectorAll('[data-st]').forEach(function (b) {
@@ -2033,7 +2057,7 @@
       (wkOff ? '' : '<button data-f="wk"' + (lvFlt.wk ? ' class="on"' : '') + '><i class="b" style="background:#2f6fe4"></i>근무</button>') +
       (scOff ? '' : '<button data-f="sch"' + (lvFlt.sch ? ' class="on"' : '') + '><i class="b" style="background:#8a63e8"></i>일정</button>') + '</div>' +
       '<div class="lvcal" id="lvCgrid">' + monthGrid(lvCalMonth, 'cal') + '</div>' +
-      '<div class="calkey"><span style="--c:#f2b800">휴가 (연차·대휴·반차)</span><span style="--c:#2f6fe4">휴일·대체근무</span><span class="dot">파견</span><span style="--c:#8a63e8">예정 업무</span></div>' +
+      '<div class="calkey"><span style="--c:#f2b800">휴가 (연차·대휴·반차)</span><span style="--c:#2f6fe4">휴일·시차출근</span><span class="dot">파견</span><span style="--c:#8a63e8">예정 업무</span></div>' +
       '<div class="small" style="margin-top:4px">노란 칸: 휴가 ' + lv.warnAt + '명 이상</div></div>' +
       '<div class="card" id="lvCday"></div></div>' +
       '<div class="lvDim hide" id="lvCdim"></div>' +
@@ -2062,22 +2086,26 @@
     })();
     function drawDay() {
       var d = lvCalPick || lv.today, list = lvCalData[d] || [], pend = myPending()[d], sc = scData[d] || [];
-      var h = '<div class="cdayHead"><h3>' + md(d) + (lv.holidays[d] ? ' · ' + esc(lv.holidays[d]) : '') + '</h3><button class="mini cdayX" id="lvCdayX">닫기</button></div>';
+      var canWk = !wkOff && wkInfo && wkInfo.canEdit, canSc = !scOff && scInfo && scInfo.canAdd && d >= lv.today;
+      // 12/21 7a·15번: 「이 날 대휴 신청」은 빼고, 근무 등록·예정 업무 등록 두 버튼을 날짜 제목 옆 한 줄에
+      var h = '<div class="cdayHead"><h3>' + md(d) + (lv.holidays[d] ? ' · ' + esc(lv.holidays[d]) : '') + '</h3><div class="cdayAct">' +
+        (canWk ? '<button class="mini" id="wkAdd">+ 근무</button>' : '') + (canSc ? '<button class="mini" id="lvDaySc">+ 예정 업무</button>' : '') +
+        '<button class="mini cdayX" id="lvCdayX">닫기</button></div></div>';
       if (!list.length && !pend && !sc.length && !(wkData[d] || []).length) h += emptyIl('empty_cal.png', '이 날 등록된 일정 없음');
       h += '<div class="schead">휴가 ' + countOn(d) + '명</div>' + (list.length ? '<div>' + list.map(function (x) { return esc(x.nick) + ' <span class="small">' + esc(x.kind || '') + (x.part === '종일' ? '' : ' ' + x.part) + '</span>'; }).join(', ') + '</div>' : '<div class="muted">휴가자 없음</div>');
       if (pend) h += '<div class="small" style="margin-top:6px">승인 대기 (' + esc(pend) + ')</div>';
       var wk = wkData[d] || [];
-      if (!wkOff) h += '<div class="schead" style="display:flex;justify-content:space-between;align-items:center">근무 ' + wk.length + '건' + (wkInfo && wkInfo.canEdit ? '<button class="mini" id="wkAdd">+ 근무 등록</button>' : '') + '</div>' +
-        (wk.length ? wk.map(wkRowHtml).join('') : '<div class="muted">근무 편성 없음</div>') + wkFormHtml(d);
-      if (!scOff) h += '<div class="schead">일정 ' + sc.length + '건</div>' + (sc.length ? sc.map(scRowHtml).join('') : '<div class="muted">예정 업무 없음</div>');
-      if (d >= lv.today) h += '<button class="btn" id="lvDayReq" style="margin-top:12px">이 날 대휴 신청</button>' +
-        (!scOff && scInfo && scInfo.canAdd ? '<button class="btn gray" id="lvDaySc">이 날 예정 업무 등록</button>' : '');
+      if (!wkOff) h += '<div class="schead">근무 ' + wk.length + '건</div>' + wkFormHtml(d) +
+        (wk.length ? moreWrap(wkDayHtml(wk), 'wk' + d) : '<div class="muted">근무 편성 없음</div>');
+      if (!scOff) h += '<div class="schead">일정 ' + sc.length + '건</div>' + (sc.length ? moreWrap(sc.map(function (x) { return scRowHtml(x, true); }), 'sc' + d) : '<div class="muted">예정 업무 없음</div>');
       $('lvCday').innerHTML = h;
       $('lvCdayX').onclick = dayClose;
       bindScDel($('lvCday'));
       if (!wkOff) bindWork($('lvCday'), d, redraw);
-      if ($('lvDayReq')) $('lvDayReq').onclick = function () { dayClose(); lvReqMonth = d.slice(0, 7); ensureMonth(lvReqMonth, redrawReqGrid); redrawReqGrid(); openReq(); };
       if ($('lvDaySc')) $('lvDaySc').onclick = function () { dayClose(); go('tHome'); scOpenForm(d); };
+      $('lvCday').querySelectorAll('[data-more]').forEach(function (b) {
+        b.onclick = function () { var k = b.dataset.more; dayMore[k] = !dayMore[k]; b.previousElementSibling.classList.toggle('hide', !dayMore[k]); b.textContent = dayMore[k] ? '접기' : b.previousElementSibling.children.length + '건 더 보기'; };
+      });
     }
     bindCal(); drawDay();
     ensureSched(lvCalMonth, function () {
@@ -2254,6 +2282,8 @@
   };
   function loadUsers() {
     call('apiListUsers', token).then(function (list) {
+      var n = list.filter(function (u) { return u.active && u.temp && u.mail; }).length; // 12/21 보낼 인원을 버튼에 표시
+      $('bMailAll').dataset.n = n; $('bMailAll').textContent = '첫 로그인 전 전원에게 보내기 (' + n + '명)';
       $('userList').innerHTML = '<table><tr><th>ID</th><th>닉네임</th><th>역할</th><th>상태</th><th></th></tr>' +
         list.map(function (u) {
           return '<tr><td>' + esc(u.id) + '<div class="small">' + (u.mail ? esc(u.mail) : '메일 없음') + '</div></td><td>' + esc(u.nick) + '</td><td>' + esc(u.role) + '</td><td class="small">' +
@@ -2295,7 +2325,7 @@
   };
   $('bMailAll').onclick = function () {
     var b = $('bMailAll');
-    twoTap(b, '한 번 더 누르면 전원에게 보냄', function () { sendTemp([], b); });
+    twoTap(b, b.dataset.n ? '한 번 더 누르면 ' + b.dataset.n + '명에게 보냄' : '한 번 더 누르면 전원에게 보냄', function () { sendTemp([], b); });
   };
 
   // ===================== v0.7 =====================
@@ -2330,7 +2360,7 @@
   var wkDraft = null, calRedraw = null;
   /** 12/21 6번: 새 등록은 지원 대신 파견. 기존 지원 기록은 그대로 두고 화면에만 파견으로 보임.
    *  파견지는 H스퀘어·대면센터·예비군(+직접 입력), 카카오페이는 2026-12-24까지. 서버가 예전 버전이어도 같게 보이도록 화면에서 맞춤 */
-  function wkLabel(t) { return t === '지원' ? '파견' : t; }
+  function wkLabel(t) { return t === '지원' ? '파견' : t === '대체근무' ? '시차출근' : t; } // 12/21 결정 1: 저장값은 그대로
   function wkNorm(info) {
     if (!info) return info;
     var types = (info.types || []).filter(function (t) { return t !== '지원'; });
@@ -2362,16 +2392,49 @@
   function wkSnap() { return JSON.stringify(wkData); }
   function wkPutLocal(x) { for (var d = x.from; d <= x.to; d = dAdd(d, 1)) (wkData[d] = wkData[d] || []).push(x); }
   function wkDropLocal(id) { Object.keys(wkData).forEach(function (k) { wkData[k] = wkData[k].filter(function (x) { return x.id !== id; }); if (!wkData[k].length) delete wkData[k]; }); }
+  /** 12/21 결정 2: 「등록 호프」는 숨기고 우클릭(휴대폰은 길게 누르기)하면 보임 · 결정 3: 하루짜리는 날짜 없이, 며칠짜리만 기간 */
   function wkRowHtml(x) {
-    return '<div class="scrow' + (x.tmp ? ' pend' : '') + '"><div class="when">' + esc(x.from === x.to ? md(x.from) : md2(x.from) + '~' + md2(x.to)) + '</div><div class="tx"><span class="sctag tw">' + esc(wkLabel(x.type)) + '</span>' + esc(x.who) +
-      (x.time ? ' <b>' + esc(x.time) + '시 출근</b>' : '') + (x.memo ? ' <span class="small">· ' + esc(x.memo) + '</span>' : '') + (x.by ? ' <span class="small">· 등록 ' + esc(x.by) + '</span>' : '') + '</div>' +
+    return '<div class="scrow' + (x.tmp ? ' pend' : '') + '"' + (x.by ? ' data-by="' + esc(x.by) + '"' : '') + '><div class="when">' + (x.from === x.to ? '' : esc(md2(x.from) + '~' + md2(x.to))) + '</div><div class="tx"><span class="sctag tw">' + esc(wkLabel(x.type)) + '</span>' + esc(x.who) +
+      (x.time ? ' <b>' + esc(+x.time) + '시 출근</b>' : '') + (x.memo ? ' <span class="small">· ' + esc(x.memo) + '</span>' : '') + '</div>' +
       (x.tmp ? '<span class="pendTx">저장 중</span>' : wkInfo && wkInfo.canEdit ? '<button class="mini" data-wd="' + esc(x.id) + '">삭제</button>' : '') + '</div>';
+  }
+  /** 12/21 10번: 하루짜리 근무는 구분별로 한 줄 (예: 시차출근 우디 8시 · 제로 8시 · 하기 11시), 사람마다 × 로 삭제 */
+  function wkDayHtml(list) {
+    var multi = list.filter(function (x) { return x.from !== x.to; }), one = {}, order = [];
+    list.forEach(function (x) { if (x.from !== x.to) return; var k = wkLabel(x.type); if (!one[k]) { one[k] = []; order.push(k); } one[k].push(x); });
+    var can = wkInfo && wkInfo.canEdit;
+    var rows = order.map(function (k) {
+      return '<div class="scrow"><div class="when"></div><div class="tx"><span class="sctag tw">' + esc(k) + '</span>' + one[k].map(function (x) {
+        var tail = x.time ? ' ' + (+x.time) + '시' : x.memo ? ' ' + x.memo : '';
+        return '<span class="wkp' + (x.tmp ? ' pend' : '') + '"' + (x.by ? ' data-by="' + esc(x.by) + '"' : '') + '>' + esc(x.who + tail) +
+          (x.tmp ? ' <span class="pendTx">저장 중</span>' : can ? '<button class="x" data-wd="' + esc(x.id) + '" aria-label="' + esc(x.who) + ' 삭제" title="삭제">×</button>' : '') + '</span>';
+      }).join('') + '</div></div>';
+    });
+    return rows.concat(multi.map(wkRowHtml));
+  }
+  /** 우클릭·길게 누르기로 등록한 사람 보기 (결정 2) */
+  function bindBy(box) {
+    box.querySelectorAll('[data-by]').forEach(function (el) {
+      if (el.dataset.byOn) return; el.dataset.byOn = '1';
+      el.addEventListener('contextmenu', function (ev) { ev.preventDefault(); toast('등록 ' + el.dataset.by); });
+      var t = null;
+      el.addEventListener('touchstart', function () { t = setTimeout(function () { toast('등록 ' + el.dataset.by); }, 600); }, { passive: true });
+      ['touchend', 'touchmove', 'touchcancel'].forEach(function (k) { el.addEventListener(k, function () { clearTimeout(t); }, { passive: true }); });
+    });
+  }
+  /** 12/21 9번: 4건 이상이면 3건만 보이고 「N건 더 보기」 */
+  var dayMore = {};
+  function moreWrap(rows, key) {
+    if (rows.length <= 3) return rows.join('');
+    var open = !!dayMore[key];
+    return rows.slice(0, 3).join('') + '<div class="moreRows' + (open ? '' : ' hide') + '">' + rows.slice(3).join('') + '</div>' +
+      '<button class="moreBtn" data-more="' + esc(key) + '">' + (open ? '접기' : (rows.length - 3) + '건 더 보기') + '</button>';
   }
   function wkFormHtml(d) {
     if (!wkInfo || !wkInfo.canEdit) return '';
     return '<div class="hide" id="wkForm" style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px"><b>근무 등록</b>' +
-      '<div class="seg" id="wkType">' + wkInfo.types.map(function (t) { return '<button data-v="' + esc(t) + '"' + (t === wkType ? ' class="on"' : '') + '>' + esc(t) + '</button>'; }).join('') + '</div>' +
-      '<div style="display:flex;gap:8px"><div style="flex:1"><label>시작일</label><input type="date" class="in" id="wkFrom" value="' + d + '"></div><div style="flex:1"><label>종료일</label><input type="date" class="in" id="wkTo" value="' + d + '"></div></div>' +
+      '<div class="seg" id="wkType">' + wkInfo.types.map(function (t) { return '<button data-v="' + esc(t) + '"' + (t === wkType ? ' class="on"' : '') + '>' + esc(wkLabel(t)) + '</button>'; }).join('') + '</div>' +
+      '<div class="fRow"><div><label>시작일</label><input type="date" class="in" id="wkFrom" value="' + d + '"></div><div><label>종료일</label><input type="date" class="in" id="wkTo" value="' + d + '"></div></div>' +
       '<label>대상자</label><div id="wkWho">' + wkInfo.people.map(function (p) { return '<label class="chk"><input type="checkbox" value="' + esc(p.id) + '">' + esc(p.nick) + '</label>'; }).join('') + '</div>' +
       '<div id="wkTm" class="' + (wkType === '대체근무' ? '' : 'hide') + '"><label>출근시간</label><div class="seg" id="wkTmSeg" style="margin-top:0">' + (wkInfo.times || ['08', '11']).map(function (t) { return '<button data-v="' + esc(t) + '"' + (t === wkTime ? ' class="on"' : '') + '>' + esc(t) + '시</button>'; }).join('') + '</div></div>' +
       '<label id="wkMemoL">' + wkMemoLabel() + '</label><div class="chips' + (wkType === '파견' || wkType === '지원' ? '' : ' hide') + '" id="wkPl" style="margin-bottom:6px"></div>' +
@@ -2382,7 +2445,7 @@
   function bindWork(box, d, after) {
     box.querySelectorAll('[data-wd]').forEach(function (b) {
       b.onclick = function () {
-        twoTap(b, '한 번 더 누르면 삭제', function () {
+        twoTap(b, b.classList.contains('x') ? '삭제?' : '한 번 더 누르면 삭제', function () {
           var snap = wkSnap(), id = b.dataset.wd;
           wkDropLocal(id); after();
           call('apiWorkDel', token, id).then(function (r) { if (r && r.dropped) { toast('삭제 완료 · 대휴 ' + r.dropped + '일 함께 삭제'); loadLeave(); } else toast('삭제 완료'); })
@@ -2390,8 +2453,9 @@
         });
       };
     });
+    bindBy(box);
     if (!$('wkForm')) return;
-    $('wkAdd').onclick = function () { $('wkForm').classList.toggle('hide'); };
+    if ($('wkAdd')) $('wkAdd').onclick = function () { $('wkForm').classList.toggle('hide'); if (!$('wkForm').classList.contains('hide')) $('wkForm').scrollIntoView({ block: 'nearest' }); };
     function kind() {
       var pl = wkType === '파견' ? wkInfo.places : wkType === '지원' ? (wkInfo.floors || []) : [];
       $('wkPl').innerHTML = pl.map(function (p) { return '<button class="chip" data-pl="' + esc(p) + '">' + esc(p) + '</button>'; }).join('');
