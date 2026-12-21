@@ -141,7 +141,7 @@
     nav button:hover { background: var(--bg); }
     nav button.on { background: #fff6bf; }
     #main { padding: 64px 0 40px 220px; }
-    #main .wrap { max-width: 1120px; padding: 0 40px; }
+    #main .wrap { max-width: none; padding: 0 40px; } /* 12/21 모니터 폭 전체 사용(기존 1120px 제한 해제) */
     .top { top: 64px; padding: 32px 0 18px; }
     .top h2 { font-size: 28px; }
     .pad { padding: 0; }
@@ -162,6 +162,9 @@
   @media (min-width: 1280px) {
     #stockList { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     #stockList > .row { margin: 0; }
+  }
+  @media (min-width: 1680px) {
+    #stockList { grid-template-columns: 1fr 1fr 1fr; }
   }
   /* v0.2 자재 화면 */
   .row.tap { cursor: pointer; }
@@ -1187,7 +1190,9 @@
   }
   $('bLabels').onclick = function () {
     var list = ($('stockQ').value.trim() ? lastHits : stock).slice(0, 300);
-    if (!qrBase) { toast('자재 목록 불러오는 중 · 잠시 후 재시도'); return; }
+    // 12/21: QR은 지금 열려 있는 화면 주소(GitHub Pages) 기준. 서버 값(qrBase)은 Apps Script 주소일 수 있어 Apps Script 안에서 열렸을 때만 사용
+    var base = !IS_GAS && APP_URL ? APP_URL.replace(/index\.html$/, '') : qrBase;
+    if (!base) { toast('자재 목록 불러오는 중 · 잠시 후 재시도'); return; }
     $('vLabels').classList.remove('hide');
     $('labelGrid').innerHTML = '<div class="muted">QR 만드는 중… (' + list.length + '개)</div>';
     loadQrLib(function () {
@@ -1197,7 +1202,7 @@
         var q = document.createElement('div'); q.className = 'q'; d.appendChild(q);
         var t = document.createElement('div'); t.textContent = (it.field || it.name).slice(0, 14) + ' #' + it.no; d.appendChild(t);
         $('labelGrid').appendChild(d);
-        new QRCode(q, { text: qrBase + '?item=' + encodeURIComponent(it.no), width: 160, height: 160, correctLevel: QRCode.CorrectLevel.M });
+        new QRCode(q, { text: base + '?item=' + encodeURIComponent(it.no), width: 160, height: 160, correctLevel: QRCode.CorrectLevel.M });
       });
     });
   };
