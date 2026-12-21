@@ -58,6 +58,11 @@
   /* 12/21 9번: 한 묶음이 4건 이상이면 3건만 보이고 펼치기 */
   .mini[data-arm], .wkp .x[data-arm] { border-color: var(--red); color: var(--red); font-weight: 700; } /* 12/21 14번: 한 번 더 눌러야 하는 상태를 눈에 띄게 */
   .moreRows.hide { display: none; }
+  /* 12/21 8번: 같은 날 여러 업무 한 번에 */
+  .scLine { display: flex; gap: 6px; align-items: center; margin-top: 8px; }
+  .scLine .in { margin: 0; }
+  .scLine [data-lt] { flex: 2 1 150px; min-width: 0; }
+  .scLine [data-lo] { flex: 1 1 110px; min-width: 0; }
   .moreBtn { border: 0; background: none; color: var(--sub); font-size: 13px; padding: 6px 0; cursor: pointer; text-decoration: underline; }
   /* 12/21 10번: 같은 날·같은 구분 근무는 한 줄 */
   .wkp { display: inline-flex; align-items: center; gap: 2px; background: #f3f3ee; border-radius: 6px; padding: 1px 4px 1px 6px; margin: 2px 4px 2px 0; font-size: 14px; }
@@ -630,7 +635,9 @@
               <datalist id="scVendList"></datalist>
             </div>
             <label>업무 내용</label><input class="in" id="scText" maxlength="200">
-            <label>담당자 (선택)</label><select class="in" id="scOwner"></select>
+            <label>담당자 (선택, 여러 명)</label><div id="scOwners"></div>
+            <div id="scMore"></div>
+            <button class="mini" id="scMoreAdd" style="margin-top:8px">+ 같은 날 업무 줄 추가</button>
             <button class="btn" id="scSave">등록</button><button class="btn gray hide" id="scCancel">취소</button><div class="err" id="scErr"></div>
           </div>
           <div id="scList" class="muted" style="margin-top:8px">불러오는 중…</div>
@@ -1778,6 +1785,25 @@
   function scNow() { return new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 16).replace('T', ' '); }
   function scResync() { resetSched(); loadSched(); if (lvCalMonth) ensureSched(lvCalMonth, calRefresh); } // 실패했을 때 서버 상태로 다시 맞춤
   function scTmp(id) { return /^tmp/.test(String(id || '')); }
+  /** 12/21 8번: 담당자 여러 명 (체크), 같은 날 업무 줄 추가 */
+  var scPeople = [];
+  function scOwnerFill() {
+    $('scOwners').innerHTML = scPeople.map(function (p) { return '<label class="chk"><input type="checkbox" value="' + esc(p.id) + '">' + esc(p.nick) + '</label>'; }).join('') || '<div class="small">담당자 목록 없음</div>';
+  }
+  function scOwnerGet() { return Array.prototype.map.call($('scOwners').querySelectorAll('input:checked'), function (c) { return c.value; }); }
+  function scOwnerSet(ids) { ids = (ids || []).map(function (x) { return String(x).toLowerCase(); }); $('scOwners').querySelectorAll('input').forEach(function (c) { c.checked = ids.indexOf(c.value) >= 0; }); }
+  function scNicks(ids) { var m = {}; scPeople.forEach(function (p) { m[p.id] = p.nick; }); return ids.map(function (id) { return m[id] || id; }).join(', '); }
+  function scLineAdd(text, owner) {
+    var div = document.createElement('div'); div.className = 'scLine';
+    div.innerHTML = '<input class="in" data-lt maxlength="200" placeholder="업무 내용">' +
+      '<select class="in" data-lo><option value="">담당: 위와 같음</option><option value="-">담당 없음</option>' + scPeople.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.nick) + '</option>'; }).join('') + '</select>' +
+      '<button class="mini" data-lx aria-label="줄 빼기">×</button>';
+    $('scMore').appendChild(div);
+    div.querySelector('[data-lt]').value = text || ''; div.querySelector('[data-lo]').value = owner || '';
+    div.querySelector('[data-lx]').onclick = function () { div.remove(); };
+    return div;
+  }
+  $('scMoreAdd').onclick = function () { scLineAdd().querySelector('[data-lt]').focus(); };
   var scBusy = {}; // 같은 업무를 저장 중일 때 또 눌리면 무시 (빠른 두 번 누름 중복 방지)
   function scHold(id) { if (scBusy[id] || scTmp(id)) { toast('저장 중이에요'); return false; } scBusy[id] = 1; return true; }
   function scFree(id) { delete scBusy[id]; }
@@ -1928,7 +1954,7 @@
       $('scType').innerHTML = r.types.map(function (t) { return '<button data-v="' + esc(t) + '"' + (t === scType ? ' class="on"' : '') + '>' + esc(t) + '</button>'; }).join('');
       $('scType').querySelectorAll('button').forEach(function (b) { b.onclick = function () { scType = b.dataset.v; setSeg('scType', scType); scFormKind(); }; });
       $('scVendList').innerHTML = (r.vendors || []).map(function (v) { return '<option value="' + esc(v.name) + '">' + esc(v.phone) + '</option>'; }).join('');
-      $('scOwner').innerHTML = '<option value="">(지정 안 함)</option>' + (r.people || []).map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.nick) + '</option>'; }).join('');
+      var keep = scOwnerGet(); scPeople = r.people || []; scOwnerFill(); scOwnerSet(keep);
       scHomeR = r; renderSchedHome();
     }).catch(function (e) {
       if (String(e.message).indexOf('알 수 없는 요청') >= 0) { scOff = true; $('scList').innerHTML = '<div class="muted">서버 업데이트(v0.6) 후 사용할 수 있습니다.</div>'; }
@@ -1969,7 +1995,8 @@
     var t = x ? String(x.time || '') : '';
     $('scTime').value = t.slice(0, 5); $('scAfter').checked = / 이후$/.test(t);
     $('scText').value = x ? x.text : ''; $('scVendor').value = x ? x.vendor || '' : ''; $('scPhone').value = x ? x.phone || '' : '';
-    $('scOwner').value = x ? x.ownerId || '' : '';
+    scOwnerSet(x ? (x.ownerIds || String(x.ownerId || '').split(',')) : []);
+    $('scMore').innerHTML = ''; $('scMoreAdd').classList.toggle('hide', !!x); // 줄 추가는 새 등록 때만
     $('scErr').textContent = '';
     $('scCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
     $('scText').focus();
@@ -1980,19 +2007,32 @@
   $('scSave').onclick = function () {
     var t = $('scTime').value;
     var o = { date: $('scDate').value, time: t ? t + ($('scAfter').checked ? ' 이후' : '') : '', type: scType, text: $('scText').value,
-      vendor: $('scVendor').value, phone: $('scPhone').value, ownerId: $('scOwner').value };
+      vendor: $('scVendor').value, phone: $('scPhone').value };
+    var owners = scOwnerGet(); o.ownerIds = owners; o.ownerId = owners.join(',');
     var editId = scEditId, c = scCheck(o, !editId);
     if (typeof c === 'string') { $('scErr').textContent = c; return; }
     $('scErr').textContent = '';
-    var opt = $('scOwner').selectedOptions && $('scOwner').selectedOptions[0];
-    c.owner = c.ownerId && opt ? opt.textContent : '';
+    c.owner = scNicks(owners);
+    // 같은 날 추가 줄: 내용이 있는 줄만, 담당 「위와 같음」은 위 담당자 그대로
+    var extra = [], bad = '';
+    if (!editId) $('scMore').querySelectorAll('.scLine').forEach(function (ln, i) {
+      var tx = ln.querySelector('[data-lt]').value.trim(), lo = ln.querySelector('[data-lo]').value;
+      if (!tx) return;
+      var ow = lo === '' ? owners.slice() : lo === '-' ? [] : [lo];
+      var oo = { date: o.date, time: o.time, type: o.type, text: tx, vendor: o.vendor, phone: o.phone, ownerIds: ow, ownerId: ow.join(',') };
+      var cc = scCheck(oo, true);
+      if (typeof cc === 'string') { if (!bad) bad = (i + 2) + '번째 줄: ' + cc; return; }
+      cc.owner = scNicks(ow); extra.push({ o: oo, c: cc });
+    });
+    if (bad) { $('scErr').textContent = bad; return; }
+    if (extra.length) { scSaveMany([{ o: o, c: c }].concat(extra)); return; }
     var snap = scSnap(), nk = me ? me.nick : '', tmpId = 'tmp' + Date.now();
     if (editId) {
       var old = scById[editId] || {}, od = old.date, ot = old.time || '', mv = c.date !== od || c.time !== ot;
       scMoveLocal(editId, function (x) {
         if (mv && !x.date0 && !x.time0) { x.date0 = od; x.time0 = ot || '-'; }
         if (mv && x.st === '연기') x.st = '예정';
-        x.date = c.date; x.time = c.time; x.type = c.type; x.text = c.text; x.vendor = c.vendor; x.phone = c.phone; x.ownerId = c.ownerId; x.owner = c.owner; x.editBy = nk;
+        x.date = c.date; x.time = c.time; x.type = c.type; x.text = c.text; x.vendor = c.vendor; x.phone = c.phone; x.ownerId = c.ownerId; x.ownerIds = owners.slice(); x.owner = c.owner; x.editBy = nk;
       });
     } else scPut({ id: tmpId, date: c.date, time: c.time, type: c.type, text: c.text, vendor: c.vendor, phone: c.phone, ownerId: c.ownerId, owner: c.owner,
       by: nk, st: '예정', memo: [], mine: true, tmp: true });
@@ -2005,13 +2045,38 @@
       toast(editId ? '수정 완료' : '등록 완료'); scShow();
     }).catch(function (e) { scBack(snap); scShow(); scRestoreForm(o, editId, e.message); scResync(); });
   };
+  /** 12/21 8번: 여러 건 한 번에. 모두 바로 화면에 넣고 서버에는 한꺼번에 보냄. 실패한 건만 빼고 알려 줌 */
+  function scSaveMany(items) {
+    var nk = me ? me.nick : '', n0 = Date.now();
+    items.forEach(function (it, i) {
+      it.tmp = 'tmp' + n0 + '_' + i;
+      scPut({ id: it.tmp, date: it.c.date, time: it.c.time, type: it.c.type, text: it.c.text, vendor: it.c.vendor, phone: it.c.phone, ownerId: it.c.ownerId, owner: it.c.owner,
+        by: nk, st: '예정', memo: [], mine: true, tmp: true });
+    });
+    scCloseForm();
+    ['scText', 'scTime', 'scVendor', 'scPhone'].forEach(function (k) { $(k).value = ''; }); $('scAfter').checked = false; $('scMore').innerHTML = '';
+    scShow();
+    var fails = [], left = items.length;
+    items.forEach(function (it) {
+      call('apiSchedAdd', token, it.o).then(function (r) { scEach(it.tmp, function (y) { y.id = r && r.id ? r.id : y.id; delete y.tmp; }); })
+        .catch(function (e) { scDrop(it.tmp); fails.push(it.c.text + ' (' + e.message + ')'); })
+        .then(function () {
+          if (--left) return;
+          var c0 = items[0].c;
+          if (c0.type === '업체' && scInfo && scInfo.vendors && !scInfo.vendors.some(function (v) { return v.name === c0.vendor; })) scInfo.vendors.unshift({ name: c0.vendor, phone: c0.phone });
+          scShow();
+          if (fails.length) { toast((items.length - fails.length) + '건 등록, ' + fails.length + '건 실패: ' + fails[0]); scResync(); }
+          else toast(items.length + '건 등록 완료');
+        });
+    });
+  }
   /** 저장 실패: 폼을 입력값 그대로 다시 열고 오류 표시 */
   function scRestoreForm(o, editId, err) {
     scOpenForm(o.date, editId ? scById[editId] || null : null);
     if (editId) { scEditId = editId; $('scFormTitle').textContent = '예정 업무 수정'; $('scSave').textContent = '저장'; $('scCancel').classList.remove('hide'); $('scDate').min = ''; }
     scType = o.type; setSeg('scType', scType); scFormKind();
     var t = String(o.time || ''); $('scTime').value = t.slice(0, 5); $('scAfter').checked = / 이후$/.test(t);
-    $('scText').value = o.text || ''; $('scVendor').value = o.vendor || ''; $('scPhone').value = o.phone || ''; $('scOwner').value = o.ownerId || '';
+    $('scText').value = o.text || ''; $('scVendor').value = o.vendor || ''; $('scPhone').value = o.phone || ''; scOwnerSet(o.ownerIds || String(o.ownerId || '').split(','));
     $('scErr').textContent = err;
   }
 
