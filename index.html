@@ -152,19 +152,49 @@
     #tHome .pad, #tAdmin .pad { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
     #tHome .homeTop > .searchRow, #tHome .homeTop > #inCard, #tHome .pad > #lvCal { grid-column: 1 / -1; }
     #tHome .pad > #lvCal { margin: 0 !important; }
-    #tHome .homeSide > .card, #tAdmin .pad > .card { margin: 0 !important; }
+    #tHome .homeSide > .card, #tHome .pad > #scCard, #tAdmin .pad > .card { margin: 0 !important; }
     .toast { bottom: 40px; }
     /* 자재 1개 화면: PC는 가운데 창으로 */
     #vItem { inset: auto; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 560px; max-height: 88vh; border-radius: 18px; padding-bottom: 24px; box-shadow: 0 0 0 100vmax rgba(0,0,0,.35), 0 12px 40px rgba(0,0,0,.2); }
     #vItem .head { border-radius: 18px 18px 0 0; padding: 18px 24px 22px; }
     #vItem .pad { padding: 0 24px; }
   }
+  /* 12/21 PC 내 정보: 휴대폰식 아래 창 대신 오른쪽 위 프로필 아래 펼침 창 (벤치: Google·GitHub·Microsoft 365) */
+  @media (min-width: 900px) {
+    #vMe.sheet { background: transparent; align-items: flex-start; justify-content: flex-end; padding: 68px 24px 0 0; }
+    #vMe .in2 { width: 340px; max-width: 340px; border-top: 0; border-radius: 14px; padding: 16px 16px 14px; max-height: calc(100vh - 90px); box-shadow: 0 0 0 1px var(--line), 0 14px 36px rgba(0,0,0,.18); }
+    #vMe #meClose { display: none; }
+  }
+  /* 12/21 대휴 탭(1600px 이상): 내 대휴 · 신청 달력 · 신청서 세 칸 */
+  @media (min-width: 1600px) {
+    .lvMineWrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); }
+    #lvReq { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; align-items: start; }
+    #lvReq > .card { margin: 0 !important; }
+  }
+  /* 12/21 자재 분류별 보기 */
+  .catRow { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .catRow.hide { display: none; }
+  .catRow button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 12px; font-size: 13px; color: var(--ink); cursor: pointer; }
+  .catRow button span { color: var(--sub); margin-left: 4px; font-size: 12px; }
+  .catRow button.on { border-color: var(--y); background: #fff6bf; font-weight: 700; }
+  /* 12/21 모바일 달력: 날짜를 누르면 그날 상세가 아래에서 올라오는 창 */
+  .cdayHead { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .cdayHead h3 { margin: 0; }
+  .cdayX { display: none; }
+  @media (max-width: 899px) {
+    #lvCday { display: none; }
+    #lvCday.open { display: block; position: fixed; left: 0; right: 0; bottom: 0; margin: 0 !important; max-height: 78vh; overflow-y: auto; z-index: 60; border-radius: 18px 18px 0 0; padding: 8px 16px calc(24px + env(safe-area-inset-bottom)); box-shadow: 0 -8px 30px rgba(0,0,0,.25); }
+    #lvCday.open::before { content: ""; display: block; width: 40px; height: 4px; border-radius: 2px; background: #d6d6cf; margin: 2px auto 12px; }
+    .cdayX { display: inline-block; }
+  }
   /* 오늘 탭 묶음: 기본은 묶음 없는 것처럼(모바일·작은 PC 그대로) */
   .homeTop, .homeSide { display: contents; }
   /* 12/21 큰 모니터(1600px 이상): 왼쪽 달력, 오른쪽 검색·인사·예정 업무 등 → 아래로 스크롤 줄임 */
   @media (min-width: 1600px) {
-    #tHome .pad { grid-template-columns: minmax(0, 1fr) 380px; grid-template-areas: "cal top" "cal side"; grid-template-rows: auto 1fr; }
+    #tHome .pad { grid-template-columns: minmax(0, 1fr) 400px 340px; grid-template-areas: "cal sc top" "cal sc side"; grid-template-rows: auto 1fr; }
     #tHome .pad > #lvCal { grid-area: cal; }
+    #tHome .pad > #scCard { grid-area: sc; margin: 0 !important; }
+    #tHome .lvCalWrap { grid-template-columns: minmax(0, 1fr) 280px; }
     #tHome .homeTop, #tHome .homeSide { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
     #tHome .homeTop { grid-area: top; }
     #tHome .homeSide { grid-area: side; }
@@ -555,8 +585,6 @@
         </div>
         </div>
         <div id="lvCal" class="homeCal" style="margin-top:12px"><div class="card"><div class="loadIl"><img src="assets/illust/loading.png" alt="" width="40" height="40"><span class="muted">달력 불러오는 중…</span></div></div></div>
-        <div class="homeSide">
-        <div class="card hide" id="ofcCard" style="margin-top:12px"></div>
         <div class="card" id="scCard">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">예정 업무</h3><button class="mini hide" id="scAddBtn">+ 등록</button></div>
           <div class="hide" id="scForm" style="margin-top:8px">
@@ -576,6 +604,8 @@
           </div>
           <div id="scList" class="muted" style="margin-top:8px">불러오는 중…</div>
         </div>
+        <div class="homeSide">
+        <div class="card hide" id="ofcCard" style="margin-top:12px"></div>
         <div class="card" id="homeCard" style="margin-top:12px">
           <h3>모바일 자동 로그인 설정</h3>
           <div class="muted">① 아래 버튼을 누릅니다 → ② 새로 열린 화면에서 사파리 공유 버튼(크롬은 ⋮) → <b>홈 화면에 추가</b> → ③ 이후 그 아이콘으로 열면 로그인 없이 들어옵니다.<br>개인 전용 주소 · 공유 금지</div>
@@ -648,6 +678,7 @@
           <button data-v="extra">관리 외</button>
         </div>
         <div class="searchRow" style="margin-top:10px"><input class="search" id="stockQ" placeholder="품목명·현장 자재명·규격·분류" type="search"><button class="scanBtn" data-scan><i class="ic" data-ic="camera"></i>QR 스캔</button></div>
+        <div class="catRow" id="stockCats"></div>
       </div>
       <div class="pad">
         <div class="stats hide" id="stockStats" style="margin-bottom:10px"></div>
@@ -986,6 +1017,7 @@
   function meClose() { $('vMe').classList.add('hide'); }
   $('meClose').onclick = meClose;
   $('vMe').onclick = function (e) { if (e.target === $('vMe')) meClose(); };
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('vMe').classList.contains('hide')) meClose(); });
   $('meChar').onclick = function () { meClose(); inPickOpen(); };
   $('meAdmin').onclick = function () { meClose(); go('tAdmin'); };
   $('meInst').onclick = function () { meClose(); if (window.instOpen) window.instOpen(); };
@@ -1077,10 +1109,30 @@
       renderStock();
     }).catch(function (e) { $('stockInfo').textContent = '자재 불러오기 실패: ' + e.message; });
   }
+  /** 12/21 자재 분류별 보기: 시트 「분류」 칸 기준. 자주 쓰는 순서로 앞에, 나머지는 가나다 */
+  var stockCat = '';
+  var CAT_ORDER = ['전기', '소모품', '건축', '기계', '공구·장비', '소방·안전'];
+  function catOf(it) { return String(it.cat || '').trim() || '미분류'; }
+  function renderCats() {
+    var box = $('stockCats'), n = {};
+    stock.forEach(function (it) { var c = catOf(it); n[c] = (n[c] || 0) + 1; });
+    var cats = Object.keys(n).sort(function (a, b) {
+      var ia = CAT_ORDER.indexOf(a), ib = CAT_ORDER.indexOf(b);
+      if (a === '미분류') return 1; if (b === '미분류') return -1;
+      if (ia >= 0 || ib >= 0) return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+      return a < b ? -1 : 1;
+    });
+    if (stockCat && !n[stockCat]) stockCat = '';
+    box.innerHTML = '<button data-c=""' + (stockCat ? '' : ' class="on"') + '>전체<span>' + stock.length + '</span></button>' +
+      cats.map(function (c) { return '<button data-c="' + esc(c) + '"' + (stockCat === c ? ' class="on"' : '') + '>' + esc(c) + '<span>' + n[c] + '</span></button>'; }).join('');
+    box.querySelectorAll('button').forEach(function (b) { b.onclick = function () { stockCat = b.dataset.c; renderStock(); }; });
+  }
   function renderStock() {
     var mode = document.querySelector('#stockSeg button.on').dataset.v;
+    $('stockCats').classList.toggle('hide', mode === 'extra' || mode === 'match' || !stock.length);
     if (mode === 'extra') { renderExtra(); return; }
     if (mode === 'match') { renderMatch(); return; }
+    renderCats();
     var q = $('stockQ').value.trim().toLowerCase();
     var words = q ? q.split(/\s+/) : [];
     var counts = { ok: 0, over: 0, short: 0, wait: 0 };
@@ -1099,6 +1151,7 @@
     var mgr0 = isMgr();
     var hits = stock.filter(function (it) {
       if (mode === 'status' && stockFilter && state(it)[0] !== stockFilter) return false;
+      if (stockCat && catOf(it) !== stockCat) return false;
       var sx = sxOf(it.no);
       if (sx.stop && !mgr0) return false; // 구매 중단: 직원 검색에서 숨김 (데이터는 그대로)
       var hay = (it.name + ' ' + it.field + ' ' + it.spec + ' ' + it.cat + ' ' + (sx.use || '')).toLowerCase();
@@ -1125,7 +1178,7 @@
     }).join('') || '<div class="muted">검색 결과 없음</div>';
     $('stockList').querySelectorAll('.row.tap').forEach(function (el) { el.onclick = function () { openItem(el.dataset.no); }; });
     lastHits = hits;
-    $('stockInfo').textContent = '전체 ' + stock.length + '개 중 ' + hits.length + '개' +
+    $('stockInfo').textContent = (stockCat ? stockCat + ' · ' : '') + '전체 ' + stock.length + '개 중 ' + hits.length + '개' +
       (hits.length > shown.length ? ' (상위 ' + shown.length + '개 표시)' : '') +
       ($('stockInfo').dataset.net ? ' · 서버 ' + $('stockInfo').dataset.net : (stockLoaded ? '' : ' · 최신 데이터 받는 중'));
   }
@@ -1874,6 +1927,7 @@
       '<div class="calkey"><span style="--c:#f2b800">휴가 (연차·대휴·반차)</span><span style="--c:#2f6fe4">휴일·대체근무·지원</span><span class="dot">파견</span><span style="--c:#8a63e8">예정 업무</span></div>' +
       '<div class="small" style="margin-top:4px">노란 칸: 휴가 ' + lv.warnAt + '명 이상</div></div>' +
       '<div class="card" id="lvCday"></div></div>' +
+      '<div class="lvDim hide" id="lvCdim"></div>' +
       '<div class="card" id="lvNote" style="margin-top:12px"></div>';
     $('lvCal').innerHTML = h;
     renderNote();
@@ -1885,11 +1939,20 @@
       b.onclick = function () { lvFlt[b.dataset.f] = !lvFlt[b.dataset.f]; b.classList.toggle('on', lvFlt[b.dataset.f]); redraw(); };
     });
     function bindCal() {
-      $('lvCgrid').querySelectorAll('.dc[data-d]').forEach(function (el) { el.onclick = function () { lvCalPick = el.dataset.d; redraw(); if (window.innerWidth < 900) $('lvCday').scrollIntoView({ behavior: 'smooth', block: 'start' }); }; });
+      $('lvCgrid').querySelectorAll('.dc[data-d]').forEach(function (el) { el.onclick = function () { lvCalPick = el.dataset.d; redraw(); if (window.innerWidth < 900) dayOpen(); }; });
     }
+    // 모바일: 그날 상세를 아래에서 올라오는 창으로 (달력은 그대로 보임). 닫기·바깥 누르기·아래로 끌어내리기로 닫힘
+    function dayOpen() { $('lvCday').classList.add('open'); $('lvCdim').classList.remove('hide'); $('lvCday').scrollTop = 0; }
+    function dayClose() { $('lvCday').classList.remove('open'); $('lvCdim').classList.add('hide'); }
+    $('lvCdim').onclick = dayClose;
+    (function () {
+      var y0 = null, box = $('lvCday');
+      box.addEventListener('touchstart', function (e) { y0 = box.classList.contains('open') && box.scrollTop <= 0 ? e.touches[0].clientY : null; }, { passive: true });
+      box.addEventListener('touchend', function (e) { if (y0 !== null && e.changedTouches[0].clientY - y0 > 70) dayClose(); y0 = null; });
+    })();
     function drawDay() {
       var d = lvCalPick || lv.today, list = lvCalData[d] || [], pend = myPending()[d], sc = scData[d] || [];
-      var h = '<h3>' + md(d) + (lv.holidays[d] ? ' · ' + esc(lv.holidays[d]) : '') + '</h3>';
+      var h = '<div class="cdayHead"><h3>' + md(d) + (lv.holidays[d] ? ' · ' + esc(lv.holidays[d]) : '') + '</h3><button class="mini cdayX" id="lvCdayX">닫기</button></div>';
       if (!list.length && !pend && !sc.length && !(wkData[d] || []).length) h += emptyIl('empty_cal.png', '이 날 등록된 일정 없음');
       h += '<div class="schead">휴가 ' + countOn(d) + '명</div>' + (list.length ? '<div>' + list.map(function (x) { return esc(x.nick) + ' <span class="small">' + esc(x.kind || '') + (x.part === '종일' ? '' : ' ' + x.part) + '</span>'; }).join(', ') + '</div>' : '<div class="muted">휴가자 없음</div>');
       if (pend) h += '<div class="small" style="margin-top:6px">승인 대기 (' + esc(pend) + ')</div>';
@@ -1900,10 +1963,11 @@
       if (d >= lv.today) h += '<button class="btn" id="lvDayReq" style="margin-top:12px">이 날 대휴 신청</button>' +
         (!scOff && scInfo && scInfo.canAdd ? '<button class="btn gray" id="lvDaySc">이 날 예정 업무 등록</button>' : '');
       $('lvCday').innerHTML = h;
+      $('lvCdayX').onclick = dayClose;
       bindScDel($('lvCday'));
       if (!wkOff) bindWork($('lvCday'), d, function () { ensureWork(lvCalMonth, redraw); });
-      if ($('lvDayReq')) $('lvDayReq').onclick = function () { lvReqMonth = d.slice(0, 7); ensureMonth(lvReqMonth, redrawReqGrid); redrawReqGrid(); openReq(); };
-      if ($('lvDaySc')) $('lvDaySc').onclick = function () { go('tHome'); scOpenForm(d); };
+      if ($('lvDayReq')) $('lvDayReq').onclick = function () { dayClose(); lvReqMonth = d.slice(0, 7); ensureMonth(lvReqMonth, redrawReqGrid); redrawReqGrid(); openReq(); };
+      if ($('lvDaySc')) $('lvDaySc').onclick = function () { dayClose(); go('tHome'); scOpenForm(d); };
     }
     bindCal(); drawDay();
     ensureSched(lvCalMonth, function () {
