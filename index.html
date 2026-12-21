@@ -167,7 +167,7 @@
   }
   /* 12/21 대휴 탭(1600px 이상): 내 대휴 · 신청 달력 · 신청서 세 칸 */
   @media (min-width: 1600px) {
-    .lvMineWrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); }
+    #lvMineWrap.lvMineWrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); } /* 아래쪽 900px 규칙(400px)보다 우선 */
     #lvReq { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; align-items: start; }
     #lvReq > .card { margin: 0 !important; }
   }
