@@ -73,6 +73,11 @@
   .over { background: #e8f0fe; color: var(--blue); }
   .short { background: #fdecea; color: var(--red); }
   .wait { background: #eee; color: #666; }
+  .gone { background: none; color: #9a9a94; padding-left: 0; padding-right: 0; }
+  .lvrow.old { opacity: .7; }
+  details.lvOld > summary { cursor: pointer; padding: 10px 0 4px; color: var(--sub, #666); font-size: 14px; }
+  .scrow.pend { opacity: .55; }
+  .scrow.pend .pendTx { color: #9a9a94; font-size: 12px; white-space: nowrap; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
   th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); }
   .mini { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 4px 8px; font-size: 12px; }
@@ -1388,8 +1393,9 @@
     var t = btn.textContent; btn.dataset.arm = '1'; btn.textContent = label;
     setTimeout(function () { if (btn.dataset.arm) { delete btn.dataset.arm; btn.textContent = t; } }, 3000);
   }
-  var ST_CLS = { '대기': 'wait', '승인': 'ok', '반려': 'short', '회수': 'wait', '취소': 'wait', '취소요청': 'over' };
-  var ST_TXT = { '취소요청': '취소 요청 중', '회수': '철회' };
+  var ST_CLS = { '대기': 'wait', '승인': 'ok', '반려': 'short', '회수': 'gone', '취소': 'gone', '취소요청': 'over' };
+  var ST_TXT = { '취소요청': '취소 요청 중', '회수': '철회됨', '취소': '취소됨' };
+  var ST_OLD = { '반려': 1, '회수': 1, '취소': 1 }; // 12/21 끝난 신청은 「지난 신청」 아래로 접음
   function daysText(days) { return days.map(function (d) { return md(d.date) + (d.part === '종일' ? '' : ' ' + d.part); }).join(', '); }
 
   // v0.8 대휴 속도: ① 로그인 직후 미리 받기 ② 지난번 화면을 기기에 두었다가 바로 표시 ③ 달력 일정·근무를 한 번에 받기
@@ -1529,16 +1535,19 @@
       '<label>구분</label><select class="in" id="lvAp"><option>종일</option><option>오전</option><option>오후</option></select>' +
       '<button class="btn" id="lvAsave">등록</button><div class="err" id="lvAerr"></div></div>';
     // 내 신청서
-    h += '<div class="card"><h3>신청 내역</h3>' + (lv.reqs.length ? lv.reqs.map(function (r) {
+    function reqRow(r) {
       var lastD = r.days.length ? r.days[r.days.length - 1].date : '';
       var act = r.status === '대기' ? '<button class="mini" data-w="' + esc(r.id) + '" data-l="한 번 더 누르면 철회">철회</button>' :
         (r.status === '승인' && lastD >= today ? '<button class="mini" data-w="' + esc(r.id) + '" data-l="한 번 더 누르면 취소 요청">취소 요청</button>' : '');
-      return '<div class="lvrow"><div class="tt"><div><div class="name">' + esc(daysText(r.days)) + '</div>' +
+      return '<div class="lvrow' + (ST_OLD[r.status] ? ' old' : '') + '"><div class="tt"><div><div class="name">' + esc(daysText(r.days)) + '</div>' +
         '<div class="small">' + fmtH(r.hours) + ' · ' + esc(r.reason) + (r.out ? ' · 기간 외' : '') + ' · 제출 ' + esc(r.at) + '</div>' +
         (r.status === '반려' && r.reject ? '<div class="small" style="color:var(--red)">반려 사유: ' + esc(r.reject) + '</div>' : '') +
         (r.status === '승인' && r.reject ? '<div class="small">' + esc(r.reject) + '</div>' : '') + '</div>' +
         '<div style="text-align:right"><span class="badge ' + (ST_CLS[r.status] || 'wait') + '">' + esc(ST_TXT[r.status] || r.status) + '</span><div style="margin-top:6px">' + act + '</div></div></div></div>';
-    }).join('') : '<div class="muted">신청 내역 없음</div>') + '</div>';
+    }
+    var reqNow = lv.reqs.filter(function (r) { return !ST_OLD[r.status]; }), reqOld = lv.reqs.filter(function (r) { return ST_OLD[r.status]; });
+    h += '<div class="card"><h3>신청 내역</h3>' + (lv.reqs.length ? (reqNow.length ? reqNow.map(reqRow).join('') : '<div class="muted">진행 중인 신청 없음</div>') +
+      (reqOld.length ? '<details class="lvOld"><summary>지난 신청 ' + reqOld.length + '건 (철회·반려·취소)</summary>' + reqOld.map(reqRow).join('') + '</details>' : '') : '<div class="muted">신청 내역 없음</div>') + '</div>';
     // 내역
     var rows = it.filter(function (i) { return lvLedFilter === 'all' || (lvLedFilter === 'left' ? i.left > 0 : i.left <= 0); });
     h += '<div class="card"><h3>발생 · 사용 내역</h3><div class="seg" id="lvLf" style="margin:0 0 6px">' +
@@ -1716,7 +1725,54 @@
   // ----- 휴가 달력 -----
   // ----- 예정 업무 (오늘 탭) · v0.8 -----
   // 보드 「예정 업무 현황표」 대체: 업체명·전화(탭하면 전화), 완료(가로줄), 변경 표시, 연기·취소, 메모, 담당자
-  var scType = '업체', scEditId = '', scOpen = {}, scById = {};
+  var scType = '업체', scEditId = '', scOpen = {}, scById = {}, scHomeR = null;
+  /** 12/21 예정 업무 즉시 반영: 오늘 목록(scHomeR)과 달력(scData)을 함께 고치고 서버 저장, 실패하면 되돌림 */
+  function scSnap() { return { d: JSON.stringify(scData), h: scHomeR ? JSON.stringify(scHomeR.list) : '' }; }
+  function scBack(sn) { scData = JSON.parse(sn.d); if (scHomeR && sn.h) scHomeR.list = JSON.parse(sn.h); }
+  function scSortL(a) { a.sort(function (x, y) { return (x.date + (x.time || '99')).localeCompare(y.date + (y.time || '99')); }); }
+  function scEach(id, fn) {
+    Object.keys(scData).forEach(function (k) { scData[k].forEach(function (x) { if (x.id === id) fn(x); }); });
+    if (scHomeR) scHomeR.list.forEach(function (x) { if (x.id === id) fn(x); });
+  }
+  function scDrop(id) {
+    Object.keys(scData).forEach(function (k) { scData[k] = scData[k].filter(function (x) { return x.id !== id; }); if (!scData[k].length) delete scData[k]; });
+    if (scHomeR) scHomeR.list = scHomeR.list.filter(function (x) { return x.id !== id; });
+  }
+  function scPut(x) {
+    (scData[x.date] = scData[x.date] || []).push(JSON.parse(JSON.stringify(x))); scSortL(scData[x.date]);
+    if (scHomeR && x.date >= scHomeR.today && x.date <= dAdd(scHomeR.today, 60)) { scHomeR.list.push(x); scSortL(scHomeR.list); }
+  }
+  function scMoveLocal(id, fn) { // 수정: 날짜가 바뀌면 달력에서 그 날짜로 옮김
+    var moved = [];
+    Object.keys(scData).forEach(function (k) {
+      scData[k] = scData[k].filter(function (x) { if (x.id !== id) return true; fn(x); moved.push(x); return false; });
+      if (!scData[k].length) delete scData[k];
+    });
+    moved.forEach(function (x) { (scData[x.date] = scData[x.date] || []).push(x); scSortL(scData[x.date]); });
+    if (scHomeR) { scHomeR.list.forEach(function (x) { if (x.id === id) fn(x); }); scSortL(scHomeR.list); }
+  }
+  function scShow() { if (scHomeR) renderSchedHome(); calRefresh(); }
+  function scNow() { return new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 16).replace('T', ' '); }
+  function scResync() { resetSched(); loadSched(); if (lvCalMonth) ensureSched(lvCalMonth, calRefresh); } // 실패했을 때 서버 상태로 다시 맞춤
+  function scTmp(id) { return /^tmp/.test(String(id || '')); }
+  var scBusy = {}; // 같은 업무를 저장 중일 때 또 눌리면 무시 (빠른 두 번 누름 중복 방지)
+  function scHold(id) { if (scBusy[id] || scTmp(id)) { toast('저장 중이에요'); return false; } scBusy[id] = 1; return true; }
+  function scFree(id) { delete scBusy[id]; }
+  /** 서버(scClean_)와 같은 검사. 통과하면 정리된 값, 아니면 오류 문구 */
+  function scCheck(o, isNew) {
+    var date = String(o.date || ''), type = String(o.type || ''), text = String(o.text || '').trim(), time = String(o.time || '').trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return '날짜를 확인해 주세요.';
+    if (isNew && scHomeR && date < scHomeR.today) return '지난 날짜는 등록할 수 없습니다.';
+    if (type === '이사') time = '';
+    if (time && !/^([01]\d|2[0-3]):[0-5]\d( 이후)?$/.test(time)) return '시간을 확인해 주세요.';
+    if (!text || text.length > 200) return '업무 내용을 1~200자로 입력해 주세요.';
+    var vendor = type === '업체' ? String(o.vendor || '').trim().slice(0, 40) : '';
+    var phone = type === '업체' ? String(o.phone || '').replace(/[^\d-]/g, '') : '';
+    if (phone && !/^\d[\d-]{6,14}\d$/.test(phone)) return '전화번호를 확인해 주세요.';
+    if (type === '업체' && !vendor) return '업체명을 입력해 주세요.';
+    if (type === '업체' && !phone) return '업체 전화번호를 입력해 주세요.';
+    return { date: date, time: time, type: type, text: text, vendor: vendor, phone: phone, ownerId: String(o.ownerId || '').toLowerCase() };
+  }
   var SC_ST = { '연기': '연기', '취소': '취소' };
   function scTimeTxt(t) { return t ? t : ''; }
   function scWhen(x) { return md(x.date) + (x.time ? ' ' + x.time : ''); }
@@ -1725,15 +1781,15 @@
     scById[x.id] = x;
     var done = x.st === '완료', cx = x.st === '취소' || x.st === '연기', moved = x.date0 || x.time0;
     var old = moved ? '<span class="old">' + esc(md2(x.date0 || x.date) + (x.time0 && x.time0 !== '-' ? ' ' + x.time0 : '')) + '</span>' : '';
-    var h = '<div class="scrow' + (done ? ' sdone' : '') + (cx ? ' cx' : '') + '" data-sr="' + esc(x.id) + '">' +
-      (scInfo && scInfo.canAdd ? '<button class="ck" data-ck="' + esc(x.id) + '" aria-label="완료">' + (done ? '✓' : '') + '</button>' : '') +
+    var h = '<div class="scrow' + (done ? ' sdone' : '') + (cx ? ' cx' : '') + (x.tmp ? ' pend' : '') + '" data-sr="' + esc(x.id) + '">' +
+      (scInfo && scInfo.canAdd && !x.tmp ? '<button class="ck" data-ck="' + esc(x.id) + '" aria-label="완료">' + (done ? '✓' : '') + '</button>' : '') +
       '<div class="when">' + (scLate(x) ? '<span class="late" title="지난 미완료"></span>' : '') + old + '<span class="wd">' + esc(md(x.date)) + '</span>' + (x.time ? '<span class="wt">' + esc(x.time) + '</span>' : '') + '</div>' +
       '<div class="tx" data-tg="' + esc(x.id) + '"><div class="main"><span class="sctag t' + esc(x.type) + '">' + esc(x.type) + '</span>' +
       (x.vendor ? '<b>' + esc(x.vendor) + '</b> ' : '') + esc(x.text) + '</div>' +
       (moved ? '<span class="chg">변경</span>' : '') + (SC_ST[x.st] ? '<span class="st">' + SC_ST[x.st] + '</span>' : '') +
       (x.memo && x.memo.length ? ' <span class="small">· 메모 ' + x.memo.length + '</span>' : '') +
       (x.phone ? '<div><a class="tel" href="tel:' + esc(x.phone) + '" target="_top">' + IC.phone + ' ' + esc(x.phone) + '</a></div>' : '') +
-      '<div class="small">' + (x.owner ? '담당 ' + esc(x.owner) + ' · ' : '') + (done ? '완료 ' + esc(x.doneBy) + ' ' + esc(String(x.doneAt).slice(5)) : '등록 ' + esc(x.by)) + '</div>' +
+      '<div class="small">' + (x.owner ? '담당 ' + esc(x.owner) + ' · ' : '') + (x.tmp ? '<span class="pendTx">저장 중</span>' : done ? '완료 ' + esc(x.doneBy) + ' ' + esc(String(x.doneAt).slice(5)) : '등록 ' + esc(x.by)) + '</div>' +
       (scOpen[x.id] ? scMoreHtml(x) : '') + '</div></div>';
     return h;
   }
@@ -1750,15 +1806,16 @@
     }
     return h + '</div>';
   }
-  function scAfterChange() { resetSched(); loadSched(); if (leaveLoaded && $('lvCgrid')) renderCal(); }
   function bindScDel(box) {
     box.querySelectorAll('[data-sd]').forEach(function (b) {
       b.onclick = function (ev) {
         ev.stopPropagation();
         twoTap(b, b.dataset.l, function () {
-          b.disabled = true;
-          call('apiSchedDel', token, b.dataset.sd).then(function () { toast('삭제 완료'); scAfterChange(); })
-            .catch(function (e) { toast(e.message); b.disabled = false; });
+          var id = b.dataset.sd, snap = scSnap();
+          if (!scHold(id)) return;
+          scDrop(id); scShow();
+          call('apiSchedDel', token, id).then(function () { toast('삭제 완료'); })
+            .catch(function (e) { scBack(snap); scShow(); toast(e.message); scResync(); }).then(function () { scFree(id); });
         });
       };
     });
@@ -1767,17 +1824,18 @@
         ev.stopPropagation();
         var x = scById[b.dataset.ck]; if (!x) return;
         var act = x.st === '완료' ? 'undo' : 'done';
-        b.disabled = true;
-        // 바로 가로줄 표시 → 서버 저장
-        var row = b.closest('.scrow'); if (row) row.classList.toggle('sdone', act === 'done');
-        b.textContent = act === 'done' ? '✓' : '';
-        call('apiSchedState', token, x.id, act).then(function () { toast(act === 'done' ? '완료' : '완료 취소'); scAfterChange(); })
-          .catch(function (e) { toast(e.message); scAfterChange(); });
+        if (!scHold(x.id)) return;
+        var snap = scSnap(), nk = me ? me.nick : '', at = scNow();
+        scEach(x.id, function (y) { y.st = act === 'done' ? '완료' : '예정'; y.doneBy = act === 'done' ? nk : ''; y.doneAt = act === 'done' ? at : ''; });
+        scShow();
+        call('apiSchedState', token, x.id, act).then(function () { toast(act === 'done' ? '완료' : '완료 취소'); })
+          .catch(function (e) { scBack(snap); scShow(); toast(e.message); scResync(); }).then(function () { scFree(x.id); });
       };
     });
     box.querySelectorAll('[data-tg]').forEach(function (el) {
       el.onclick = function (ev) {
         if (ev.target.closest('a,button,input')) return;
+        if (scTmp(el.dataset.tg)) { toast('저장 중이에요'); return; }
         scOpen[el.dataset.tg] = !scOpen[el.dataset.tg];
         var x = scById[el.dataset.tg]; if (!x) return;
         var row = el.closest('.scrow'), tmp = document.createElement('div');
@@ -1788,9 +1846,12 @@
       b.onclick = function (ev) {
         ev.stopPropagation();
         function go() {
-          b.disabled = true;
-          call('apiSchedState', token, b.dataset.id, b.dataset.st).then(function (r) { toast(r.st === '예정' ? '예정으로 변경' : r.st + ' 처리'); scAfterChange(); })
-            .catch(function (e) { toast(e.message); b.disabled = false; });
+          var id = b.dataset.id, act = b.dataset.st, nx = { hold: '연기', cancel: '취소', undo: '예정' }[act], snap = scSnap(), nk = me ? me.nick : '', at = scNow();
+          if (!scHold(id)) return;
+          scEach(id, function (y) { y.st = nx; y.doneBy = nx === '예정' ? '' : nk; y.doneAt = nx === '예정' ? '' : at; });
+          scShow();
+          call('apiSchedState', token, id, act).then(function (r) { toast(r.st === '예정' ? '예정으로 변경' : r.st + ' 처리'); })
+            .catch(function (e) { scBack(snap); scShow(); toast(e.message); scResync(); }).then(function () { scFree(id); });
         }
         if (b.dataset.l) twoTap(b, b.dataset.l, go); else go();
       };
@@ -1801,13 +1862,28 @@
         var inp = box.querySelector('[data-mi="' + b.dataset.ms + '"]');
         if (!inp.value.trim()) { inp.focus(); return; }
         b.disabled = true;
-        call('apiSchedMemo', token, b.dataset.ms, inp.value).then(function () { toast('메모 저장'); scOpen[b.dataset.ms] = true; scAfterChange(); })
+        call('apiSchedMemo', token, b.dataset.ms, inp.value).then(function (r) {
+          var id = b.dataset.ms; scEach(id, function (y) { y.memo = r && r.memo ? r.memo : (y.memo || []).concat([{ by: me ? me.nick : '', at: scNow(), text: inp.value.trim() }]); });
+          toast('메모 저장'); scOpen[id] = true; scShow();
+        })
           .catch(function (e) { toast(e.message); b.disabled = false; });
       };
     });
     box.querySelectorAll('[data-ed]').forEach(function (b) {
       b.onclick = function (ev) { ev.stopPropagation(); var x = scById[b.dataset.ed]; if (x) { go('tHome'); scOpenForm(x.date, x); } };
     });
+  }
+  /** 오피스 점검 설정값 표기 정리: 「A 14·13·12」「a동14층·13층」 → 「A동 14·13·12층」 (층은 한 번만) */
+  function ofcTxt(v) {
+    var s = String(v || '').trim();
+    if (!s) return '';
+    if (/[A-Za-z]{2}/.test(s)) return s.replace(/층(\s*층)+/g, '층'); // 구역 코드 등 다른 글자가 있으면 층 겹침만 고침
+    return s.split(/(?=[A-Za-z])/).map(function (p) {
+      var m = /^([A-Za-z])\s*동?\s*([\s\S]*)$/.exec(p.trim());
+      var dong = m ? m[1].toUpperCase() + '동' : '';
+      var fl = (m ? m[2] : p).replace(/층/g, '').replace(/\s+/g, '').replace(/^[·,]+|[·,]+$/g, '');
+      return (dong + (dong && fl ? ' ' : '') + (fl ? fl + '층' : '')).trim();
+    }).filter(String).join(' ');
   }
   /** 요일별 오피스 점검 (관리 > 대휴 설정에서 고침) */
   function renderOfc(checks, today) {
@@ -1816,8 +1892,8 @@
     var t = dow >= 1 && dow <= 5 ? checks[dow - 1] : '';
     inOfc = t;
     if (!t) { $('ofcCard').classList.add('hide'); return; } // 주말(토·일)은 점검 없음: 카드 숨김
-    $('ofcCard').innerHTML = '<h3>오늘 오피스 점검</h3><div class="ofc"><b>' + esc(t) + '층</b></div>' +
-      '<div class="ofc"><div class="wk">' + names.map(function (n, i) { return checks[i] ? '<span' + (i === dow - 1 ? ' class="on"' : '') + '>' + n + ' ' + esc(checks[i]) + '</span>' : ''; }).join('') + '</div></div>';
+    $('ofcCard').innerHTML = '<h3>오늘 오피스 점검</h3><div class="ofc"><b>' + esc(ofcTxt(t)) + '</b></div>' +
+      '<div class="ofc"><div class="wk">' + names.map(function (n, i) { return checks[i] ? '<span' + (i === dow - 1 ? ' class="on"' : '') + '>' + n + ' ' + esc(ofcTxt(checks[i])) + '</span>' : ''; }).join('') + '</div></div>';
     $('ofcCard').classList.remove('hide');
   }
   function loadSched() {
@@ -1829,6 +1905,14 @@
       $('scType').querySelectorAll('button').forEach(function (b) { b.onclick = function () { scType = b.dataset.v; setSeg('scType', scType); scFormKind(); }; });
       $('scVendList').innerHTML = (r.vendors || []).map(function (v) { return '<option value="' + esc(v.name) + '">' + esc(v.phone) + '</option>'; }).join('');
       $('scOwner').innerHTML = '<option value="">(지정 안 함)</option>' + (r.people || []).map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.nick) + '</option>'; }).join('');
+      scHomeR = r; renderSchedHome();
+    }).catch(function (e) {
+      if (String(e.message).indexOf('알 수 없는 요청') >= 0) { scOff = true; $('scList').innerHTML = '<div class="muted">서버 업데이트(v0.6) 후 사용할 수 있습니다.</div>'; }
+      else $('scList').innerHTML = '<div class="muted">' + esc(e.message) + '</div>';
+    });
+  }
+  function renderSchedHome() {
+    var r = scHomeR; if (!r) return;
       var tm = dAdd(r.today, 1), g = { p: [], t: [], n: [], l: [] };
       r.list.forEach(function (x) { (x.date < r.today ? g.p : x.date === r.today ? g.t : x.date === tm ? g.n : g.l).push(x); });
       inSched = g.t.filter(function (x) { return x.st === '예정'; }).length; internGreet();
@@ -1837,10 +1921,6 @@
       $('scList').className = '';
       $('scList').innerHTML = h || '<div class="emptyIl"><img src="assets/illust/empty_sched.png" alt="" width="64" height="64"><div class="muted">예정 업무 없음</div></div>';
       bindScDel($('scList'));
-    }).catch(function (e) {
-      if (String(e.message).indexOf('알 수 없는 요청') >= 0) { scOff = true; $('scList').innerHTML = '<div class="muted">서버 업데이트(v0.6) 후 사용할 수 있습니다.</div>'; }
-      else $('scList').innerHTML = '<div class="muted">' + esc(e.message) + '</div>';
-    });
   }
   function scFormKind() {
     var mv = scType === '이사', vd = scType === '업체';
@@ -1877,13 +1957,39 @@
     var t = $('scTime').value;
     var o = { date: $('scDate').value, time: t ? t + ($('scAfter').checked ? ' 이후' : '') : '', type: scType, text: $('scText').value,
       vendor: $('scVendor').value, phone: $('scPhone').value, ownerId: $('scOwner').value };
-    $('scSave').disabled = true; $('scErr').textContent = '';
-    (scEditId ? call('apiSchedEdit', token, scEditId, o) : call('apiSchedAdd', token, o)).then(function () {
-      toast(scEditId ? '수정 완료' : '등록 완료'); scCloseForm();
-      ['scText', 'scTime', 'scVendor', 'scPhone'].forEach(function (k) { $(k).value = ''; }); $('scAfter').checked = false;
-      scAfterChange();
-    }).catch(function (e) { $('scErr').textContent = e.message; }).then(function () { $('scSave').disabled = false; });
+    var editId = scEditId, c = scCheck(o, !editId);
+    if (typeof c === 'string') { $('scErr').textContent = c; return; }
+    $('scErr').textContent = '';
+    var opt = $('scOwner').selectedOptions && $('scOwner').selectedOptions[0];
+    c.owner = c.ownerId && opt ? opt.textContent : '';
+    var snap = scSnap(), nk = me ? me.nick : '', tmpId = 'tmp' + Date.now();
+    if (editId) {
+      var old = scById[editId] || {}, od = old.date, ot = old.time || '', mv = c.date !== od || c.time !== ot;
+      scMoveLocal(editId, function (x) {
+        if (mv && !x.date0 && !x.time0) { x.date0 = od; x.time0 = ot || '-'; }
+        if (mv && x.st === '연기') x.st = '예정';
+        x.date = c.date; x.time = c.time; x.type = c.type; x.text = c.text; x.vendor = c.vendor; x.phone = c.phone; x.ownerId = c.ownerId; x.owner = c.owner; x.editBy = nk;
+      });
+    } else scPut({ id: tmpId, date: c.date, time: c.time, type: c.type, text: c.text, vendor: c.vendor, phone: c.phone, ownerId: c.ownerId, owner: c.owner,
+      by: nk, st: '예정', memo: [], mine: true, tmp: true });
+    scCloseForm();
+    ['scText', 'scTime', 'scVendor', 'scPhone'].forEach(function (k) { $(k).value = ''; }); $('scAfter').checked = false;
+    scShow();
+    (editId ? call('apiSchedEdit', token, editId, o) : call('apiSchedAdd', token, o)).then(function (r) {
+      if (!editId) scEach(tmpId, function (y) { y.id = r && r.id ? r.id : y.id; delete y.tmp; });
+      if (c.type === '업체' && scInfo && scInfo.vendors && !scInfo.vendors.some(function (v) { return v.name === c.vendor; })) scInfo.vendors.unshift({ name: c.vendor, phone: c.phone });
+      toast(editId ? '수정 완료' : '등록 완료'); scShow();
+    }).catch(function (e) { scBack(snap); scShow(); scRestoreForm(o, editId, e.message); scResync(); });
   };
+  /** 저장 실패: 폼을 입력값 그대로 다시 열고 오류 표시 */
+  function scRestoreForm(o, editId, err) {
+    scOpenForm(o.date, editId ? scById[editId] || null : null);
+    if (editId) { scEditId = editId; $('scFormTitle').textContent = '예정 업무 수정'; $('scSave').textContent = '저장'; $('scCancel').classList.remove('hide'); $('scDate').min = ''; }
+    scType = o.type; setSeg('scType', scType); scFormKind();
+    var t = String(o.time || ''); $('scTime').value = t.slice(0, 5); $('scAfter').checked = / 이후$/.test(t);
+    $('scText').value = o.text || ''; $('scVendor').value = o.vendor || ''; $('scPhone').value = o.phone || ''; $('scOwner').value = o.ownerId || '';
+    $('scErr').textContent = err;
+  }
 
   /** 예정 업무: 달 단위로 받아 합친다. 서버에 예정 업무 기능이 없으면 조용히 끈다 */
   function ensureSched(ym, cb) {
@@ -1934,7 +2040,8 @@
       '<div class="card" id="lvNote" style="margin-top:12px"></div>';
     $('lvCal').innerHTML = h;
     renderNote();
-    function redraw() { $('lvCm').textContent = ymText(lvCalMonth); $('lvCgrid').innerHTML = monthGrid(lvCalMonth, 'cal'); bindCal(); drawDay(); }
+    function redraw() { if (!$('lvCgrid')) return; $('lvCm').textContent = ymText(lvCalMonth); $('lvCgrid').innerHTML = monthGrid(lvCalMonth, 'cal'); bindCal(); drawDay(); }
+    calRedraw = redraw;
     function move(n) { lvCalMonth = ymAdd(lvCalMonth, n); redraw(); ensureMonth(lvCalMonth, function () { ensureSched(lvCalMonth, function () { ensureWork(lvCalMonth, redraw); }); }); }
     $('lvCp').onclick = function () { move(-1); };
     $('lvCn').onclick = function () { move(1); };
@@ -1968,7 +2075,7 @@
       $('lvCday').innerHTML = h;
       $('lvCdayX').onclick = dayClose;
       bindScDel($('lvCday'));
-      if (!wkOff) bindWork($('lvCday'), d, function () { ensureWork(lvCalMonth, redraw); });
+      if (!wkOff) bindWork($('lvCday'), d, redraw);
       if ($('lvDayReq')) $('lvDayReq').onclick = function () { dayClose(); lvReqMonth = d.slice(0, 7); ensureMonth(lvReqMonth, redrawReqGrid); redrawReqGrid(); openReq(); };
       if ($('lvDaySc')) $('lvDaySc').onclick = function () { dayClose(); go('tHome'); scOpenForm(d); };
     }
@@ -2220,6 +2327,8 @@
   // ----- 근무 편성 (달력 「근무」) -----
   var wkData = {}, wkRanges = [], wkOff = false, wkInfo = null, wkType = '휴일근무';
   var WK_SHORT = { '휴일근무': '휴일', '대체근무': '대체', '지원': '지원', '파견': '파견' };
+  var wkDraft = null, calRedraw = null;
+  function calRefresh() { if (calRedraw) calRedraw(); }
   var wkTime = '08';
   function ensureWork(ym, cb) {
     if (wkOff) { cb(); return; }
@@ -2235,10 +2344,14 @@
     });
   }
   function resetWork() { wkData = {}; wkRanges = []; }
+  /** 12/21 등록·삭제 즉시 반영: 화면 먼저 바꾸고 서버 저장, 실패하면 되돌림 */
+  function wkSnap() { return JSON.stringify(wkData); }
+  function wkPutLocal(x) { for (var d = x.from; d <= x.to; d = dAdd(d, 1)) (wkData[d] = wkData[d] || []).push(x); }
+  function wkDropLocal(id) { Object.keys(wkData).forEach(function (k) { wkData[k] = wkData[k].filter(function (x) { return x.id !== id; }); if (!wkData[k].length) delete wkData[k]; }); }
   function wkRowHtml(x) {
-    return '<div class="scrow"><div class="when">' + esc(x.from === x.to ? md(x.from) : md2(x.from) + '~' + md2(x.to)) + '</div><div class="tx"><span class="sctag tw">' + esc(x.type) + '</span>' + esc(x.who) +
+    return '<div class="scrow' + (x.tmp ? ' pend' : '') + '"><div class="when">' + esc(x.from === x.to ? md(x.from) : md2(x.from) + '~' + md2(x.to)) + '</div><div class="tx"><span class="sctag tw">' + esc(x.type) + '</span>' + esc(x.who) +
       (x.time ? ' <b>' + esc(x.time) + '시 출근</b>' : '') + (x.memo ? ' <span class="small">· ' + esc(x.memo) + '</span>' : '') + (x.by ? ' <span class="small">· 등록 ' + esc(x.by) + '</span>' : '') + '</div>' +
-      (wkInfo && wkInfo.canEdit ? '<button class="mini" data-wd="' + esc(x.id) + '">삭제</button>' : '') + '</div>';
+      (x.tmp ? '<span class="pendTx">저장 중</span>' : wkInfo && wkInfo.canEdit ? '<button class="mini" data-wd="' + esc(x.id) + '">삭제</button>' : '') + '</div>';
   }
   function wkFormHtml(d) {
     if (!wkInfo || !wkInfo.canEdit) return '';
@@ -2256,8 +2369,10 @@
     box.querySelectorAll('[data-wd]').forEach(function (b) {
       b.onclick = function () {
         twoTap(b, '한 번 더 누르면 삭제', function () {
-          b.disabled = true;
-          call('apiWorkDel', token, b.dataset.wd).then(function () { toast('삭제 완료'); resetWork(); after(); }).catch(function (e) { toast(e.message); b.disabled = false; });
+          var snap = wkSnap(), id = b.dataset.wd;
+          wkDropLocal(id); after();
+          call('apiWorkDel', token, id).then(function () { toast('삭제 완료'); })
+            .catch(function (e) { wkData = JSON.parse(snap); after(); toast(e.message); wkRanges = []; ensureWork(lvCalMonth, after); });
         });
       };
     });
@@ -2275,12 +2390,28 @@
     $('wkType').querySelectorAll('button').forEach(function (b) { b.onclick = function () { wkType = b.dataset.v; setSeg('wkType', wkType); kind(); }; });
     $('wkTmSeg').querySelectorAll('button').forEach(function (b) { b.onclick = function () { wkTime = b.dataset.v; setSeg('wkTmSeg', wkTime); }; });
     kind();
+    if (wkDraft) { // 저장 실패 후 다시 그린 폼: 입력값과 오류를 되살림
+      var f = wkDraft; wkDraft = null;
+      $('wkForm').classList.remove('hide');
+      $('wkFrom').value = f.o.from; $('wkTo').value = f.o.to; $('wkMemo').value = f.o.memo;
+      $('wkWho').querySelectorAll('input').forEach(function (c) { c.checked = f.o.ids.indexOf(c.value) >= 0; });
+      $('wkErr').textContent = f.err;
+    }
     $('wkSave').onclick = function () {
       var ids = Array.prototype.map.call($('wkWho').querySelectorAll('input:checked'), function (c) { return c.value; });
-      $('wkSave').disabled = true; $('wkErr').textContent = '';
-      call('apiWorkAdd', token, { type: wkType, from: $('wkFrom').value, to: $('wkTo').value, ids: ids, memo: $('wkMemo').value, time: wkTime })
-        .then(function () { toast('등록 완료'); resetWork(); after(); })
-        .catch(function (e) { $('wkErr').textContent = e.message; $('wkSave').disabled = false; });
+      var o = { type: wkType, from: $('wkFrom').value, to: $('wkTo').value || $('wkFrom').value, ids: ids, memo: $('wkMemo').value.trim(), time: wkType === '대체근무' ? wkTime : '' };
+      // 서버와 같은 검사를 먼저 해서, 틀린 입력은 화면에 넣지 않음
+      var bad = !o.from || o.to < o.from ? '기간 확인 필요' : !ids.length ? '대상자 선택 필요' : o.type === '파견' && !o.memo ? '파견지 입력 필요' :
+        o.type === '지원' && !o.memo ? '지원 위치 입력 필요 (예: 15층)' : o.type === '대체근무' && !o.time ? '출근시간 선택 필요 (08시·11시)' : '';
+      if (bad) { $('wkErr').textContent = bad; return; }
+      $('wkSave').disabled = true;
+      var snap = wkSnap(), nick = {}, n = Date.now();
+      (wkInfo.people || []).forEach(function (p) { nick[p.id] = p.nick; });
+      ids.forEach(function (id, i) { wkPutLocal({ id: 'tmp' + n + '_' + i, from: o.from, to: o.to, type: o.type, who: nick[id] || id, memo: o.memo, by: me ? me.nick : '', time: o.time, tmp: true }); });
+      after();
+      call('apiWorkAdd', token, o)
+        .then(function (r) { if (r && r.list) addWork(r.list, r.from, r.to); else { wkData = JSON.parse(snap); wkRanges = []; } toast('등록 완료'); calRefresh(); })
+        .catch(function (e) { wkData = JSON.parse(snap); wkDraft = { o: o, err: e.message }; calRefresh(); wkRanges = []; ensureWork(lvCalMonth, function () { if (!$('wkForm') || $('wkForm').classList.contains('hide')) calRefresh(); }); }); // 응답을 못 받았어도 서버에 들어갔으면 다시 불러와 보임
     };
   }
 
