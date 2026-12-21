@@ -14,28 +14,29 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="robots" content="noindex">
 <style>
-  :root { --y: #fee500; --ink: #1f1f1f; --sub: #777; --bg: #f5f5f2; --line: #e6e6e1; --blue: #1a56c4; --red: #b3261e; --green: #1e7b34; }
+  :root { --y: #fee500; --ink: #20242a; --sub: #626a74; --bg: #f5f6f8; --line: #e4e7ec; --blue: #1a56c4; --blue-soft: #eef4ff; --red: #b3261e; --green: #1e7b34; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   /* 카카오 글씨(카카오 공개, SIL OFL 1.1): 본문 작은글씨, 제목 큰글씨. swap이라 글꼴을 받기 전에도 글자는 바로 보임 */
   @font-face { font-family: "KakaoSmall"; src: url(assets/fonts/kakao-small-sans-korean-400-normal.woff2) format("woff2"); font-weight: 100 500; font-display: swap; }
   @font-face { font-family: "KakaoSmall"; src: url(assets/fonts/kakao-small-sans-korean-700-normal.woff2) format("woff2"); font-weight: 600 900; font-display: swap; }
   @font-face { font-family: "KakaoBig"; src: url(assets/fonts/kakao-big-sans-korean-800-normal.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
-  h1, h2, h3, .inName, .pfN b, .brand > div { font-family: "KakaoBig", "KakaoSmall", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+  h1, h2, h3, .pfN b, .brand > div { font-family: "KakaoBig", "KakaoSmall", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
   input, select, textarea, button { font-family: inherit; }
   body { margin: 0; font-family: "KakaoSmall", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; background: var(--bg); color: var(--ink); }
   .hide { display: none !important; }
   button { font: inherit; cursor: pointer; color: var(--ink); }
+  :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
   a { color: var(--ink); }
   input, textarea, select { font: inherit; }
   /* 로그인 */
   .center { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
-  .box { background: #fff; border-radius: 18px; padding: 28px 22px; width: 100%; max-width: 380px; box-shadow: 0 4px 20px rgba(0,0,0,.06); }
+  .box { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 28px 22px; width: 100%; max-width: 380px; }
   .box h1 { font-size: 20px; margin: 0 0 4px; text-align: center; }
   .box p.lead { margin: 0 0 20px; color: var(--sub); font-size: 13px; text-align: center; }
   label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 6px; }
   .in { width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; font-size: 16px; background: #fafafa; }
-  .btn { width: 100%; padding: 13px; border: 0; border-radius: 10px; background: var(--y); color: var(--blue); font-weight: 700; font-size: 16px; margin-top: 18px; }
-  .btn.gray { background: #eee; color: var(--ink); }
+  .btn { width: 100%; padding: 12px; border: 1px solid transparent; border-radius: 9px; background: var(--y); color: var(--ink); font-weight: 700; font-size: 16px; margin-top: 18px; }
+  .btn.gray { background: #fff; border-color: var(--line); color: var(--ink); }
   .keep { display: flex; align-items: center; gap: 8px; font-weight: 600; margin: 14px 0 0; cursor: pointer; }
   .keep input { width: 20px; height: 20px; accent-color: var(--ink); margin: 0; }
   .err { color: var(--red); font-size: 13px; margin-top: 10px; min-height: 18px; }
@@ -46,9 +47,9 @@
   .top h2 { margin: 0; font-size: 20px; }
   .seg { display: flex; gap: 6px; margin-top: 10px; overflow-x: auto; }
   .seg button { border: 0; background: #fff; border-radius: 999px; padding: 8px 14px; font-size: 14px; white-space: nowrap; }
-  .seg button.on { background: var(--ink); color: #fff; }
+  .seg button.on { background: var(--blue-soft); color: var(--blue); font-weight: 700; }
   .pad { padding: 0 16px; }
-  .card { background: #fff; border-radius: 14px; padding: 14px 16px; margin-bottom: 10px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-bottom: 10px; }
   .card h3 { margin: 0 0 8px; font-size: 16px; }
   .lvhead b { font-size: 17px; }
   @media (min-width: 900px) { .card h3 { font-size: 17px; } .lvhead b { font-size: 19px; } }
@@ -79,11 +80,11 @@
   @media (prefers-reduced-motion: reduce) { .loadIl img { animation: none; } }
   .loginIl { display: block; width: 220px; max-width: 80%; height: auto; margin: 0 auto 10px; }
   .emptyIl { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0 2px; }
-  .search { width: 100%; padding: 13px 16px; border: 0; border-radius: 12px; font-size: 16px; background: #fff; box-shadow: 0 1px 0 var(--line); }
+  .search { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; font-size: 16px; background: #fff; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .chip { display: inline-block; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; font-size: 14px; color: var(--ink); text-decoration: none; }
   .stats { display: flex; gap: 8px; }
-  .stat { flex: 1; background: #fff; border-radius: 14px; padding: 12px; text-align: center; }
+  .stat { flex: 1; min-width: 0; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px 6px; text-align: center; }
   .stat b { display: block; font-size: 24px; }
   .stat span { font-size: 12px; color: var(--sub); }
   .stat.click { cursor: pointer; border: 2px solid transparent; }
@@ -113,16 +114,14 @@
   .me .links button { border: 0; background: none; color: var(--sub); font-size: 13px; padding: 4px 6px; }
   nav { position: fixed; left: 0; right: 0; bottom: 0; height: 62px; background: #fff; border-top: 1px solid var(--line); display: flex; z-index: 6; }
   nav button { flex: 1; border: 0; background: none; font-size: 11px; color: var(--sub); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
-  nav button img { width: 30px; height: 30px; flex: none; }
-  nav button.on { color: var(--ink); font-weight: 700; }
+  nav button img { display: none; width: 27px; height: 27px; flex: none; }
+  nav button i.ic .svi { width: 21px; height: 21px; }
+  nav button.on { color: var(--blue); font-weight: 700; }
   /* AI 어시스턴트 캐릭터 */
-  .inCard { display: flex; gap: 12px; align-items: flex-start; }
-  .inAv { width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--ink); flex: none; background: var(--y); }
-  .inName { font-weight: 800; font-size: 15px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .inCard { display: flex; gap: 9px; align-items: center; margin: 8px 0; min-height: 42px; }
+  .inAv { width: 30px; height: 30px; border-radius: 50%; flex: none; }
   .inTag { background: var(--ink); color: var(--y); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
-  .inOn { font-size: 12px; color: var(--sub); font-weight: 400; }
-  .inOn::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #1db954; margin-right: 4px; vertical-align: 1px; }
-  .inMsg { margin-top: 6px; background: #fff6bf; border: 1.5px solid var(--ink); border-radius: 4px 14px 14px 14px; padding: 9px 12px; font-size: 14px; line-height: 1.5; }
+  .inMsg { font-size: 14px; color: var(--sub); line-height: 1.45; }
   /* 내 프로필 한 줄 (모바일 하단 · PC 상단 오른쪽) */
   .pfRow { display: flex; align-items: center; gap: 10px; border: 0; background: none; padding: 0; text-align: left; color: var(--ink); cursor: pointer; flex: 1; min-width: 0; font: inherit; }
   .pfAv { position: relative; width: 42px; height: 42px; border-radius: 12px; background: #fff3b0; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; letter-spacing: -0.5px; color: var(--ink); flex: none; }
@@ -140,8 +139,6 @@
   .meList button { display: flex; justify-content: space-between; align-items: center; width: 100%; border: 0; border-bottom: 1px solid var(--line); background: none; padding: 14px 2px; font-size: 15px; color: var(--ink); cursor: pointer; text-align: left; }
   .meList button span { color: var(--sub); font-size: 13px; }
   .meList #meRoleRow { cursor: default; }
-  .inAvBtn { border: 0; background: none; padding: 0; flex: none; cursor: pointer; border-radius: 50%; }
-  .inChg { margin-left: auto; border: 0; background: none; color: var(--sub); font-size: 12px; text-decoration: underline; padding: 0; cursor: pointer; }
   .pickGrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px; }
   .pickGrid button { border: 2px solid var(--line); background: #fff; border-radius: 14px; padding: 10px 4px 8px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; word-break: keep-all; text-align: center; line-height: 1.3; color: var(--ink); cursor: pointer; }
   .pickGrid button img { width: 64px; height: 64px; border-radius: 50%; border: 2px solid var(--ink); background: var(--y); }
@@ -166,26 +163,24 @@
     nav { top: 64px; bottom: 0; right: auto; width: 220px; height: auto; flex-direction: column; gap: 4px; padding: 24px 14px; border-top: 0; border-right: 1px solid var(--line); }
     nav::before { content: "시설팀 업무 공간"; font-size: 11px; color: var(--sub); margin: 0 12px 10px; }
     nav button { flex: none; flex-direction: row; justify-content: flex-start; gap: 10px; padding: 9px 12px; border-radius: 12px; font-size: 15px; color: var(--ink); font-weight: 600; }
-    nav button img { width: 32px; height: 32px; }
+    nav button img { display: block; }
+    nav button i.ic { display: none; }
     nav button:hover { background: var(--bg); }
-    nav button.on { background: #fff6bf; }
+    nav button.on { background: var(--blue-soft); }
     #main { padding: 64px 0 40px 220px; }
     #main .wrap { max-width: none; padding: 0 40px; } /* 12/21 모니터 폭 전체 사용(기존 1120px 제한 해제) */
-    .top { top: 64px; padding: 32px 0 18px; }
+    .top { top: 64px; padding: 22px 0 14px; }
     .top h2 { font-size: 28px; }
     .pad { padding: 0; }
-    .card { padding: 20px 22px; border-radius: 16px; }
+    .card { padding: 16px 18px; }
     .row { padding: 14px 18px; }
-    .row.tap:hover { box-shadow: 0 0 0 2px var(--ink) inset; }
+    .row.tap:hover { background: var(--blue-soft); }
     #homeCard { display: none; } /* 휴대폰 홈 화면 설정은 PC에서 숨김 */
     #tHome .pad, #tAdmin .pad { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
     #tHome .pad > #lvCal { grid-column: 1 / -1; }
-    /* 12/21 1번: 맨 위 한 줄 = 왼쪽 절반 AI 어시스턴트 | 오른쪽 절반 자재 검색 + QR 스캔, 높이 맞춤 */
-    #tHome .homeTop { display: flex; grid-column: 1 / -1; gap: 16px; align-items: stretch; min-width: 0; }
-    #tHome .homeTop > * { flex: 1 1 0; min-width: 0; margin: 0 !important; }
-    #tHome .homeTop > #inCard { order: -1; }
-    #tHome .homeTop > .searchRow .search { height: auto; min-height: 52px; font-size: 16px; }
-    #tHome .homeTop > .searchRow .scanBtn { padding-left: 18px; padding-right: 18px; }
+    #tHome .homeTop { display: flex; grid-column: 1 / -1; gap: 20px; align-items: center; min-width: 0; }
+    #tHome .homeTop > .searchRow { flex: 0 1 500px; min-width: 0; }
+    #tHome .homeTop > #inCard { flex: 1; min-width: 0; margin: 0; }
     #tHome .pad > #lvCal { margin: 0 !important; }
     #tHome .homeSide > .card, #tHome .pad > #scCard, #tAdmin .pad > .card { margin: 0 !important; }
     .toast { bottom: 40px; }
@@ -211,7 +206,7 @@
   .catRow.hide { display: none; }
   .catRow button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 12px; font-size: 13px; color: var(--ink); cursor: pointer; }
   .catRow button span { color: var(--sub); margin-left: 4px; font-size: 12px; }
-  .catRow button.on { border-color: var(--y); background: #fff6bf; font-weight: 700; }
+  .catRow button.on { border-color: #c7dbfd; background: var(--blue-soft); color: var(--blue); font-weight: 700; }
   /* 12/21 모바일 달력: 날짜를 누르면 그날 상세가 아래에서 올라오는 창 */
   .cdayHead { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .cdayHead h3 { margin: 0; }
@@ -267,17 +262,17 @@
   .lab .q img, .lab .q canvas { width: 20mm !important; height: 20mm !important; }
   @media print { body * { visibility: hidden; } #labelArea, #labelArea * { visibility: visible; } #labelArea { position: absolute; left: 0; top: 0; padding: 6mm; } }
   /* v0.4 대휴 */
-  #lvMine .stat b { font-size: 20px; }
+  #lvMine .stat b { font-size: clamp(14px, 4.2vw, 20px); white-space: nowrap; }
   .lvcal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
   .lvcal .dw { text-align: center; font-size: 11px; color: var(--sub); padding: 2px 0; }
   .lvcal .dc { background: #fff; border-radius: 8px; min-height: 58px; padding: 4px; font-size: 11px; cursor: pointer; border: 2px solid transparent; overflow: hidden; }
   .lvcal .dc.off { visibility: hidden; }
-  .lvcal .dc .n { font-weight: 700; font-size: 12px; }
+  .lvcal .dc .n { display: block; font-weight: 700; font-size: 12px; }
   .lvcal .dc.sun .n, .lvcal .dc.hol .n { color: var(--red); }
   .lvcal .dc.sat .n { color: var(--blue); }
-  .lvcal .dc.today { border-color: var(--ink); }
+  .lvcal .dc.today .n { display: inline-grid; place-items: center; min-width: 21px; height: 21px; border-radius: 50%; background: #fff1a3; color: var(--ink); }
   .lvcal .dc.lvw { background: #fff1c9; }
-  .lvcal .dc.sel { background: var(--y); }
+  .lvcal .dc.sel { background: var(--blue-soft); border-color: #8eb6f7; }
   .lvcal .dc .nm { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink); }
   .lvcal .dc .nm.pend { color: var(--sub); text-decoration: underline dotted; }
   .lvcal .dc .nm.hn { color: var(--red); font-weight: 600; font-size: 11px; } /* 12/21 17번: 웹·앱 같은 글씨 */
@@ -339,7 +334,8 @@
   }
   .lvflt { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 8px; }
   .lvflt button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 5px 12px; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; }
-  .lvflt button.on { border-color: var(--ink); font-weight: 700; }
+  .lvflt button.on { border-color: #d6dde6; background: #f2f4f7; font-weight: 700; }
+  .lvflt button:not(.on) { color: var(--sub); }
   .lvflt i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
   /* v0.8 달력 칩: 왼쪽 색 막대 (휴가 노랑 · 근무 파랑 · 파견 초록 · 예정 업무 보라 (v0.9.3)) */
   .lvcal .nm.sc { background: #efe9ff; border-left: 3px solid #8a63e8; border-radius: 3px; padding: 0 3px; }
@@ -376,7 +372,7 @@
   /* 12/21 앱 안 QR 스캔 */
   .searchRow { display: flex; gap: 8px; align-items: stretch; }
   .searchRow .search { flex: 1; min-width: 0; }
-  .scanBtn { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; border: 0; border-radius: 12px; background: var(--y); color: var(--ink); font-weight: 700; font-size: 14px; box-shadow: 0 1px 0 var(--line); cursor: pointer; }
+  .scanBtn { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1px solid #ccdcf6; border-radius: 9px; background: var(--blue-soft); color: var(--blue); font-weight: 700; font-size: 14px; cursor: pointer; }
   #vScan { position: fixed; inset: 0; z-index: 80; background: #000; display: flex; flex-direction: column; }
   #vScan.hide { display: none; }
   #vScan video { flex: 1; width: 100%; height: 100%; object-fit: cover; min-height: 0; }
@@ -433,8 +429,8 @@
   .dcT { padding: 9px 10px; border-radius: 10px; cursor: pointer; font-size: 14px; display: flex; justify-content: space-between; }
   .dcT span { color: var(--sub); font-size: 12px; }
   .dcT.sub { padding-left: 22px; font-size: 13px; }
-  .dcT.on { background: #fff6bf; font-weight: 700; }
-  .dcR.on { box-shadow: 0 0 0 2px var(--ink) inset; }
+  .dcT.on { background: var(--blue-soft); color: var(--blue); font-weight: 700; }
+  .dcR.on { box-shadow: 0 0 0 1px #8eb6f7 inset; background: var(--blue-soft); }
   .dcPv { width: 100%; height: 340px; border: 1px solid var(--line); border-radius: 10px; margin-top: 10px; background: #fafafa; }
   .sxTh { width: 52px; height: 52px; object-fit: cover; border-radius: 8px; flex: none; }
   .sxPh { display: block; max-width: 100%; max-height: 260px; border-radius: 10px; margin: 6px 0; }
@@ -452,9 +448,8 @@
   }
   @media (max-width: 899px) {
     .dcTree { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px; }
-    .dcTree .dcT { background: #f3f3ee; padding: 6px 10px; font-size: 13px; gap: 4px; }
-    .dcTree .dcT.on { background: var(--ink); color: #fff; }
-    .dcTree .dcT.on span { color: #ddd; }
+    .dcTree .dcT { background: var(--bg); padding: 6px 10px; font-size: 13px; gap: 4px; }
+    .dcTree .dcT.on { background: var(--blue-soft); color: var(--blue); }
     .dcTree .dcT.sub { padding-left: 10px; }
     .dcTree .btn { margin-top: 4px !important; padding: 9px; font-size: 14px; }
     .dcDetail { display: none; }
@@ -463,22 +458,18 @@
     .dcPv { height: 240px; }
   }
   .schead { font-size: 12px; font-weight: 700; color: var(--sub); margin: 10px 0 2px; }
-  /* 12/20 소프트 3D 미니멀: 검정 외곽선 제거 → 연한 테두리·옅은 그림자 (벤치: 애플 HIG·토스·Fluent) */
-  .card { box-shadow: 0 1px 2px rgba(0,0,0,.03), 0 6px 18px rgba(0,0,0,.04); }
-  .inAv, .inHello, .pickGrid button img { border: 0; box-shadow: 0 2px 8px rgba(0,0,0,.10); }
-  .inMsg { border: 0; background: #fff6bf; box-shadow: 0 2px 8px rgba(0,0,0,.05); }
-  .pickGrid button.on, .stat.click.on, .lvflt button.on { border-color: var(--y); background: #fff6bf; }
-  .types button { border: 1px solid var(--line); box-shadow: 0 1px 3px rgba(0,0,0,.04); }
-  .lvcal .dc.today { border-color: var(--y); box-shadow: inset 0 0 0 1px var(--y); }
-  .row.tap:hover { box-shadow: 0 4px 14px rgba(0,0,0,.08); }
+  .inHello, .pickGrid button img { border: 0; }
+  .pickGrid button.on, .stat.click.on { border-color: #8eb6f7; background: var(--blue-soft); }
+  .types button { border: 1px solid var(--line); }
+  #lvCgrid .nm.vc, #lvCgrid .nm.wk, #lvCgrid .nm.sc { background: transparent; border-left-width: 2px; }
   .scrow .ck { border: 2px solid #cfcfc8; }
   .scrow.sdone .ck { border-color: var(--ink); }
   .ofc .wk span.on { border: 0; }
-  .instBtn { border: 1px solid var(--line); box-shadow: 0 1px 3px rgba(0,0,0,.04); }
+  .instBtn { border: 1px solid var(--line); }
   /* 아지트 정문 현판의 산세리프 대문자 */
   .plate { font-family: "Helvetica Neue", Arial, sans-serif; font-weight: 700; line-height: 1.1; letter-spacing: .005em; white-space: nowrap; }
   #vLogin .plate { font-size: 24px; }
-  .appMark { display: block; width: 44px; height: 44px; border-radius: 23%; }
+  .appMark { display: block; width: 34px; height: 34px; border-radius: 23%; }
   #vLogin .appMark { width: 76px; height: 76px; margin: 0 auto 15px; }
   .me .brand { display: flex; align-items: center; gap: 10px; flex: none; }
   .brandH { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
@@ -488,32 +479,49 @@
   @media (max-width: 899px) { nav .ciFoot { display: none; } }
   /* v0.9.3 알림 종 · 모바일 상단 머리글(KAKAO AGIT + 원이앤에스 CI, 오른쪽 알림·프로필) */
   .bell { position: relative; flex: none; width: 44px; height: 44px; border: 0; background: none; padding: 0; display: grid; place-items: center; }
-  .bell .bdot { position: absolute; top: 0; right: 0; min-width: 19px; padding: 0 4px; border-radius: 12px; background: #d32f36; color: white; border: 1.5px solid white; font: 700 11px/16px Arial, sans-serif; }
+  .bell .svi { width: 22px; height: 22px; }
+  .bell .bdot { position: absolute; top: 1px; right: 0; min-width: 17px; padding: 0 3px; border-radius: 12px; background: #bf2931; color: white; border: 1.5px solid white; font: 700 10px/14px Arial, sans-serif; }
   #vBell { width: min(440px, 100%); max-width: 100%; padding: 0; border: 0; border-radius: 20px; color: var(--ink); }
   #vBell::backdrop { background: rgba(0,0,0,.32); }
   .bellHead { display: flex; align-items: center; gap: 10px; padding: 18px; border-bottom: 1px solid var(--line); }
   .bellHead h3 { margin: 0 auto 0 0; font-size: 18px; }
   #bellList { max-height: 65vh; overflow-y: auto; padding: 4px 18px 12px; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
-  #bellList .unread { background: #fff9d9; border-radius: 10px; padding: 10px; margin: 6px 0; border: 0; }
+  #bellList .unread { background: var(--blue-soft); border-radius: 10px; padding: 10px; margin: 6px 0; border: 0; }
   #bellList .small { margin-top: 3px; }
   @media (max-width: 899px) {
-    :root { --mobile-head: calc(70px + env(safe-area-inset-top)); }
+    :root { --mobile-head: calc(56px + env(safe-area-inset-top)); }
     .me { top: 0; bottom: auto; height: var(--mobile-head); border-top: 0; border-bottom: 1px solid var(--line); padding: env(safe-area-inset-top) 10px 0 14px; gap: 8px; }
-    .me .brand { gap: 8px; font-size: clamp(18px, 5vw, 20px); }
-    .brandH { gap: 8px; }
+    .me .brand { gap: 7px; font-size: 15px; }
+    .me .appMark { width: 29px; height: 29px; }
+    .brandH { gap: 4px; }
     .brandH small { display: none; }
-    .brandCI { display: block; width: auto; height: 21px; }
-    .me .right { flex: 1; justify-content: flex-end; gap: 6px; min-width: 0; }
-    .me .pfRow { min-width: 0; flex: 0 1 auto; gap: 7px; }
-    .me .pfS { white-space: nowrap; }
+    .brandCI { display: block; width: auto; height: 14px; }
+    .me .right { flex: 1; justify-content: flex-end; gap: 4px; min-width: 0; }
+    .me .pfRow { flex: none; justify-content: center; width: 44px; height: 44px; }
+    .me .pfT { display: none; }
     .me .right .bell { order: 1; }
-    .me .pfAv { width: 36px; height: 36px; border-radius: 10px; font-size: 12.5px; }
+    .me .pfAv { width: 30px; height: 30px; border-radius: 8px; background: var(--bg); font-size: 12px; }
     .me .pfGo { display: none; }
-    #main { padding-top: var(--mobile-head); padding-bottom: 80px; }
+    #main { padding-top: var(--mobile-head); }
     .top { top: var(--mobile-head); }
+    nav { height: calc(56px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); }
+    #main { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+    nav button.on { box-shadow: inset 0 2px var(--blue); }
+    #lvCgrid .dc { min-height: 45px; text-align: center; }
+    #lvCgrid .nm.hn { font-size: 9px; }
+    #lvCgrid .calLines { display: none; }
     .toast { bottom: 90px; }
   }
-  @media (max-width: 369px) { .me .pfAv { display: none; } }
+  #lvCgrid button.dc { display: flex; flex-direction: column; align-items: stretch; width: 100%; text-align: left; }
+  #lvCgrid .dc .n { align-self: flex-start; }
+  .calMarks { display: none; }
+  .calMarks i { width: 5px; height: 5px; border-radius: 50%; background: var(--mark); }
+  .calMarks small { color: var(--sub); font-size: 9px; }
+  @media (max-width: 899px) {
+    #lvCgrid button.dc { text-align: center; }
+    #lvCgrid .dc .n { align-self: center; }
+    .calMarks { display: flex; justify-content: center; align-items: center; gap: 2px; flex-wrap: wrap; margin-top: 4px; line-height: 1; }
+  }
   @media (min-width: 900px) { .me .right .bell { order: -1; } }
   @media (min-width: 900px) { nav .ciFoot { margin: auto 12px 4px; height: 20px; width: auto; align-self: flex-start; flex: none; } }
 </style>
@@ -621,16 +629,13 @@
       <div class="top"><h2>오늘</h2></div>
       <div class="pad">
         <div class="homeTop">
-        <div class="searchRow"><input class="search" id="homeQ" placeholder="자재 검색 (예: 테이프, 요비선)"><button class="scanBtn" data-scan><i class="ic" data-ic="camera"></i>QR 스캔</button></div>
-        <div class="card inCard" id="inCard" style="margin-top:12px">
-          <button class="inAvBtn" id="inPick" title="캐릭터 바꾸기" aria-label="캐릭터 바꾸기"><img class="inAv" data-in="avatar_128.png" alt=""></button>
-          <div style="flex:1;min-width:0">
-            <div class="inName">AI 어시스턴트 <span class="inTag">시설팀</span> <span class="inOn">온라인</span><button class="inChg" id="inPick2">캐릭터 바꾸기</button></div>
-            <div class="inMsg" id="inMsg"></div>
+          <div class="searchRow"><input class="search" id="homeQ" aria-label="자재 검색" placeholder="자재 검색 (예: 테이프, 요비선)"><button class="scanBtn" data-scan><i class="ic" data-ic="camera"></i>QR 스캔</button></div>
+          <div class="inCard" id="inCard">
+            <img class="inAv" data-in="avatar_128.png" alt="">
+            <span class="inMsg" id="inMsg"></span>
           </div>
         </div>
-        </div>
-        <div id="lvCal" class="homeCal" style="margin-top:12px"><div class="card"><div class="loadIl"><img src="assets/illust/loading.png" alt="" width="40" height="40"><span class="muted">달력 불러오는 중…</span></div></div></div>
+        <div id="lvCal" class="homeCal"><div class="card"><div class="loadIl"><img src="assets/illust/loading.png" alt="" width="40" height="40"><span class="muted">달력 불러오는 중…</span></div></div></div>
         <div class="card" id="scCard">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">예정 업무</h3><button class="mini hide" id="scAddBtn">+ 등록</button></div>
           <div class="hide" id="scForm" style="margin-top:8px">
@@ -783,7 +788,7 @@
   <div class="me">
     <div class="brand"><img class="appMark" src="assets/brand/agit-192.png" alt=""><div class="brandH"><span class="plate">KAKAO AGIT</span><small>시설팀 전용 업무 앱</small><img class="brandCI" src="assets/brand/oneens_gray.png" alt="원이앤에스"></div></div>
     <div class="right">
-      <button class="bell" id="bBell" aria-label="알림" aria-haspopup="dialog"><img src="assets/brand/bell-128.png" width="32" height="32" alt=""><span class="bdot hide" id="bellDot" aria-hidden="true"></span></button>
+      <button class="bell" id="bBell" aria-label="알림" aria-haspopup="dialog"><i class="ic" data-ic="bell"></i><span class="bdot hide" id="bellDot" aria-hidden="true"></span></button>
       <button class="pfRow" id="bMe" aria-label="내 정보">
         <span class="pfAv" id="meAv"></span>
         <span class="pfT"><span class="pfN"><b id="meId"></b></span><span class="pfS">● 온라인</span></span>
@@ -793,11 +798,11 @@
     </div>
   </div>
   <nav id="nav">
-    <button data-t="tHome" class="on"><img src="assets/nav/01-today.png" alt="">오늘</button>
-    <button data-t="tLeave" id="navLeave"><img src="assets/nav/02-leave.png" alt="">휴가</button>
-    <button data-t="tCal"><img src="assets/nav/03-logbook.png" alt="">일지</button>
-    <button data-t="tDocs"><img src="assets/nav/04-documents.png" alt="">자료</button>
-    <button data-t="tStock"><img src="assets/nav/05-materials.png" alt="">자재</button>
+    <button data-t="tHome" class="on" aria-current="page"><i class="ic" data-ic="today"></i><img src="assets/nav/01-today.png" alt="">오늘</button>
+    <button data-t="tLeave" id="navLeave"><i class="ic" data-ic="leave"></i><img src="assets/nav/02-leave.png" alt="">휴가</button>
+    <button data-t="tCal"><i class="ic" data-ic="log"></i><img src="assets/nav/03-logbook.png" alt="">일지</button>
+    <button data-t="tDocs"><i class="ic" data-ic="folder"></i><img src="assets/nav/04-documents.png" alt="">자료</button>
+    <button data-t="tStock"><i class="ic" data-ic="box"></i><img src="assets/nav/05-materials.png" alt="">자재</button>
     <img class="ciFoot pcOnly" src="assets/brand/oneens_gray.png" alt="원이앤에스">
   </nav>
 </section>
@@ -887,6 +892,12 @@
     function sv(b) { return '<svg class="svi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + b + '</svg>'; }
     var Y = 'fill="#ffd60a"';
     return {
+      today: sv('<rect x="5" y="5" width="14" height="16" rx="2"/><rect x="9" y="3" width="6" height="4" rx="1" fill="white"/><path d="m8.5 13 2.5 2.5 4.5-5"/>'),
+      leave: sv('<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="15.5" cy="15.5" r="1.7"/>'),
+      log: sv('<path d="M17 19H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11v5M8 8h5M8 12h2m3 3 5-5a1.4 1.4 0 0 1 2 2l-5 5-3 1z"/>'),
+      folder: sv('<path d="M3 7.5V18A1.5 1.5 0 0 0 4.5 19.5h15A1.5 1.5 0 0 0 21 18V9a1.5 1.5 0 0 0-1.5-1.5H12L10 5H4.5A1.5 1.5 0 0 0 3 6.5zM3 10h18"/>'),
+      box: sv('<path d="m3.5 8 8.5-4 8.5 4v9L12 21l-8.5-4zM3.5 8l8.5 4 8.5-4M12 12v9m-4.5-15 8.5 4v3"/>'),
+      bell: sv('<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 20.5a2.2 2.2 0 0 0 4 0M12 3v2"/>'),
       addhome: sv('<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/><circle cx="12" cy="11" r="3.6" ' + Y + '/><path d="M12 9.3v3.4M10.3 11h3.4"/>'),
       camera: sv('<path d="M4 8h3l1.5-2.5h7L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.4" ' + Y + '/>'),
       phone: sv('<path d="M6.5 3.5h3l1.5 4-2 1.5a11 11 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 4.5 5.5a2 2 0 0 1 2-2z" ' + Y + '/>'),
@@ -910,7 +921,6 @@
       inApply(); $('vPick').classList.add('hide'); toast('캐릭터를 바꿨습니다.'); }; });
     $('vPick').classList.remove('hide');
   }
-  ['inPick', 'inPick2'].forEach(function (id) { $(id).onclick = inPickOpen; });
   $('pickClose').onclick = function () { $('vPick').classList.add('hide'); };
   // 기존 휴가·자재 응답을 재사용한다. 읽음 표시는 이 브라우저의 계정별 기록이다.
   var bellFeeds = {}, bellSeen = new Set(), bellKey = '';
@@ -984,11 +994,8 @@
   var inSched = null, inOfc = '';
   function internGreet() {
     if (!me) return;
-    var h = new Date().getHours();
-    var hi = h < 11 ? '좋은 아침입니다.' : h < 18 ? '안녕하세요.' : '오늘도 수고 많으셨습니다.';
-    var t = me.nick + ', ' + hi;
-    if (inSched !== null) t += inSched ? ' 오늘 예정 업무는 ' + inSched + '건입니다.' : ' 오늘 예정 업무는 없습니다.';
-    $('inMsg').textContent = t;
+    $('inMsg').textContent = me.nick + '님, ' + (inSched === null ? '오늘 일정 확인 중…' :
+      inSched ? '오늘 예정 업무가 ' + inSched + '건 있어요.' : '오늘 예정 업무는 없어요.');
   }
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -1174,7 +1181,12 @@
   // ===== 탭 =====
   function go(t) {
     document.querySelectorAll('.tab').forEach(function (d) { d.classList.toggle('hide', d.id !== t); });
-    document.querySelectorAll('#nav button').forEach(function (b) { b.classList.toggle('on', b.dataset.t === t); });
+    document.querySelectorAll('#nav button').forEach(function (b) {
+      var active = b.dataset.t === t;
+      b.classList.toggle('on', active);
+      if (active) b.setAttribute('aria-current', 'page');
+      else b.removeAttribute('aria-current');
+    });
     window.scrollTo(0, 0);
     if ((t === 'tLeave' || t === 'tHome') && (!leaveLoaded || Date.now() - lvAt > 120000)) loadLeave();
     if (t === 'tAdmin') { loadUsers(); loadLeaveSet(); call('apiDemoCount', token).then(demoShow).catch(function () { $('demoOut').textContent = ''; }); }
@@ -1593,25 +1605,39 @@
       if (cnt >= lv.warnAt && (mode === 'req' || lvFlt.vac)) cls.push('lvw');
       if (mode === 'req' && lvSel[d]) cls.push('sel');
       if (mode === 'cal' && d === lvCalPick) cls.push('sel');
-      var inner = '<div class="n">' + dd + '</div>';
+      var inner = '<span class="n">' + dd + '</span>';
       if (lv.holidays[d]) inner += '<span class="nm hn">' + esc(lv.holidays[d]) + '</span>';
       if (mode === 'req') {
         if (lvSel[d]) inner += '<span class="pt">' + esc(lvSel[d]) + '</span>';
         if (cnt) inner += '<span class="cnt">' + cnt + '명</span>';
       } else {
-        var shown = [];
-        var pc = window.innerWidth >= 900;
+        var shown = [], marks = [];
+        var work = lvFlt.wk ? wkData[d] || [] : [];
+        var events = lvFlt.sch ? (scData[d] || []).filter(function (x) { return x.st !== '취소'; }) : [];
+        var pending = lvFlt.vac && pend[d];
+        if (lvFlt.vac && (list.length || pending)) marks.push('#d79b0a');
+        if (work.some(function (x) { return x.type !== '파견' && x.type !== '지원'; })) marks.push('#2f6fe4');
+        if (work.some(function (x) { return x.type === '파견' || x.type === '지원'; })) marks.push('#1a8551');
+        if (events.length) marks.push('#805bbf');
         // 보드 표기 그대로 짧게: 「호프 연차」 「딩거 반차 대휴」 「우디 8시」 「카이 15층」 「레오 H스퀘어」
-        if (lvFlt.vac) list.forEach(function (x) { shown.push('<span class="nm vc" title="' + esc(x.nick + ' ' + (x.kind || '') + ' ' + x.part) + '">' + esc(x.nick) + (x.part === '종일' ? '' : '<span class="hf">반차</span>') + (x.kind ? '<span class="k">' + (pc ? esc(x.kind) : esc(x.kind.slice(0, 1))) + '</span>' : '') + '</span>'); });
-        if (lvFlt.wk) (wkData[d] || []).forEach(function (x) {
-          var tail = x.type === '대체근무' && x.time ? (pc ? ' ' : '') + (+x.time) + (pc ? '시' : '') : (x.type === '지원' || x.type === '파견') && x.memo ? (pc ? ' ' + x.memo : x.memo.replace(/층$/, '')) : '';
-          shown.push('<span class="nm wk' + (x.type === '파견' || x.type === '지원' ? ' out' : '') + '" title="' + esc(wkLabel(x.type) + ' ' + x.who + ' ' + (x.time ? x.time + '시 ' : '') + (x.memo || '')) + '">' + esc(x.who) + esc(tail) + (x.type === '휴일근무' && pc ? '<span class="k">휴일</span>' : '') + '</span>');
+        if (lvFlt.vac) list.forEach(function (x) { shown.push('<span class="nm vc" title="' + esc(x.nick + ' ' + (x.kind || '') + ' ' + x.part) + '">' + esc(x.nick) + (x.part === '종일' ? '' : '<span class="hf">반차</span>') + (x.kind ? '<span class="k">' + esc(x.kind) + '</span>' : '') + '</span>'); });
+        work.forEach(function (x) {
+          var tail = x.type === '대체근무' && x.time ? ' ' + (+x.time) + '시' : (x.type === '지원' || x.type === '파견') && x.memo ? ' ' + x.memo : '';
+          shown.push('<span class="nm wk' + (x.type === '파견' || x.type === '지원' ? ' out' : '') + '" title="' + esc(wkLabel(x.type) + ' ' + x.who + ' ' + (x.time ? x.time + '시 ' : '') + (x.memo || '')) + '">' + esc(x.who) + esc(tail) + (x.type === '휴일근무' ? '<span class="k">휴일</span>' : '') + '</span>');
         });
-        if (lvFlt.sch) (scData[d] || []).forEach(function (x) { if (x.st === '취소') return; shown.push('<span class="nm sc' + (x.st === '완료' ? ' sdone' : '') + '" title="' + esc(x.type + ' ' + (x.time || '') + ' ' + (x.vendor || '') + ' ' + x.text) + '">' + esc(x.vendor ? x.vendor + ' ' + x.text : x.text) + '</span>'); });
-        var cap = window.innerWidth >= 900 ? 5 : 3;
-        shown.slice(0, cap).forEach(function (x) { inner += x; });
-        if (shown.length > cap) inner += '<span class="nm muted">+' + (shown.length - cap) + '</span>';
-        if (pend[d] && lvFlt.vac) inner += '<span class="nm pend">승인 대기</span>';
+        events.forEach(function (x) { shown.push('<span class="nm sc' + (x.st === '완료' ? ' sdone' : '') + '" title="' + esc(x.type + ' ' + (x.time || '') + ' ' + (x.vendor || '') + ' ' + x.text) + '">' + esc(x.vendor ? x.vendor + ' ' + x.text : x.text) + '</span>'); });
+        var total = shown.length + (pending ? 1 : 0);
+        inner += '<span class="calLines">' + shown.slice(0, 5).join('');
+        if (shown.length > 5) inner += '<span class="nm muted">+' + (shown.length - 5) + '</span>';
+        if (pending) inner += '<span class="nm pend">승인 대기</span>';
+        inner += '</span>';
+        if (total) inner += '<span class="calMarks" aria-hidden="true">' +
+          marks.map(function (color) { return '<i style="--mark:' + color + '"></i>'; }).join('') +
+          (total > 1 ? '<small>' + total + '</small>' : '') + '</span>';
+        h += '<button type="button" class="' + cls.join(' ') + '" data-d="' + d + '" aria-label="' +
+          esc(md(d) + (lv.holidays[d] ? ' ' + lv.holidays[d] : '') + (total ? ' 일정 ' + total + '건' : '')) +
+          '" aria-pressed="' + (d === lvCalPick) + '"' + (d === lv.today ? ' aria-current="date"' : '') + '>' + inner + '</button>';
+        continue;
       }
       h += '<div class="' + cls.join(' ') + '" data-d="' + d + '">' + inner + '</div>';
     }
@@ -2043,6 +2069,7 @@
     }).catch(function (e) {
       if (String(e.message).indexOf('알 수 없는 요청') >= 0) { scOff = true; $('scList').innerHTML = '<div class="muted">서버 업데이트(v0.6) 후 사용할 수 있습니다.</div>'; }
       else $('scList').innerHTML = '<div class="muted">' + esc(e.message) + '</div>';
+      if (inSched === null) $('inMsg').textContent = '오늘 예정 업무를 불러오지 못했어요.';
     });
   }
   function renderSchedHome() {
@@ -2219,14 +2246,36 @@
     $('lvCp').onclick = function () { move(-1); };
     $('lvCn').onclick = function () { move(1); };
     $('lvFlt').querySelectorAll('button').forEach(function (b) {
-      b.onclick = function () { lvFlt[b.dataset.f] = !lvFlt[b.dataset.f]; b.classList.toggle('on', lvFlt[b.dataset.f]); redraw(); };
+      b.setAttribute('aria-pressed', lvFlt[b.dataset.f]);
+      b.onclick = function () {
+        var active = lvFlt[b.dataset.f] = !lvFlt[b.dataset.f];
+        b.classList.toggle('on', active);
+        b.setAttribute('aria-pressed', active);
+        redraw();
+      };
     });
     function bindCal() {
-      $('lvCgrid').querySelectorAll('.dc[data-d]').forEach(function (el) { el.onclick = function () { lvCalPick = el.dataset.d; redraw(); if (window.innerWidth < 900) dayOpen(); }; });
+      $('lvCgrid').querySelectorAll('.dc[data-d]').forEach(function (el) {
+        el.onclick = function () {
+          lvCalPick = el.dataset.d;
+          redraw();
+          if (window.innerWidth < 900) {
+            dayOpen();
+            $('lvCdayX').focus({ preventScroll: true });
+          } else {
+            $('lvCgrid').querySelector('[data-d="' + lvCalPick + '"]').focus({ preventScroll: true });
+          }
+        };
+      });
     }
     // 모바일: 그날 상세를 아래에서 올라오는 창으로 (달력은 그대로 보임). 닫기·바깥 누르기·아래로 끌어내리기로 닫힘
     function dayOpen() { $('lvCday').classList.add('open'); $('lvCdim').classList.remove('hide'); $('lvCday').scrollTop = 0; }
-    function dayClose() { $('lvCday').classList.remove('open'); $('lvCdim').classList.add('hide'); }
+    function dayClose() {
+      $('lvCday').classList.remove('open');
+      $('lvCdim').classList.add('hide');
+      var selected = $('lvCgrid').querySelector('.sel');
+      if (selected) selected.focus({ preventScroll: true });
+    }
     $('lvCdim').onclick = dayClose;
     (function () {
       var y0 = null, box = $('lvCday');
