@@ -150,14 +150,25 @@
     .row.tap:hover { box-shadow: 0 0 0 2px var(--ink) inset; }
     #homeCard { display: none; } /* 휴대폰 홈 화면 설정은 PC에서 숨김 */
     #tHome .pad, #tAdmin .pad { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
-    #tHome .pad > .search, #tHome .pad > #inCard, #tHome .pad > #lvCal { grid-column: 1 / -1; }
+    #tHome .homeTop > .search, #tHome .homeTop > #inCard, #tHome .pad > #lvCal { grid-column: 1 / -1; }
     #tHome .pad > #lvCal { margin: 0 !important; }
-    #tHome .pad > .card, #tAdmin .pad > .card { margin: 0 !important; }
+    #tHome .homeSide > .card, #tAdmin .pad > .card { margin: 0 !important; }
     .toast { bottom: 40px; }
     /* 자재 1개 화면: PC는 가운데 창으로 */
     #vItem { inset: auto; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 560px; max-height: 88vh; border-radius: 18px; padding-bottom: 24px; box-shadow: 0 0 0 100vmax rgba(0,0,0,.35), 0 12px 40px rgba(0,0,0,.2); }
     #vItem .head { border-radius: 18px 18px 0 0; padding: 18px 24px 22px; }
     #vItem .pad { padding: 0 24px; }
+  }
+  /* 오늘 탭 묶음: 기본은 묶음 없는 것처럼(모바일·작은 PC 그대로) */
+  .homeTop, .homeSide { display: contents; }
+  /* 12/21 큰 모니터(1600px 이상): 왼쪽 달력, 오른쪽 검색·인사·예정 업무 등 → 아래로 스크롤 줄임 */
+  @media (min-width: 1600px) {
+    #tHome .pad { grid-template-columns: minmax(0, 1fr) 380px; grid-template-areas: "cal top" "cal side"; grid-template-rows: auto 1fr; }
+    #tHome .pad > #lvCal { grid-area: cal; }
+    #tHome .homeTop, #tHome .homeSide { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+    #tHome .homeTop { grid-area: top; }
+    #tHome .homeSide { grid-area: side; }
+    #tHome .homeTop > *, #tHome .homeSide > * { margin: 0 !important; }
   }
   @media (min-width: 1280px) {
     #stockList { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -523,6 +534,7 @@
     <div id="tHome" class="tab">
       <div class="top"><h2>오늘</h2></div>
       <div class="pad">
+        <div class="homeTop">
         <input class="search" id="homeQ" placeholder="자재 검색 (예: 테이프, 요비선)">
         <div class="card inCard" id="inCard" style="margin-top:12px">
           <button class="inAvBtn" id="inPick" title="캐릭터 바꾸기" aria-label="캐릭터 바꾸기"><img class="inAv" data-in="avatar_128.png" alt=""></button>
@@ -531,7 +543,9 @@
             <div class="inMsg" id="inMsg"></div>
           </div>
         </div>
+        </div>
         <div id="lvCal" class="homeCal" style="margin-top:12px"><div class="card"><div class="loadIl"><img src="assets/illust/loading.png" alt="" width="40" height="40"><span class="muted">달력 불러오는 중…</span></div></div></div>
+        <div class="homeSide">
         <div class="card hide" id="ofcCard" style="margin-top:12px"></div>
         <div class="card" id="scCard">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">예정 업무</h3><button class="mini hide" id="scAddBtn">+ 등록</button></div>
@@ -571,6 +585,7 @@
         <div class="card">
           <h3>금일 입출고</h3>
           <div id="todayList" class="muted">불러오는 중…</div>
+        </div>
         </div>
 
       </div>
