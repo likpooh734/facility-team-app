@@ -524,6 +524,57 @@
   }
   @media (min-width: 900px) { .me .right .bell { order: -1; } }
   @media (min-width: 900px) { nav .ciFoot { margin: auto 12px 4px; height: 20px; width: auto; align-self: flex-start; flex: none; } }
+/* ===== 일지 · 일일 업무 (v0.9.5) ===== */
+.jnHead { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.jnHead .jnDate { font-size: 17px; font-weight: 700; margin-right: auto; }
+.jnHead .jnPast { font-size: 12px; color: var(--sub); font-weight: 400; margin-left: 6px; }
+.jnBtn { min-width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 10px; background: #fff; font-size: 14px; padding: 0 10px; color: var(--ink); cursor: pointer; }
+.jnBtn.y { background: var(--y); border-color: var(--y); color: var(--blue); font-weight: 700; }
+.jnFlt { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.jnFlt button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 5px 12px; font-size: 13px; cursor: pointer; }
+.jnFlt button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+.jnNote { font-size: 13px; color: var(--sub); margin-top: 6px; }
+.jnBadge { display: inline-block; font-size: 12px; border-radius: 6px; padding: 2px 7px; margin-left: 4px; background: var(--blue-soft); color: var(--blue); white-space: nowrap; }
+.jnBadge.k휴가 { background: #fff3c4; color: #6b5200; }
+.jnBadge.k파견 { background: #e6f4ea; color: var(--green); }
+.jnBadge.part { background: #f1f2f4; color: var(--sub); }
+.jnTblWrap { overflow-x: auto; background: #fff; border: 1px solid var(--line); border-radius: 12px; }
+table.jnT { border-collapse: collapse; min-width: 100%; font-size: 13px; }
+table.jnT th, table.jnT td { border-bottom: 1px solid var(--line); border-right: 1px solid #f0f1f3; padding: 6px; vertical-align: top; }
+table.jnT th { background: #fafbfc; font-weight: 600; color: var(--sub); text-align: center; white-space: nowrap; }
+table.jnT th.who, table.jnT td.who { position: sticky; left: 0; background: #fff; z-index: 1; text-align: left; min-width: 120px; }
+table.jnT th.who { background: #fafbfc; }
+table.jnT td.c { min-width: 120px; max-width: 200px; cursor: pointer; }
+table.jnT td.c.mine:hover { background: #fffbe0; }
+table.jnT tr.off td { background: #f7f7f8; color: var(--sub); }
+table.jnT tr.me td.who { font-weight: 700; }
+.jnE { display: block; width: 100%; text-align: left; border: 0; background: #f4f7fd; border-radius: 6px; padding: 4px 6px; margin-bottom: 3px; font-size: 13px; line-height: 1.35; color: var(--ink); cursor: pointer; word-break: keep-all; }
+.jnE .w { color: var(--blue); font-size: 12px; }
+.jnE .ed { color: var(--sub); font-size: 11px; }
+.jnCards { display: flex; flex-direction: column; gap: 10px; }
+.jnCard { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; }
+.jnCard.off { opacity: .6; }
+.jnCard .nm { font-size: 15px; font-weight: 700; }
+.jnRow { display: flex; gap: 8px; font-size: 14px; line-height: 1.4; padding: 3px 0; }
+.jnRow .t { width: 34px; flex: none; color: var(--sub); font-size: 12px; padding-top: 2px; }
+.jnEmpty { font-size: 13px; color: #9a9a94; padding-top: 4px; }
+.jnFix { border: 0; background: none; padding: 6px 0 0; font-size: 12px; color: #9a9a94; cursor: pointer; display: block; margin-left: auto; }
+.jnPc { display: none; }
+@media (min-width: 900px) { .jnPc { display: block; } .jnMob { display: none; } }
+.jnDim { position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 40; }
+.jnPanel { position: fixed; left: 0; right: 0; bottom: 0; max-height: 88vh; overflow-y: auto; background: #fff; border-radius: 16px 16px 0 0; padding: 16px; z-index: 41; box-shadow: 0 -6px 24px rgba(0,0,0,.15); }
+@media (min-width: 900px) { .jnPanel { left: auto; top: 0; bottom: 0; width: 440px; max-height: none; border-radius: 0; box-shadow: -8px 0 28px rgba(0,0,0,.15); } }
+.jnPanel h3 { margin: 0 0 10px; font-size: 17px; }
+.jnPanel label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 6px; }
+.jnPanel textarea { min-height: 110px; }
+.jnWho { display: flex; flex-wrap: wrap; gap: 6px; }
+.jnWho button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 12px; font-size: 13px; cursor: pointer; }
+.jnWho button.on { border: 1.5px solid var(--ink); background: #fff6bf; font-weight: 700; }
+.jnHist { font-size: 12px; color: var(--sub); background: #fafafa; border-radius: 8px; padding: 8px 10px; margin-top: 12px; line-height: 1.5; }
+.jnAct { display: flex; gap: 8px; margin-top: 16px; }
+.jnAct .btn { flex: 1; }
+.jnRes { border-bottom: 1px solid var(--line); padding: 10px 0; cursor: pointer; }
+.jnRes .d { font-size: 12px; color: var(--sub); }
 #nav button.menuOff{display:none !important}
 </style>
 </head>
@@ -688,9 +739,11 @@
     <!-- 일지 -->
     <div id="tCal" class="tab hide">
       <div class="top"><h2>일지</h2>
-        <div class="seg" id="clSeg"><button data-v="run" class="on">분류</button><button data-v="rev" class="hide" id="clRevBtn">사례 검토</button><button data-v="bulk" class="hide" id="clBulkBtn">대량 검증</button></div>
+        <div class="seg" id="jnSeg"><button data-v="day" class="on">일일 업무</button><button data-v="class">업무분류</button></div>
+        <div class="seg hide" id="clSeg"><button data-v="run" class="on">분류</button><button data-v="rev" class="hide" id="clRevBtn">사례 검토</button><button data-v="bulk" class="hide" id="clBulkBtn">대량 검증</button></div>
       </div>
-      <div class="pad" id="clBody"><div class="loadIl"><img src="assets/illust/loading.png" alt="" width="40" height="40"><span class="muted">불러오는 중…</span></div></div>
+      <div class="pad" id="jnBody"><div class="loadIl"><img src="assets/illust/loading.png" alt="" width="40" height="40"><span class="muted">불러오는 중…</span></div></div>
+      <div class="pad hide" id="clBody"><div class="loadIl"><img src="assets/illust/loading.png" alt="" width="40" height="40"><span class="muted">불러오는 중…</span></div></div>
     </div>
 
     <!-- 자료·분류 -->
@@ -1210,7 +1263,7 @@
     window.scrollTo(0, 0);
     if ((t === 'tLeave' || t === 'tHome') && (!leaveLoaded || Date.now() - lvAt > 120000)) loadLeave();
     if (t === 'tAdmin') { loadUsers(); loadLeaveSet(); call('apiDemoCount', token).then(demoShow).catch(function () { $('demoOut').textContent = ''; }); }
-    if (t === 'tCal') loadClass();
+    if (t === 'tCal') loadCal();
     if (t === 'tDocs') loadDocs();
   }
   document.querySelectorAll('#nav button').forEach(function (b) { b.onclick = function () { go(b.dataset.t); }; });
@@ -2781,6 +2834,169 @@
     });
   }
   function oldLink() { var a = document.querySelector('a[data-link="old"]'); return a ? a.getAttribute('href') : '#'; }
+  // ===== 일지 · 일일 업무 (v0.9.5, 일지 통합 PRD) =====
+  // 팀 전체가 보는 하루 일지. PC는 사람 × 시간 표에서 바로 적고, 휴대폰은 보기 위주(내 카드에 작은 추가/수정만).
+  // 빈 칸은 연한 글자만: 안 적은 사람 목록·빨간 표시·작성률·알림은 두지 않는다.
+  var calView = 'day', jn = null, jnDate = '', jnPart = '', jnBusy = false;
+  document.querySelectorAll('#jnSeg button').forEach(function (b) { b.onclick = function () { calView = b.dataset.v; setSeg('jnSeg', calView); loadCal(); }; });
+  function loadCal() {
+    var day = calView === 'day';
+    $('jnBody').classList.toggle('hide', !day);
+    $('clBody').classList.toggle('hide', day);
+    $('clSeg').classList.toggle('hide', day);
+    if (day) loadJournal(jnDate); else loadClass();
+  }
+  function jnAdd(s, n) { var d = new Date(s + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+  function jnDayTxt(s) { var d = new Date(s + 'T00:00:00Z'); return (d.getUTCMonth() + 1) + '월 ' + d.getUTCDate() + '일 (' + '일월화수목금토'.charAt(d.getUTCDay()) + ')'; }
+  function jnHour(t) { return t ? Number(t) + '시' : ''; }
+  function loadJournal(date) {
+    if (!jn) $('jnBody').innerHTML = '<div class="loadIl"><img src="assets/illust/loading.png" alt="" width="40" height="40"><span class="muted">불러오는 중…</span></div>';
+    call('apiJournalDay', token, date || '').then(function (d) { jn = d; jnDate = d.date; renderJournal(); }).catch(function (e) {
+      var m = e.message || '';
+      if (offMsg(e)) m = '일지 서버(Journal.gs)를 붙이고 새 버전으로 배포하면 쓸 수 있어요.';
+      else if (m.indexOf('권한') >= 0) m = '이 계정은 일지 메뉴를 쓰지 않아요.';
+      $('jnBody').innerHTML = '<div class="card"><div class="muted">' + esc(m) + '</div></div>';
+    });
+  }
+  function jnBadges(p) {
+    return (p.part ? '<span class="jnBadge part">' + esc(p.part) + '</span>' : '') +
+      p.status.map(function (s) { return '<span class="jnBadge k' + esc(s.kind) + '">' + esc(s.text) + '</span>'; }).join('');
+  }
+  function jnOff(p) { return p.status.some(function (s) { return s.off; }); }
+  function jnEntryHtml(e, owner) {
+    var others = e.who.filter(function (n) { return n !== owner; });
+    return '<button class="jnE" data-e="' + esc(e.id) + '">' + esc(e.text) +
+      (others.length ? ' <span class="w">+' + esc(others.join('·')) + '</span>' : '') +
+      (e.edited ? ' <span class="ed">수정됨</span>' : '') + '</button>';
+  }
+  function renderJournal() {
+    var d = jn; if (!d) return;
+    var people = d.people.filter(function (p) { return !jnPart || p.part === jnPart; });
+    var byPerson = {};
+    d.entries.forEach(function (e) { e.ids.forEach(function (id) { (byPerson[id] = byPerson[id] || []).push(e); }); });
+    var head = '<div class="card"><div class="jnHead"><div class="jnDate">' + esc(jnDayTxt(d.date)) + (d.past ? '<span class="jnPast">지난 날</span>' : ' · 오늘') +
+      (d.holiday ? '<span class="jnPast">' + esc(d.holiday) + '</span>' : '') + '</div>' +
+      '<button class="jnBtn" id="jnFind" aria-label="지난 날 찾기">🔍<span class="pcOnly"> 지난 날 찾기</span></button>' +
+      '<button class="jnBtn" id="jnPrev" aria-label="이전 날">‹</button>' +
+      '<input type="date" class="jnBtn" id="jnPick" value="' + esc(d.date) + '" max="' + esc(d.today) + '" aria-label="날짜 고르기">' +
+      '<button class="jnBtn" id="jnNext" aria-label="다음 날"' + (d.date >= d.today ? ' disabled' : '') + '>›</button>' +
+      (d.past ? '<button class="jnBtn" id="jnToday">오늘로</button>' : '') +
+      '<button class="jnBtn y pcOnly" id="jnWrite">+ 내 일지 적기</button></div>' +
+      (d.parts.length ? '<div class="jnFlt"><button data-p=""' + (jnPart ? '' : ' class="on"') + '>전체</button>' +
+        d.parts.map(function (p) { return '<button data-p="' + esc(p) + '"' + (jnPart === p ? ' class="on"' : '') + '>' + esc(p) + ' 파트</button>'; }).join('') + '</div>' : '') +
+      '<div class="jnNote jnMob">휴대폰은 보기 화면이에요. 일지는 사무실 PC에서 적어요.</div></div>';
+    // PC: 사람 × 시간 표 (시간 없이 적은 업무는 맨 앞 칸)
+    var hrs = [''].concat(d.hours);
+    var pc = '<div class="jnPc jnTblWrap"><table class="jnT"><thead><tr><th class="who">이름</th>' +
+      hrs.map(function (h) { return '<th>' + (h ? Number(h) + '시' : '시간 없음') + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      people.map(function (p) {
+        var es = byPerson[p.id] || [];
+        return '<tr class="' + (jnOff(p) ? 'off ' : '') + (p.id === d.me.id ? 'me' : '') + '"><td class="who">' + esc(p.nick) + jnBadges(p) + '</td>' +
+          hrs.map(function (h) {
+            var cell = es.filter(function (e) { return (e.time || '') === h; });
+            return '<td class="c mine" data-id="' + esc(p.id) + '" data-h="' + h + '">' + cell.map(function (e) { return jnEntryHtml(e, p.nick); }).join('') + '</td>';
+          }).join('') + '</tr>';
+      }).join('') + '</tbody></table></div>';
+    // 휴대폰: 사람마다 카드 (접지 않음)
+    var mob = '<div class="jnMob jnCards">' + people.map(function (p) {
+      var es = byPerson[p.id] || [], off = jnOff(p);
+      return '<div class="jnCard' + (off ? ' off' : '') + '"><div><span class="nm">' + esc(p.nick) + '</span>' + jnBadges(p) + '</div>' +
+        (es.length ? es.map(function (e) {
+          var others = e.who.filter(function (n) { return n !== p.nick; });
+          return '<div class="jnRow"><span class="t">' + esc(jnHour(e.time)) + '</span><span style="flex:1">' + esc(e.text) +
+            (others.length ? ' <span class="small" style="color:var(--blue)">+' + esc(others.join('·')) + '</span>' : '') + '</span></div>';
+        }).join('') : (off ? '' : '<div class="jnEmpty">아직 적은 업무가 없어요</div>')) +
+        (p.id === d.me.id ? '<button class="jnFix" data-fix="1">급할 때만 · 추가/수정</button>' : '') + '</div>';
+    }).join('') + '</div>';
+    $('jnBody').innerHTML = head + pc + mob;
+    $('jnPrev').onclick = function () { loadJournal(jnAdd(d.date, -1)); };
+    $('jnNext').onclick = function () { if (d.date < d.today) loadJournal(jnAdd(d.date, 1)); };
+    $('jnPick').onchange = function () { if (this.value) loadJournal(this.value > d.today ? d.today : this.value); };
+    if ($('jnToday')) $('jnToday').onclick = function () { loadJournal(d.today); };
+    $('jnWrite').onclick = function () { jnOpen(null, { ids: [d.me.id] }); };
+    $('jnFind').onclick = jnSearchOpen;
+    document.querySelectorAll('#jnBody .jnFlt button').forEach(function (b) { b.onclick = function () { jnPart = b.dataset.p; renderJournal(); }; });
+    document.querySelectorAll('#jnBody .jnE').forEach(function (b) {
+      b.onclick = function (ev) { ev.stopPropagation(); jnOpen(d.entries.filter(function (e) { return e.id === b.dataset.e; })[0]); };
+    });
+    document.querySelectorAll('#jnBody td.c').forEach(function (td) {
+      td.onclick = function () { jnOpen(null, { time: td.dataset.h, ids: [td.dataset.id] }); };
+    });
+    document.querySelectorAll('#jnBody .jnFix').forEach(function (b) { b.onclick = jnMineSheet; });
+  }
+  function jnClose() { ['jnDimEl', 'jnPanelEl'].forEach(function (id) { var el = $(id); if (el) el.remove(); }); }
+  function jnPanel(html) {
+    jnClose();
+    var dim = document.createElement('div'); dim.className = 'jnDim'; dim.id = 'jnDimEl'; dim.onclick = jnClose;
+    var pn = document.createElement('div'); pn.className = 'jnPanel'; pn.id = 'jnPanelEl'; pn.setAttribute('role', 'dialog'); pn.innerHTML = html;
+    document.body.appendChild(dim); document.body.appendChild(pn);
+    return pn;
+  }
+  /** 휴대폰 내 카드: 내 업무 목록에서 고르거나 새로 적기 */
+  function jnMineSheet() {
+    var d = jn, mine = d.entries.filter(function (e) { return e.ids.indexOf(d.me.id) >= 0; });
+    var pn = jnPanel('<h3>' + esc(jnDayTxt(d.date)) + ' 내 일지</h3>' +
+      (mine.length ? mine.map(function (e) { return '<div class="jnRes" data-e="' + esc(e.id) + '"><div class="d">' + esc(jnHour(e.time) || '시간 없음') + '</div>' + esc(e.text) + '</div>'; }).join('') : '<div class="muted">아직 적은 업무가 없어요</div>') +
+      '<div class="jnAct"><button class="btn gray" id="jnX">닫기</button><button class="btn" id="jnNew">+ 추가</button></div>');
+    pn.querySelectorAll('.jnRes').forEach(function (r) { r.onclick = function () { jnOpen(mine.filter(function (e) { return e.id === r.dataset.e; })[0]); }; });
+    $('jnX').onclick = jnClose;
+    $('jnNew').onclick = function () { jnOpen(null, { ids: [d.me.id] }); };
+  }
+  /** 적기·고치기 창. e = 고칠 업무(없으면 새로), pre = {time, ids} */
+  function jnOpen(e, pre) {
+    var d = jn; pre = pre || {};
+    var time = e ? (e.time || '') : (pre.time || ''), sel = {};
+    (e ? e.ids : (pre.ids || [d.me.id])).forEach(function (id) { sel[id] = 1; });
+    var pn = jnPanel('<h3>' + (e ? '업무 고치기' : '내 일지 적기') + ' · ' + esc(jnDayTxt(d.date)) + '</h3>' +
+      '<label for="jnTime">시간대</label><select class="in" id="jnTime"><option value="">시간 없음</option>' +
+      d.hours.map(function (h) { return '<option value="' + h + '"' + (h === time ? ' selected' : '') + '>' + Number(h) + '시</option>'; }).join('') + '</select>' +
+      '<label for="jnText">업무 내용 (형식 없이 자유롭게)</label><textarea class="in" id="jnText" maxlength="' + (d.textMax || 500) + '">' + esc(e ? e.text : '') + '</textarea>' +
+      '<label>함께한 사람 (한 명이 대표로 적으면 모두의 일지에 같이 보여요)</label><div class="jnWho">' +
+      d.people.map(function (p) { return '<button type="button" data-id="' + esc(p.id) + '"' + (sel[p.id] ? ' class="on"' : '') + '>' + esc(p.nick) + '</button>'; }).join('') + '</div>' +
+      (e ? '<div class="jnHist">적은 사람 ' + esc(e.by) + ' · ' + esc(e.at) + (e.edited ? '<br>고친 사람 ' + esc(e.editBy) + ' · ' + esc(e.editAt) + (e.first ? '<br>처음 내용: ' + esc(e.first) : '') : '') + '</div>' : '') +
+      '<div class="err" id="jnErr"></div><div class="jnAct">' + (e ? '<button class="btn gray" id="jnDel" style="color:var(--red)">지우기</button>' : '<button class="btn gray" id="jnX">닫기</button>') +
+      '<button class="btn" id="jnSave">저장</button></div>');
+    pn.querySelectorAll('.jnWho button').forEach(function (b) { b.onclick = function () { b.classList.toggle('on'); }; });
+    if ($('jnX')) $('jnX').onclick = jnClose;
+    setTimeout(function () { var t = $('jnText'); if (t) t.focus(); }, 50);
+    $('jnSave').onclick = function () {
+      if (jnBusy) return;
+      var ids = Array.prototype.map.call(pn.querySelectorAll('.jnWho button.on'), function (b) { return b.dataset.id; });
+      var o = { id: e ? e.id : '', date: d.date, time: $('jnTime').value, text: $('jnText').value, ids: ids };
+      if (!o.text.trim()) { $('jnErr').textContent = '업무 내용을 적어 주세요.'; return; }
+      if (!ids.length) { $('jnErr').textContent = '사람을 한 명 이상 골라 주세요.'; return; }
+      jnBusy = true; this.disabled = true; $('jnErr').textContent = '';
+      var btn = this;
+      call('apiJournalSave', token, o).then(function (r) { jn = r; jnDate = r.date; jnClose(); renderJournal(); toast('저장했어요'); })
+        .catch(function (er) { $('jnErr').textContent = er.message; btn.disabled = false; }).then(function () { jnBusy = false; });
+    };
+    if ($('jnDel')) $('jnDel').onclick = function () {
+      var b = this;
+      if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '한 번 더 누르면 지워요'; return; }
+      if (jnBusy) return; jnBusy = true; b.disabled = true;
+      call('apiJournalDel', token, e.id).then(function (r) { jn = r; jnClose(); renderJournal(); toast('지웠어요'); })
+        .catch(function (er) { $('jnErr').textContent = er.message; b.disabled = false; }).then(function () { jnBusy = false; });
+    };
+  }
+  /** 지난 날 찾기: 올해 기록에서 업무 내용·사람·위치로 */
+  function jnSearchOpen() {
+    var pn = jnPanel('<h3>지난 날 찾기</h3><input class="search" id="jnQ" type="search" placeholder="예: 누수, 코비, A동 14층">' +
+      '<div class="small" style="margin-top:6px">올해 기록에서 찾아요. 누르면 그날로 가요.</div><div id="jnHits" style="margin-top:8px"></div>' +
+      '<div class="jnAct"><button class="btn gray" id="jnX">닫기</button></div>');
+    $('jnX').onclick = jnClose;
+    var q = $('jnQ'); setTimeout(function () { q.focus(); }, 50);
+    q.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'Enter' || !q.value.trim()) return;
+      $('jnHits').innerHTML = '<div class="muted">찾는 중…</div>';
+      call('apiJournalSearch', token, q.value, {}).then(function (r) {
+        $('jnHits').innerHTML = r.list.length ? (r.total > r.list.length ? '<div class="small">' + r.total + '건 중 최근 ' + r.list.length + '건</div>' : '') +
+          r.list.map(function (e) {
+            return '<div class="jnRes" data-d="' + esc(e.date) + '"><div class="d">' + esc(jnDayTxt(e.date)) + (e.time ? ' · ' + esc(jnHour(e.time)) : '') + ' · ' + esc(e.who.join('·')) + '</div>' + esc(e.text) + '</div>';
+          }).join('') : '<div class="muted">찾은 기록이 없어요</div>';
+        pn.querySelectorAll('.jnRes').forEach(function (r2) { r2.onclick = function () { jnClose(); loadJournal(r2.dataset.d); }; });
+      }).catch(function (er) { $('jnHits').innerHTML = '<div class="err">' + esc(er.message) + '</div>'; });
+    });
+  }
   function renderClass() { if (!cl) return; ({ run: clRun, rev: clRev, bulk: clBulk, space: clSpace })[clView](); }
   function clRun() {
     if (!cl.manual && !cl._manLoad) {
