@@ -1420,7 +1420,7 @@
       d.sched.list.forEach(function (x) { (scData[x.date] = scData[x.date] || []).push(x); });
       scRanges.push([d.monthFrom, d.monthTo]);
     }
-    if (d.work && d.monthFrom) { resetWork(); wkInfo = d.work; addWork(d.work.list, d.monthFrom, d.monthTo); wkRanges.push([d.monthFrom, d.monthTo]); }
+    if (d.work && d.monthFrom) { resetWork(); wkInfo = wkNorm(d.work); addWork(d.work.list, d.monthFrom, d.monthTo); wkRanges.push([d.monthFrom, d.monthTo]); }
     lvCalData = {}; Object.keys(d.calendar).forEach(function (k) { lvCalData[k] = d.calendar[k]; });
     lvRanges = [[d.calFrom, d.calTo]];
     if (!lvReqMonth) lvReqMonth = d.today.slice(0, 7);
@@ -1491,7 +1491,7 @@
         if (lvFlt.vac) list.forEach(function (x) { shown.push('<span class="nm vc" title="' + esc(x.nick + ' ' + (x.kind || '') + ' ' + x.part) + '">' + esc(x.nick) + (x.part === '종일' ? '' : '<span class="hf">반차</span>') + (x.kind ? '<span class="k">' + (pc ? esc(x.kind) : esc(x.kind.slice(0, 1))) + '</span>' : '') + '</span>'); });
         if (lvFlt.wk) (wkData[d] || []).forEach(function (x) {
           var tail = x.type === '대체근무' && x.time ? (pc ? ' ' : '') + (+x.time) + (pc ? '시' : '') : (x.type === '지원' || x.type === '파견') && x.memo ? (pc ? ' ' + x.memo : x.memo.replace(/층$/, '')) : '';
-          shown.push('<span class="nm wk' + (x.type === '파견' ? ' out' : '') + '" title="' + esc(x.type + ' ' + x.who + ' ' + (x.time ? x.time + '시 ' : '') + (x.memo || '')) + '">' + esc(x.who) + esc(tail) + (x.type === '휴일근무' && pc ? '<span class="k">휴일</span>' : '') + '</span>');
+          shown.push('<span class="nm wk' + (x.type === '파견' || x.type === '지원' ? ' out' : '') + '" title="' + esc(wkLabel(x.type) + ' ' + x.who + ' ' + (x.time ? x.time + '시 ' : '') + (x.memo || '')) + '">' + esc(x.who) + esc(tail) + (x.type === '휴일근무' && pc ? '<span class="k">휴일</span>' : '') + '</span>');
         });
         if (lvFlt.sch) (scData[d] || []).forEach(function (x) { if (x.st === '취소') return; shown.push('<span class="nm sc' + (x.st === '완료' ? ' sdone' : '') + '" title="' + esc(x.type + ' ' + (x.time || '') + ' ' + (x.vendor || '') + ' ' + x.text) + '">' + esc(x.vendor ? x.vendor + ' ' + x.text : x.text) + '</span>'); });
         var cap = window.innerWidth >= 900 ? 5 : 3;
@@ -2033,7 +2033,7 @@
       (wkOff ? '' : '<button data-f="wk"' + (lvFlt.wk ? ' class="on"' : '') + '><i class="b" style="background:#2f6fe4"></i>근무</button>') +
       (scOff ? '' : '<button data-f="sch"' + (lvFlt.sch ? ' class="on"' : '') + '><i class="b" style="background:#8a63e8"></i>일정</button>') + '</div>' +
       '<div class="lvcal" id="lvCgrid">' + monthGrid(lvCalMonth, 'cal') + '</div>' +
-      '<div class="calkey"><span style="--c:#f2b800">휴가 (연차·대휴·반차)</span><span style="--c:#2f6fe4">휴일·대체근무·지원</span><span class="dot">파견</span><span style="--c:#8a63e8">예정 업무</span></div>' +
+      '<div class="calkey"><span style="--c:#f2b800">휴가 (연차·대휴·반차)</span><span style="--c:#2f6fe4">휴일·대체근무</span><span class="dot">파견</span><span style="--c:#8a63e8">예정 업무</span></div>' +
       '<div class="small" style="margin-top:4px">노란 칸: 휴가 ' + lv.warnAt + '명 이상</div></div>' +
       '<div class="card" id="lvCday"></div></div>' +
       '<div class="lvDim hide" id="lvCdim"></div>' +
@@ -2328,13 +2328,27 @@
   var wkData = {}, wkRanges = [], wkOff = false, wkInfo = null, wkType = '휴일근무';
   var WK_SHORT = { '휴일근무': '휴일', '대체근무': '대체', '지원': '지원', '파견': '파견' };
   var wkDraft = null, calRedraw = null;
+  /** 12/21 6번: 새 등록은 지원 대신 파견. 기존 지원 기록은 그대로 두고 화면에만 파견으로 보임.
+   *  파견지는 H스퀘어·대면센터·예비군(+직접 입력), 카카오페이는 2026-12-24까지. 서버가 예전 버전이어도 같게 보이도록 화면에서 맞춤 */
+  function wkLabel(t) { return t === '지원' ? '파견' : t; }
+  function wkNorm(info) {
+    if (!info) return info;
+    var types = (info.types || []).filter(function (t) { return t !== '지원'; });
+    if (types.indexOf('파견') < 0) types.push('파견');
+    var today = (lv && lv.today) || new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10);
+    var pl = (info.places || []).concat(['H스퀘어', '대면센터', '예비군'], today <= '2026-12-24' ? ['카카오페이'] : [])
+      .filter(function (x, i, a) { return x && a.indexOf(x) === i && !(x === '카카오페이' && today > '2026-12-24'); });
+    info.types = types; info.places = pl;
+    if (wkType === '지원') wkType = '파견';
+    return info;
+  }
   function calRefresh() { if (calRedraw) calRedraw(); }
   var wkTime = '08';
   function ensureWork(ym, cb) {
     if (wkOff) { cb(); return; }
     var a = ym + '-01', b = dAdd(ymAdd(ym, 1) + '-01', -1);
     if (wkRanges.some(function (r) { return r[0] <= a && r[1] >= b; })) { cb(); return; }
-    call('apiWorkList', token, a, b).then(function (r) { wkInfo = r; addWork(r.list, a, b); wkRanges.push([a, b]); cb(); })
+    call('apiWorkList', token, a, b).then(function (r) { wkInfo = wkNorm(r); addWork(r.list, a, b); wkRanges.push([a, b]); cb(); })
       .catch(function (e) { if (offMsg(e)) wkOff = true; cb(); });
   }
   function addWork(list, a, b) {
@@ -2349,7 +2363,7 @@
   function wkPutLocal(x) { for (var d = x.from; d <= x.to; d = dAdd(d, 1)) (wkData[d] = wkData[d] || []).push(x); }
   function wkDropLocal(id) { Object.keys(wkData).forEach(function (k) { wkData[k] = wkData[k].filter(function (x) { return x.id !== id; }); if (!wkData[k].length) delete wkData[k]; }); }
   function wkRowHtml(x) {
-    return '<div class="scrow' + (x.tmp ? ' pend' : '') + '"><div class="when">' + esc(x.from === x.to ? md(x.from) : md2(x.from) + '~' + md2(x.to)) + '</div><div class="tx"><span class="sctag tw">' + esc(x.type) + '</span>' + esc(x.who) +
+    return '<div class="scrow' + (x.tmp ? ' pend' : '') + '"><div class="when">' + esc(x.from === x.to ? md(x.from) : md2(x.from) + '~' + md2(x.to)) + '</div><div class="tx"><span class="sctag tw">' + esc(wkLabel(x.type)) + '</span>' + esc(x.who) +
       (x.time ? ' <b>' + esc(x.time) + '시 출근</b>' : '') + (x.memo ? ' <span class="small">· ' + esc(x.memo) + '</span>' : '') + (x.by ? ' <span class="small">· 등록 ' + esc(x.by) + '</span>' : '') + '</div>' +
       (x.tmp ? '<span class="pendTx">저장 중</span>' : wkInfo && wkInfo.canEdit ? '<button class="mini" data-wd="' + esc(x.id) + '">삭제</button>' : '') + '</div>';
   }
@@ -2361,7 +2375,7 @@
       '<label>대상자</label><div id="wkWho">' + wkInfo.people.map(function (p) { return '<label class="chk"><input type="checkbox" value="' + esc(p.id) + '">' + esc(p.nick) + '</label>'; }).join('') + '</div>' +
       '<div id="wkTm" class="' + (wkType === '대체근무' ? '' : 'hide') + '"><label>출근시간</label><div class="seg" id="wkTmSeg" style="margin-top:0">' + (wkInfo.times || ['08', '11']).map(function (t) { return '<button data-v="' + esc(t) + '"' + (t === wkTime ? ' class="on"' : '') + '>' + esc(t) + '시</button>'; }).join('') + '</div></div>' +
       '<label id="wkMemoL">' + wkMemoLabel() + '</label><div class="chips' + (wkType === '파견' || wkType === '지원' ? '' : ' hide') + '" id="wkPl" style="margin-bottom:6px"></div>' +
-      '<input class="in" id="wkMemo" maxlength="100" placeholder="' + (wkType === '지원' ? '예: 15층' : '') + '">' +
+      '<input class="in" id="wkMemo" maxlength="100" placeholder="' + (wkType === '지원' ? '예: 15층' : wkType === '파견' ? '위에서 고르거나 직접 입력' : '') + '">' +
       '<button class="btn" id="wkSave">등록</button><div class="err" id="wkErr"></div></div>';
   }
   function wkMemoLabel() { return wkType === '파견' ? '파견지' : wkType === '지원' ? '지원 위치' : '메모 (선택)'; }
@@ -2371,7 +2385,7 @@
         twoTap(b, '한 번 더 누르면 삭제', function () {
           var snap = wkSnap(), id = b.dataset.wd;
           wkDropLocal(id); after();
-          call('apiWorkDel', token, id).then(function () { toast('삭제 완료'); })
+          call('apiWorkDel', token, id).then(function (r) { if (r && r.dropped) { toast('삭제 완료 · 대휴 ' + r.dropped + '일 함께 삭제'); loadLeave(); } else toast('삭제 완료'); })
             .catch(function (e) { wkData = JSON.parse(snap); after(); toast(e.message); wkRanges = []; ensureWork(lvCalMonth, after); });
         });
       };
@@ -2385,7 +2399,7 @@
       $('wkPl').querySelectorAll('[data-pl]').forEach(function (b) { b.onclick = function () { $('wkMemo').value = b.dataset.pl; }; });
       $('wkTm').classList.toggle('hide', wkType !== '대체근무');
       $('wkMemoL').textContent = wkMemoLabel();
-      $('wkMemo').placeholder = wkType === '지원' ? '예: 15층' : '';
+      $('wkMemo').placeholder = wkType === '지원' ? '예: 15층' : wkType === '파견' ? '위에서 고르거나 직접 입력' : '';
     }
     $('wkType').querySelectorAll('button').forEach(function (b) { b.onclick = function () { wkType = b.dataset.v; setSeg('wkType', wkType); kind(); }; });
     $('wkTmSeg').querySelectorAll('button').forEach(function (b) { b.onclick = function () { wkTime = b.dataset.v; setSeg('wkTmSeg', wkTime); }; });
@@ -2410,7 +2424,13 @@
       ids.forEach(function (id, i) { wkPutLocal({ id: 'tmp' + n + '_' + i, from: o.from, to: o.to, type: o.type, who: nick[id] || id, memo: o.memo, by: me ? me.nick : '', time: o.time, tmp: true }); });
       after();
       call('apiWorkAdd', token, o)
-        .then(function (r) { if (r && r.list) addWork(r.list, r.from, r.to); else { wkData = JSON.parse(snap); wkRanges = []; } toast('등록 완료'); calRefresh(); })
+        .then(function (r) {
+          if (r && r.list) addWork(r.list, r.from, r.to); else { wkData = JSON.parse(snap); wkRanges = []; }
+          var ea = (r && r.earned) || []; // 13번: 서버가 휴일근무 대휴를 자동 적립하면 알려 줌
+          toast(ea.length ? '등록 완료 · 대휴 적립 ' + ea.map(function (e) { return e.nick + ' ' + e.days + '일'; }).join(', ') : '등록 완료');
+          calRefresh();
+          if (ea.some(function (e) { return me && e.id === String(me.id).toLowerCase(); })) loadLeave(); // 내 대휴 숫자 새로 고침
+        })
         .catch(function (e) { wkData = JSON.parse(snap); wkDraft = { o: o, err: e.message }; calRefresh(); wkRanges = []; ensureWork(lvCalMonth, function () { if (!$('wkForm') || $('wkForm').classList.contains('hide')) calRefresh(); }); }); // 응답을 못 받았어도 서버에 들어갔으면 다시 불러와 보임
     };
   }
