@@ -3336,7 +3336,7 @@ table.jnT tr.jnBarRow td.bo { background: #4a86e8; } table.jnT tr.jnBarRow td.bo
           '<button class="ckOX o' + (v === 'O' ? ' on' : '') + '" data-i="' + esc(it.id) + '" data-v="O" aria-label="정상">O</button>' +
           '<button class="ckOX x' + (v === 'X' ? ' on' : '') + '" data-i="' + esc(it.id) + '" data-v="X" aria-label="이상">X</button></div>';
       }).join('') : '<div class="muted">오늘 할 항목이 없어요. 「전체 항목」으로 볼 수 있어요.</div>') +
-      '<div class="err" id="ckErr"></div><div class="jnAct"><button class="btn gray" id="ckMonth">이달 표 보기</button><button class="btn" id="ckSave"' + (ckDraft[z.zone] ? '' : ' disabled') + '>저장</button></div></div>';
+      '<div class="err" id="ckErr"></div><a class="small hide" id="ckFileLink" target="_blank" rel="noopener">점검표 파일 열기</a><div class="jnAct">' + (d.canSync ? '<button class="btn gray" id="ckSync">점검표 파일에 지금 반영</button>' : '') + '<button class="btn gray" id="ckMonth">이달 표 보기</button><button class="btn" id="ckSave"' + (ckDraft[z.zone] ? '' : ' disabled') + '>저장</button></div></div>';
     var notes = d.notes.filter(function (n) { return n.zone === z.zone; });
     html += '<div class="card"><div class="jnHead"><b class="jnDate" style="font-size:16px">특이사항 · 이달</b><button class="jnBtn y" id="ckNoteAdd">+ 적기</button></div>' +
       (notes.length ? notes.map(function (n) {
@@ -3368,6 +3368,16 @@ table.jnT tr.jnBarRow td.bo { background: #4a86e8; } table.jnT tr.jnBarRow td.bo
         .catch(function (e) { $('ckErr').textContent = e.message; btn.disabled = false; }).then(function () { ckBusy = false; });
     };
     $('ckMonth').onclick = function () { ckMonthOpen(z.zone, d.date.slice(0, 7)); };
+    // 12/22 해성: 원본 점검표 파일은 매일 밤 자동으로 채워지고, 급할 때 관리자가 바로 반영 (Check.gs v0.9.8)
+    if ($('ckSync')) $('ckSync').onclick = function () {
+      var b = this; if (b.disabled) return; b.disabled = true; b.textContent = '반영 중… (1분쯤)';
+      call('apiCheckSyncNow', token, d.date.slice(0, 7)).then(function (r) {
+        b.disabled = false; b.textContent = '점검표 파일에 지금 반영';
+        var bad = (r.log || []).filter(function (x) { return /없음/.test(x); });
+        toast(bad.length ? '반영 완료 · 확인 필요 ' + bad.length + '곳' : '점검표 파일 반영 완료');
+        if (r.url && /^https:\/\/docs\.google\.com\//.test(r.url)) { var a = $('ckFileLink'); if (a) { a.href = r.url; a.classList.remove('hide'); } }
+      }).catch(function (e) { b.disabled = false; b.textContent = '점검표 파일에 지금 반영'; toast(offMsg(e) ? '서버 Check.gs를 v0.9.8로 바꾸면 쓸 수 있어요.' : e.message); });
+    };
     $('ckNoteAdd').onclick = function () { ckNoteOpen(null, ''); };
     document.querySelectorAll('#ckBody .jnRes[data-n]').forEach(function (el) { el.onclick = function () { ckNoteOpen(d.notes.filter(function (n) { return n.id === el.dataset.n; })[0]); }; });
   }
