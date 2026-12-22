@@ -549,6 +549,7 @@
   @media (min-width: 900px) { .me .right .bell { order: -1; } }
   @media (min-width: 900px) { nav .ciFoot { margin: auto 12px 4px; height: 20px; width: auto; align-self: flex-start; flex: none; } }
 /* ===== 12/22 수정 모음 ===== */
+.fastWait > * { opacity: .55; transition: opacity .1s; } .fastWait .jnHead { opacity: 1; }
 .badge.dd { background: #fff1c9; color: #8a5a00; } .badge.dd.hot { background: #fde2e1; color: var(--red); }
 .lvExpPop { position: absolute; z-index: 80; background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.16); padding: 8px 12px; font-size: 13px; line-height: 1.6; max-width: 300px; }
 .lvcal .dc .dh { display: block; }
@@ -3050,14 +3051,52 @@ table.jnT tr.jnBarRow td.bo { background: #4a86e8; } table.jnT tr.jnBarRow td.bo
   function jnAdd(s, n) { var d = new Date(s + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
   function jnDayTxt(s) { var d = new Date(s + 'T00:00:00Z'); return (d.getUTCMonth() + 1) + '월 ' + d.getUTCDate() + '일 (' + '일월화수목금토'.charAt(d.getUTCDay()) + ')'; }
   function jnHour(t) { return t ? Number(t) + '시' : ''; }
+  /** 12/22 해성: 날짜 좌우 버튼이 느림 → 오늘 달력처럼 바로 넘김.
+   *  본 날은 기억해 두고 바로 그린 뒤 뒤에서 새로 받아 바뀐 것만 다시 그림. 앞뒤 날은 미리 받아 둠. 빨리 여러 번 눌러도 마지막 날만 그림 */
+  function fastDay(o) {
+    var key = o.date || '', seq = ++o.st.seq, hit = key && o.st.cache[key];
+    if (hit) o.show(hit);
+    else if (o.cur() && key) { o.wait(key); }
+    else if (!o.cur()) $(o.body).innerHTML = '<div class="loadIl"><img src="assets/illust/loading.png" alt="" width="40" height="40"><span class="muted">불러오는 중…</span></div>';
+    o.st.busy[key] = 1;
+    call(o.fn, token, key).then(function (d) {
+      delete o.st.busy[key];
+      var same = o.st.cache[d.date] && JSON.stringify(o.st.cache[d.date]) === JSON.stringify(d);
+      o.st.cache[d.date] = d;
+      if (seq !== o.st.seq) return;
+      if (!same || !hit) o.show(d, !!hit);
+      fastPre(o, d);
+    }).catch(function (e) { delete o.st.busy[key]; if (seq === o.st.seq && !hit) o.fail(e); });
+  }
+  function fastPre(o, d) {
+    [jnAdd(d.date, -1)].concat(d.date < d.today ? [jnAdd(d.date, 1)] : []).forEach(function (k) {
+      if (o.st.cache[k] || o.st.busy[k]) return;
+      o.st.busy[k] = 1;
+      call(o.fn, token, k).then(function (x) { o.st.cache[x.date] = x; }).catch(function () {}).then(function () { delete o.st.busy[k]; });
+    });
+  }
+  function fastWait(body, key) { // 아직 못 받은 날: 날짜만 먼저 바꾸고 내용은 흐리게
+    var b = $(body); if (!b) return;
+    b.classList.add('fastWait');
+    var t = b.querySelector('.jnDate'); if (t && t.firstChild) t.firstChild.nodeValue = jnDayTxt(key);
+    var pk = b.querySelector('input[type="date"]'); if (pk) pk.value = key;
+  }
+  var jnSt = { cache: {}, busy: {}, seq: 0 };
   function loadJournal(date) {
-    if (!jn) $('jnBody').innerHTML = '<div class="loadIl"><img src="assets/illust/loading.png" alt="" width="40" height="40"><span class="muted">불러오는 중…</span></div>';
-    call('apiJournalDay', token, date || '').then(function (d) { jn = d; jnDate = d.date; renderJournal(); }).catch(function (e) {
+    jnDate = date || jnDate;
+    fastDay({ st: jnSt, fn: 'apiJournalDay', date: date || '', body: 'jnBody', cur: function () { return jn; },
+      wait: function (k) { fastWait('jnBody', k); },
+      show: function (d) { jn = d; jnDate = d.date; $('jnBody').classList.remove('fastWait'); renderJournal(); },
+      fail: jnFail });
+  }
+  function jnFail(e) {
+    $('jnBody').classList.remove('fastWait');
+    (function () {
       var m = e.message || '';
       if (offMsg(e)) m = '일지 서버(Journal.gs)를 붙이고 새 버전으로 배포하면 쓸 수 있어요.';
       else if (m.indexOf('권한') >= 0) m = '이 계정은 일지 메뉴를 쓰지 않아요.';
       $('jnBody').innerHTML = '<div class="card"><div class="muted">' + esc(m) + '</div></div>';
-    });
+    })();
   }
   function jnBadges(p) {
     return (p.part ? '<span class="jnBadge part">' + esc(p.part) + '</span>' : '') +
@@ -3083,6 +3122,7 @@ table.jnT tr.jnBarRow td.bo { background: #4a86e8; } table.jnT tr.jnBarRow td.bo
       (e.edited ? ' <span class="ed">수정됨</span>' : '') + '</button>';
   }
   function renderJournal() {
+    if (jn && jn.date) jnSt.cache[jn.date] = jn;
     var d = jn; if (!d) return;
     var people = d.people.filter(function (p) { return !jnPart || p.part === jnPart; });
     var byPerson = {};
@@ -3132,8 +3172,8 @@ table.jnT tr.jnBarRow td.bo { background: #4a86e8; } table.jnT tr.jnBarRow td.bo
         (p.id === d.me.id ? '<button class="jnFix" data-fix="1">급할 때만 · 추가/수정</button>' : '') + '</div>';
     }).join('') + '</div>';
     $('jnBody').innerHTML = head + pc + mob;
-    $('jnPrev').onclick = function () { loadJournal(jnAdd(d.date, -1)); };
-    $('jnNext').onclick = function () { if (d.date < d.today) loadJournal(jnAdd(d.date, 1)); };
+    $('jnPrev').onclick = function () { loadJournal(jnAdd(jnDate || d.date, -1)); };
+    $('jnNext').onclick = function () { var t = jnDate || d.date; if (t < d.today) loadJournal(jnAdd(t, 1)); };
     $('jnPick').onchange = function () { if (this.value) loadJournal(this.value > d.today ? d.today : this.value); };
     if ($('jnToday')) $('jnToday').onclick = function () { loadJournal(d.today); };
     $('jnWrite').onclick = function () { jnOpen(null, { ids: [d.me.id] }); };
@@ -3237,14 +3277,22 @@ table.jnT tr.jnBarRow td.bo { background: #4a86e8; } table.jnT tr.jnBarRow td.bo
   // 기존 점검표처럼 구역마다 항목에 O/X. 그날 할 항목(일일·금요일 주간·마지막 평일 월간)이 먼저, 「전체 항목」으로 나머지도.
   // X를 누르면 특이사항(일자·층·위치·내용·조치자·조치결과)을 바로 적을 수 있다. 휴대폰에서도 입력한다(현장 점검).
   var ck = null, ckDate = '', ckZone = '', ckAll = false, ckDraft = {}, ckBusy = false;
+  var ckSt = { cache: {}, busy: {}, seq: 0 };
   function loadCheck(date) {
-    if (!ck) $('ckBody').innerHTML = '<div class="loadIl"><img src="assets/illust/loading.png" alt="" width="40" height="40"><span class="muted">불러오는 중…</span></div>';
-    call('apiCheckDay', token, date || '').then(function (d) { ck = d; ckDate = d.date; ckDraft = {}; renderCheck(); }).catch(function (e) {
+    ckDate = date || ckDate;
+    fastDay({ st: ckSt, fn: 'apiCheckDay', date: date || '', body: 'ckBody', cur: function () { return ck; },
+      wait: function (k) { fastWait('ckBody', k); },
+      show: function (d, again) { if (!(again && ck && ck.date === d.date)) ckDraft = {}; ck = d; ckDate = d.date; $('ckBody').classList.remove('fastWait'); renderCheck(); },
+      fail: ckFail });
+  }
+  function ckFail(e) {
+    $('ckBody').classList.remove('fastWait');
+    (function () {
       var m = e.message || '';
       if (offMsg(e)) m = '점검 서버(Check.gs)를 붙이고 새 버전으로 배포하면 쓸 수 있어요.';
       else if (m.indexOf('권한') >= 0) m = '이 계정은 일지 메뉴를 쓰지 않아요.';
       $('ckBody').innerHTML = '<div class="card"><div class="muted">' + esc(m) + '</div></div>';
-    });
+    })();
   }
   function ckRes(z) { var r = {}; Object.keys(z.res || {}).forEach(function (k) { r[k] = z.res[k]; }); Object.keys(ckDraft[z.zone] || {}).forEach(function (k) { r[k] = ckDraft[z.zone][k]; }); return r; }
   function ckCount(z) { var r = ckRes(z), done = z.dueIds.filter(function (id) { return r[id]; }).length, x = Object.keys(r).filter(function (k) { return r[k] === 'X'; }).length; return { done: done, total: z.dueIds.length, x: x }; }
@@ -3258,6 +3306,7 @@ table.jnT tr.jnBarRow td.bo { background: #4a86e8; } table.jnT tr.jnBarRow td.bo
   }
   function renderCheck() {
     var d = ck; if (!d) return;
+    if (d.date) ckSt.cache[d.date] = d;
     if (!d.imported) { $('ckBody').innerHTML = '<div class="card"><div class="muted">점검 항목이 아직 없어요. Apps Script 편집기에서 ckImportItems를 한 번 실행하면 점검표 파일의 항목이 들어와요.</div></div>'; return; }
     if (!ckZone || !d.zones.some(function (z) { return z.zone === ckZone; })) ckZone = d.zones[0].zone;
     var z = d.zones.filter(function (x) { return x.zone === ckZone; })[0], r = ckRes(z);
@@ -3297,8 +3346,8 @@ table.jnT tr.jnBarRow td.bo { background: #4a86e8; } table.jnT tr.jnBarRow td.bo
     $('ckBody').innerHTML = html;
     ckSpace($('ckBody'));
     $('ckZoneSel').onchange = function () { ckZone = this.value; renderCheck(); };
-    $('ckPrev').onclick = function () { loadCheck(jnAdd(d.date, -1)); };
-    $('ckNext').onclick = function () { if (d.date < d.today) loadCheck(jnAdd(d.date, 1)); };
+    $('ckPrev').onclick = function () { loadCheck(jnAdd(ckDate || d.date, -1)); };
+    $('ckNext').onclick = function () { var t = ckDate || d.date; if (t < d.today) loadCheck(jnAdd(t, 1)); };
     $('ckPick').onchange = function () { if (this.value) loadCheck(this.value > d.today ? d.today : this.value); };
     if ($('ckToday')) $('ckToday').onclick = function () { loadCheck(d.today); };
     document.querySelectorAll('#ckBody .ckZones button').forEach(function (b) { b.onclick = function () { ckZone = b.dataset.z; renderCheck(); }; });
