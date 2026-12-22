@@ -524,6 +524,25 @@
   }
   @media (min-width: 900px) { .me .right .bell { order: -1; } }
   @media (min-width: 900px) { nav .ciFoot { margin: auto 12px 4px; height: 20px; width: auto; align-self: flex-start; flex: none; } }
+/* ===== 일지 · 시설 점검 (v0.9.7) ===== */
+.ckZones { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.ckZones button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 11px; font-size: 13px; cursor: pointer; }
+.ckZones button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+.ckZones button.done:not(.on) { border-color: #6aa84f; }
+.ckZones .n { font-size: 11px; opacity: .75; } .ckZones .xn { font-size: 11px; color: var(--red); font-weight: 700; }
+.ckZones button.on .xn { color: #ffb4ae; }
+.ckSect { font-size: 12px; font-weight: 700; color: var(--sub); margin: 12px 0 4px; }
+.ckRow { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.ckTx { flex: 1; font-size: 15px; line-height: 1.4; }
+.ckCyc { flex: none; font-size: 11px; border-radius: 6px; padding: 2px 6px; background: #f1f2f4; color: var(--sub); }
+.ckCyc.c주간 { background: var(--blue-soft); color: var(--blue); } .ckCyc.c월간 { background: #f3e8ff; color: #6b3fa0; }
+.ckOX { flex: none; width: 46px; height: 40px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; font-size: 17px; font-weight: 800; color: #b5b9c0; cursor: pointer; }
+.ckOX.o.on { background: #6aa84f; border-color: #6aa84f; color: #fff; }
+.ckOX.x.on { background: var(--red); border-color: var(--red); color: #fff; }
+@media (min-width: 900px) { .jnPanel.wide { width: min(1100px, 92vw); } }
+table.ckM td { text-align: center; min-width: 26px; padding: 4px 2px; }
+table.ckM td.who { text-align: left; min-width: 220px; white-space: normal; }
+table.ckM th.we { color: var(--red); } table.ckM td.mo { color: var(--green); font-weight: 700; } table.ckM td.mx { color: #fff; background: var(--red); font-weight: 700; }
 /* ===== 일지 · 일일 업무 (v0.9.5) ===== */
 .jnHead { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .jnHead .jnDate { font-size: 17px; font-weight: 700; margin-right: auto; }
@@ -750,10 +769,11 @@ table.jnT tr.jnBarRow td.bo { background: #4a86e8; } table.jnT tr.jnBarRow td.bo
     <!-- 일지 -->
     <div id="tCal" class="tab hide">
       <div class="top"><h2>일지</h2>
-        <div class="seg" id="jnSeg"><button data-v="day" class="on">일일 업무</button><button data-v="class">업무분류</button></div>
+        <div class="seg" id="jnSeg"><button data-v="day" class="on">일일 업무</button><button data-v="check">시설 점검</button><button data-v="class">업무분류</button></div>
         <div class="seg hide" id="clSeg"><button data-v="run" class="on">분류</button><button data-v="rev" class="hide" id="clRevBtn">사례 검토</button><button data-v="bulk" class="hide" id="clBulkBtn">대량 검증</button></div>
       </div>
       <div class="pad" id="jnBody"><div class="loadIl"><img src="assets/illust/loading.png" alt="" width="40" height="40"><span class="muted">불러오는 중…</span></div></div>
+      <div class="pad hide" id="ckBody"></div>
       <div class="pad hide" id="clBody"><div class="loadIl"><img src="assets/illust/loading.png" alt="" width="40" height="40"><span class="muted">불러오는 중…</span></div></div>
     </div>
 
@@ -2874,11 +2894,12 @@ table.jnT tr.jnBarRow td.bo { background: #4a86e8; } table.jnT tr.jnBarRow td.bo
   var calView = 'day', jn = null, jnDate = '', jnPart = '', jnBusy = false;
   document.querySelectorAll('#jnSeg button').forEach(function (b) { b.onclick = function () { calView = b.dataset.v; setSeg('jnSeg', calView); loadCal(); }; });
   function loadCal() {
-    var day = calView === 'day';
+    var day = calView === 'day', chk = calView === 'check', cls = calView === 'class';
     $('jnBody').classList.toggle('hide', !day);
-    $('clBody').classList.toggle('hide', day);
-    $('clSeg').classList.toggle('hide', day);
-    if (day) loadJournal(jnDate); else loadClass();
+    $('ckBody').classList.toggle('hide', !chk);
+    $('clBody').classList.toggle('hide', !cls);
+    $('clSeg').classList.toggle('hide', !cls);
+    if (day) loadJournal(jnDate); else if (chk) loadCheck(ckDate); else loadClass();
   }
   function jnAdd(s, n) { var d = new Date(s + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
   function jnDayTxt(s) { var d = new Date(s + 'T00:00:00Z'); return (d.getUTCMonth() + 1) + '월 ' + d.getUTCDate() + '일 (' + '일월화수목금토'.charAt(d.getUTCDay()) + ')'; }
@@ -3057,6 +3078,125 @@ table.jnT tr.jnBarRow td.bo { background: #4a86e8; } table.jnT tr.jnBarRow td.bo
         pn.querySelectorAll('.jnRes').forEach(function (r2) { r2.onclick = function () { jnClose(); loadJournal(r2.dataset.d); }; });
       }).catch(function (er) { $('jnHits').innerHTML = '<div class="err">' + esc(er.message) + '</div>'; });
     });
+  }
+  // ===== 일지 · 시설 점검 (v0.9.7, 일지 통합 PRD 3단계) =====
+  // 기존 점검표처럼 구역마다 항목에 O/X. 그날 할 항목(일일·금요일 주간·마지막 평일 월간)이 먼저, 「전체 항목」으로 나머지도.
+  // X를 누르면 특이사항(일자·층·위치·내용·조치자·조치결과)을 바로 적을 수 있다. 휴대폰에서도 입력한다(현장 점검).
+  var ck = null, ckDate = '', ckZone = '', ckAll = false, ckDraft = {}, ckBusy = false;
+  function loadCheck(date) {
+    if (!ck) $('ckBody').innerHTML = '<div class="loadIl"><img src="assets/illust/loading.png" alt="" width="40" height="40"><span class="muted">불러오는 중…</span></div>';
+    call('apiCheckDay', token, date || '').then(function (d) { ck = d; ckDate = d.date; ckDraft = {}; renderCheck(); }).catch(function (e) {
+      var m = e.message || '';
+      if (offMsg(e)) m = '점검 서버(Check.gs)를 붙이고 새 버전으로 배포하면 쓸 수 있어요.';
+      else if (m.indexOf('권한') >= 0) m = '이 계정은 일지 메뉴를 쓰지 않아요.';
+      $('ckBody').innerHTML = '<div class="card"><div class="muted">' + esc(m) + '</div></div>';
+    });
+  }
+  function ckRes(z) { var r = {}; Object.keys(z.res || {}).forEach(function (k) { r[k] = z.res[k]; }); Object.keys(ckDraft[z.zone] || {}).forEach(function (k) { r[k] = ckDraft[z.zone][k]; }); return r; }
+  function ckCount(z) { var r = ckRes(z), done = z.dueIds.filter(function (id) { return r[id]; }).length, x = Object.keys(r).filter(function (k) { return r[k] === 'X'; }).length; return { done: done, total: z.dueIds.length, x: x }; }
+  function renderCheck() {
+    var d = ck; if (!d) return;
+    if (!d.imported) { $('ckBody').innerHTML = '<div class="card"><div class="muted">점검 항목이 아직 없어요. Apps Script 편집기에서 ckImportItems를 한 번 실행하면 점검표 파일의 항목이 들어와요.</div></div>'; return; }
+    if (!ckZone || !d.zones.some(function (z) { return z.zone === ckZone; })) ckZone = d.zones[0].zone;
+    var z = d.zones.filter(function (x) { return x.zone === ckZone; })[0], r = ckRes(z);
+    var dueTxt = Object.keys(d.due).join('·') || '쉬는 날';
+    var html = '<div class="card"><div class="jnHead"><div class="jnDate">' + esc(jnDayTxt(d.date)) + (d.past ? '<span class="jnPast">지난 날</span>' : ' · 오늘') + '<span class="jnPast">' + esc(dueTxt) + '</span></div>' +
+      '<button class="jnBtn" id="ckPrev" aria-label="이전 날">‹</button><input type="date" class="jnBtn" id="ckPick" value="' + esc(d.date) + '" max="' + esc(d.today) + '" aria-label="날짜 고르기">' +
+      '<button class="jnBtn" id="ckNext" aria-label="다음 날"' + (d.date >= d.today ? ' disabled' : '') + '>›</button>' + (d.past ? '<button class="jnBtn" id="ckToday">오늘로</button>' : '') + '</div>' +
+      '<div class="ckZones">' + d.zones.map(function (x) {
+        var c = ckCount(x);
+        return '<button data-z="' + esc(x.zone) + '" class="' + (x.zone === ckZone ? 'on ' : '') + (c.total && c.done === c.total ? 'done' : '') + '">' + esc(x.zone) +
+          (c.total ? ' <span class="n">' + c.done + '/' + c.total + '</span>' : '') + (c.x ? ' <span class="xn">X' + c.x + '</span>' : '') + '</button>';
+      }).join('') + '</div></div>';
+    var items = ckAll ? z.items : z.items.filter(function (it) { return z.dueIds.indexOf(it.id) >= 0 || r[it.id]; });
+    var sect = '';
+    html += '<div class="card"><div class="jnHead"><b class="jnDate" style="font-size:16px">' + esc(z.zone) + '</b>' +
+      '<button class="jnBtn" id="ckAllO">할 항목 모두 O</button><button class="jnBtn" id="ckAllT">' + (ckAll ? '할 항목만' : '전체 항목') + '</button></div>' +
+      (z.by ? '<div class="jnNote">점검 ' + esc(z.by) + ' · ' + esc(z.at) + '</div>' : '') +
+      (items.length ? items.map(function (it) {
+        var head = it.sect !== sect ? '<div class="ckSect">' + esc(it.sect || '') + '</div>' : ''; sect = it.sect;
+        var v = r[it.id] || '';
+        return head + '<div class="ckRow"><span class="ckCyc c' + esc(it.cycle) + '">' + esc(it.cycle) + '</span><span class="ckTx">' + esc(it.text) + '</span>' +
+          '<button class="ckOX o' + (v === 'O' ? ' on' : '') + '" data-i="' + esc(it.id) + '" data-v="O" aria-label="정상">O</button>' +
+          '<button class="ckOX x' + (v === 'X' ? ' on' : '') + '" data-i="' + esc(it.id) + '" data-v="X" aria-label="이상">X</button></div>';
+      }).join('') : '<div class="muted">오늘 할 항목이 없어요. 「전체 항목」으로 볼 수 있어요.</div>') +
+      '<div class="err" id="ckErr"></div><div class="jnAct"><button class="btn gray" id="ckMonth">이달 표 보기</button><button class="btn" id="ckSave"' + (ckDraft[z.zone] ? '' : ' disabled') + '>저장</button></div></div>';
+    var notes = d.notes.filter(function (n) { return n.zone === z.zone; });
+    html += '<div class="card"><div class="jnHead"><b class="jnDate" style="font-size:16px">특이사항 · 이달</b><button class="jnBtn y" id="ckNoteAdd">+ 적기</button></div>' +
+      (notes.length ? notes.map(function (n) {
+        return '<div class="jnRes" data-n="' + esc(n.id) + '"><div class="d">' + esc(jnDayTxt(n.date)) + ' · ' + esc(n.by) + (n.floor ? ' · ' + esc(n.floor) : '') + (n.place ? ' ' + esc(n.place) : '') + '</div>' + esc(n.text) +
+          (n.result ? '<div class="small" style="color:var(--green)">→ ' + esc(n.result) + (n.fixer ? ' (' + esc(n.fixer) + ')' : '') + '</div>' : '<div class="small" style="color:var(--red)">조치 전</div>') + '</div>';
+      }).join('') : '<div class="muted">이달 특이사항이 없어요</div>') + '</div>';
+    $('ckBody').innerHTML = html;
+    $('ckPrev').onclick = function () { loadCheck(jnAdd(d.date, -1)); };
+    $('ckNext').onclick = function () { if (d.date < d.today) loadCheck(jnAdd(d.date, 1)); };
+    $('ckPick').onchange = function () { if (this.value) loadCheck(this.value > d.today ? d.today : this.value); };
+    if ($('ckToday')) $('ckToday').onclick = function () { loadCheck(d.today); };
+    document.querySelectorAll('#ckBody .ckZones button').forEach(function (b) { b.onclick = function () { ckZone = b.dataset.z; renderCheck(); }; });
+    document.querySelectorAll('#ckBody .ckOX').forEach(function (b) {
+      b.onclick = function () {
+        var cur = ckRes(z)[b.dataset.i] || '', nv = cur === b.dataset.v ? '' : b.dataset.v;
+        (ckDraft[z.zone] = ckDraft[z.zone] || {})[b.dataset.i] = nv;
+        renderCheck();
+        if (nv === 'X') { var it = z.items.filter(function (x) { return x.id === b.dataset.i; })[0]; ckNoteOpen(null, it ? it.text : ''); }
+      };
+    });
+    $('ckAllO').onclick = function () { var dr = ckDraft[z.zone] = ckDraft[z.zone] || {}, cr = ckRes(z); z.dueIds.forEach(function (id) { if (!cr[id]) dr[id] = 'O'; }); renderCheck(); };
+    $('ckAllT').onclick = function () { ckAll = !ckAll; renderCheck(); };
+    $('ckSave').onclick = function () {
+      if (ckBusy) return; ckBusy = true; this.disabled = true;
+      var res = ckRes(z), btn = this;
+      call('apiCheckSave', token, d.date, z.zone, res).then(function (nd) { ck = nd; delete ckDraft[z.zone]; renderCheck(); toast('저장했어요'); })
+        .catch(function (e) { $('ckErr').textContent = e.message; btn.disabled = false; }).then(function () { ckBusy = false; });
+    };
+    $('ckMonth').onclick = function () { ckMonthOpen(z.zone, d.date.slice(0, 7)); };
+    $('ckNoteAdd').onclick = function () { ckNoteOpen(null, ''); };
+    document.querySelectorAll('#ckBody .jnRes[data-n]').forEach(function (el) { el.onclick = function () { ckNoteOpen(d.notes.filter(function (n) { return n.id === el.dataset.n; })[0]); }; });
+  }
+  /** 특이사항 창: 기존 순번 표 칸 그대로 */
+  function ckNoteOpen(n, text) {
+    var d = ck;
+    var f = function (id, label, v, ph) { return '<label for="' + id + '">' + label + '</label><input class="in" id="' + id + '" value="' + esc(v || '') + '" placeholder="' + esc(ph || '') + '">'; };
+    var pn = jnPanel('<h3>특이사항 · ' + esc(n ? n.zone : ckZone) + ' · ' + esc(jnDayTxt(n ? n.date : d.date)) + '</h3>' +
+      '<div class="fRow"><div>' + f('ckFl', '층', n && n.floor, '예: A동 7층') + '</div><div>' + f('ckPl', '위치', n && n.place, '예: F호기 앞') + '</div></div>' +
+      '<label for="ckTx">내용</label><textarea class="in" id="ckTx">' + esc(n ? n.text : text) + '</textarea>' +
+      '<div class="fRow"><div>' + f('ckFx', '조치자', n && n.fixer) + '</div><div>' + f('ckRs', '조치결과', n && n.result, '예: 12/22 조치완료') + '</div></div>' +
+      f('ckMm', '특이사항', n && n.memo) +
+      (n ? '<div class="jnHist">점검자 ' + esc(n.by) + (n.editBy ? '<br>고친 사람 ' + esc(n.editBy) + ' · ' + esc(n.editAt) : '') + '</div>' : '') +
+      '<div class="err" id="ckNErr"></div><div class="jnAct">' + (n ? '<button class="btn gray" id="ckNDel" style="color:var(--red)">지우기</button>' : '<button class="btn gray" id="ckNX">닫기</button>') +
+      '<button class="btn" id="ckNSave">저장</button></div>');
+    if ($('ckNX')) $('ckNX').onclick = jnClose;
+    var send = function (o, btn) {
+      if (ckBusy) return; ckBusy = true; btn.disabled = true;
+      call('apiCheckNote', token, o).then(function (nd) { var keep = ckDraft; ck = nd; ckDraft = keep; jnClose(); renderCheck(); toast(o.del ? '지웠어요' : '저장했어요'); })
+        .catch(function (e) { $('ckNErr').textContent = e.message; btn.disabled = false; }).then(function () { ckBusy = false; });
+    };
+    $('ckNSave').onclick = function () {
+      var o = { id: n ? n.id : '', date: d.date, zone: n ? n.zone : ckZone, floor: $('ckFl').value, place: $('ckPl').value, text: $('ckTx').value, fixer: $('ckFx').value, result: $('ckRs').value, memo: $('ckMm').value };
+      if (!o.text.trim()) { $('ckNErr').textContent = '내용을 적어 주세요.'; return; }
+      send(o, this);
+    };
+    if ($('ckNDel')) $('ckNDel').onclick = function () {
+      if (this.dataset.sure !== '1') { this.dataset.sure = '1'; this.textContent = '한 번 더 누르면 지워요'; return; }
+      send({ id: n.id, del: true }, this);
+    };
+  }
+  /** 이달 표: 기존 점검표처럼 항목 × 날짜 */
+  function ckMonthOpen(zone, ym) {
+    var pn = jnPanel('<h3>' + esc(zone) + ' · ' + esc(ym.replace('-', '년 ')) + '월</h3><div id="ckMBody" class="muted">불러오는 중…</div><div class="jnAct"><button class="btn gray" id="ckMX">닫기</button></div>');
+    pn.classList.add('wide');
+    $('ckMX').onclick = jnClose;
+    call('apiCheckMonth', token, zone, ym).then(function (m) {
+      var head = '<tr><th class="who">점검 내용</th>' + m.days.map(function (x) { return '<th class="' + (x.dow === 0 || x.dow === 6 ? 'we' : '') + '">' + Number(x.date.slice(8)) + '</th>'; }).join('') + '</tr>';
+      var rows = m.items.map(function (it) {
+        return '<tr><td class="who"><span class="ckCyc c' + esc(it.cycle) + '">' + esc(it.cycle) + '</span> ' + esc(it.text) + '</td>' + m.days.map(function (x) {
+          var v = x.res[it.id] || ''; return '<td class="' + (v === 'X' ? 'mx' : v ? 'mo' : '') + '">' + esc(v) + '</td>';
+        }).join('') + '</tr>';
+      }).join('');
+      $('ckMBody').className = '';
+      $('ckMBody').innerHTML = '<div class="jnTblWrap"><table class="jnT ckM"><thead>' + head + '</thead><tbody>' + rows + '</tbody></table></div>' +
+        (m.notes.length ? '<h3 style="margin-top:14px">특이사항</h3>' + m.notes.map(function (n, i) { return '<div class="jnRes"><div class="d">' + (i + 1) + ' · ' + esc(jnDayTxt(n.date)) + ' · ' + esc(n.by) + '</div>' + esc((n.floor ? n.floor + ' ' : '') + (n.place ? n.place + ' ' : '') + n.text) + (n.result ? ' → ' + esc(n.result) : '') + '</div>'; }).join('') : '');
+    }).catch(function (e) { $('ckMBody').textContent = e.message; });
   }
   function renderClass() { if (!cl) return; ({ run: clRun, rev: clRev, bulk: clBulk, space: clSpace })[clView](); }
   function clRun() {
