@@ -197,9 +197,7 @@
   }
   /* 12/21 대휴 탭(1600px 이상): 내 대휴 · 신청 달력 · 신청서 세 칸 */
   @media (min-width: 1600px) {
-    #lvMineWrap.lvMineWrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); } /* 아래쪽 900px 규칙(400px)보다 우선 */
-    #lvReq { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; align-items: start; }
-    #lvReq > .card { margin: 0 !important; }
+    /* 12/22 해성 2단: 큰 화면에서도 오른쪽(등록·신청)은 좁게 유지 */
   }
   /* 12/21 자재 분류별 보기 */
   .catRow { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
@@ -337,7 +335,13 @@
   .chk { display: inline-flex; align-items: center; gap: 6px; margin: 4px 12px 4px 0; font-size: 14px; }
   @media (min-width: 900px) {
     .lvcal .dc { min-height: 86px; font-size: 12px; padding: 6px; }
-    .lvMineWrap { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 16px; align-items: start; }
+    .lvMineWrap { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; align-items: start; max-width: 1240px; }
+    .lvMineWrap > #lvMine { grid-column: 1; grid-row: 1 / span 2; min-width: 0; }
+    .lvMineWrap > #lvSide { grid-column: 2; grid-row: 1; display: flex; flex-direction: column; gap: 12px; }
+    .lvMineWrap > #lvSide:empty { display: none; }
+    .lvMineWrap > #lvSide > .card { margin: 0; }
+    .lvMineWrap > #lvReqBox { grid-column: 2; grid-row: 2; }
+    .lvMineWrap > #lvSide:empty + #lvReqBox { grid-row: 1; }
     .lvReqHead { display: none !important; }
     .lvMineWrap .card { margin-top: 0; }
     #lvMine .lvbtns #lvBtnReq { display: none; }
@@ -545,6 +549,8 @@
   @media (min-width: 900px) { .me .right .bell { order: -1; } }
   @media (min-width: 900px) { nav .ciFoot { margin: auto 12px 4px; height: 20px; width: auto; align-self: flex-start; flex: none; } }
 /* ===== 12/22 수정 모음 ===== */
+.badge.dd { background: #fff1c9; color: #8a5a00; } .badge.dd.hot { background: #fde2e1; color: var(--red); }
+.lvExpPop { position: absolute; z-index: 80; background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.16); padding: 8px 12px; font-size: 13px; line-height: 1.6; max-width: 300px; }
 .lvcal .dc .dh { display: block; }
 .lvcal .dc .nm.rc { color: #0f766e; font-weight: 600; font-size: 11px; }
 @media (min-width: 900px) {
@@ -839,6 +845,7 @@ table.jnT tr.jnBarRow td.bo { background: #4a86e8; } table.jnT tr.jnBarRow td.bo
       </div>
       <div class="pad lvMineWrap" id="lvMineWrap">
         <div id="lvMine"><div class="loadIl"><img src="assets/illust/loading.png" alt="" width="40" height="40"><span class="muted">불러오는 중…</span></div></div>
+        <div class="lvSide" id="lvSide"></div>
         <div class="lvReqBox" id="lvReqBox"><div class="lvReqHead"><b>대휴 신청</b><button class="mini" id="lvReqClose">닫기</button></div><div id="lvReq"></div></div>
       </div>
       <div class="lvDim hide" id="lvDim"></div>
@@ -1660,6 +1667,9 @@ table.jnT tr.jnBarRow td.bo { background: #4a86e8; } table.jnT tr.jnBarRow td.bo
       g.credit = sum('credit'); g.left = sum('left'); g.done = sum('done'); g.planned = sum('planned'); g.pending = sum('pending');
       g.dates = [].concat.apply([], P.map(function (x) { return x.dates || []; })).filter(function (v, k, a) { return a.indexOf(v) === k; }).sort();
       g.ids = P.map(function (x) { return x.id; });
+      // 기한 임박: 남은 것 중 가장 빠른 기한까지 며칠 (14일 이내면 D-n 표시)
+      var td = lv && lv.today, near = P.filter(function (x) { return x.left > 0 && x.exp && td && x.exp >= td; }).map(function (x) { return Math.round((dObj(x.exp) - dObj(td)) / 864e5); });
+      g.dLeft = near.length ? Math.min.apply(null, near) : null;
       g.canDel = P.every(function (x) { return x.canDel; });
       var f = P[0];
       g.label = f.src === '주말' ? md2(f.day) + ' 휴일근무' : f.src === '연장' ? md2(f.day) + ' 연장근무' + (f.memo ? ' · ' + String(f.memo).replace(/^\d{1,2}:\d{2}~\d{1,2}:\d{2}\s*/, '') : '') : f.label;
@@ -1879,7 +1889,8 @@ table.jnT tr.jnBarRow td.bo { background: #4a86e8; } table.jnT tr.jnBarRow td.bo
         return '<div class="lvrow' + (i.note ? ' tap' : '') + '" data-note="' + esc(i.id) + '" data-exp="' + esc(i.expTxt) + '"><div class="tt"><div><div class="name">' + esc(i.label) + (i.note ? ' <span class="small">ⓘ</span>' : '') + '</div>' +
           '<div class="small">발생 ' + fmtDay(i.credit) + (used ? ' · 사용 ' + fmtDay(used) : '') + (i.dates.length ? ' · 사용일 ' + i.dates.map(md2).join(', ') : '') + '</div>' +
           (i.note ? '<div class="lvhid" id="lvn_' + esc(i.id) + '">' + esc(i.note) + '</div>' : '') + '</div>' +
-          '<div style="text-align:right"><span class="badge ' + (i.left > 0 ? 'ok' : 'wait') + '">' + (i.left > 0 ? '잔여 ' + fmtDay(i.left) : '소진') + '</span>' +
+          '<div style="text-align:right">' + (i.dLeft != null && i.dLeft <= 14 ? '<span class="badge dd' + (i.dLeft <= 7 ? ' hot' : '') + '">D-' + (i.dLeft || 'day') + '</span> ' : '') +
+          '<span class="badge ' + (i.left > 0 ? 'ok' : 'wait') + '">' + (i.left > 0 ? '잔여 ' + fmtDay(i.left) : '소진') + '</span>' +
           (i.canDel ? '<div style="margin-top:6px"><button class="mini" data-del="' + esc(i.ids.join(',')) + '">삭제</button></div>' : '') + '</div></div></div>';
       }).join('') : '<div class="muted">내역 없음 「+ 근무 등록」으로 휴일·연장 근무를 넣어 주세요.</div>') + '</div>';
     if (lv.annual.length) h += '<div class="card"><h3>연차 기록</h3>' + lv.annual.map(function (a) {
@@ -1889,6 +1900,9 @@ table.jnT tr.jnBarRow td.bo { background: #4a86e8; } table.jnT tr.jnBarRow td.bo
       return '<div class="lvrow"><div>' + esc(n.text) + '</div><div class="small">' + esc(n.at) + '</div></div>';
     }).join('') + '</div>';
     $('lvMine').innerHTML = h;
+    // 12/22 해성 2단: PC는 근무·연차 등록을 오른쪽 칸(신청 위)으로
+    var side = $('lvSide');
+    if (side) { side.innerHTML = ''; if (window.matchMedia && matchMedia('(min-width: 900px)').matches) { side.appendChild($('lvEarnForm')); side.appendChild($('lvAnnForm')); } }
     bindMine();
   }
   function earnPreview() {
@@ -1901,6 +1915,19 @@ table.jnT tr.jnBarRow td.bo { background: #4a86e8; } table.jnT tr.jnBarRow td.bo
     var m = (+b.slice(0, 2) * 60 + +b.slice(3, 5)) - (+a.slice(0, 2) * 60 + +a.slice(3, 5)); if (m <= 0) m += 1440;
     var act = Math.floor(m / 30) * 0.5;
     $('lvEprev').textContent = '실제 ' + act + '시간 (30분 단위) · 인정 시간은 승인 시 조정될 수 있습니다';
+  }
+  /** 12/22 결정 3: 기한은 PC에서 그 줄 바로 옆 말풍선, 휴대폰은 아래 알림 (벤치: Google 문서 댓글처럼 옆에) */
+  function expPop(el) {
+    var old = document.getElementById('lvExpPop'); if (old) old.remove();
+    if (!(window.matchMedia && matchMedia('(min-width: 900px)').matches)) { toast(el.dataset.exp); return; }
+    var p = document.createElement('div'); p.id = 'lvExpPop'; p.className = 'lvExpPop'; p.setAttribute('role', 'tooltip');
+    p.innerHTML = el.dataset.exp.split(' / ').map(function (t) { return '<div>' + esc(t) + '</div>'; }).join('');
+    document.body.appendChild(p);
+    var r = el.getBoundingClientRect(), w = p.offsetWidth, x = r.right + 8;
+    if (x + w > window.innerWidth - 8) x = Math.max(8, r.right - w);
+    p.style.left = x + 'px'; p.style.top = (r.top + window.scrollY) + 'px';
+    var close = function (e) { if (e.type === 'keydown' && e.key !== 'Escape') return; p.remove(); document.removeEventListener('mousedown', close, true); document.removeEventListener('keydown', close, true); window.removeEventListener('scroll', close, true); };
+    setTimeout(function () { document.addEventListener('mousedown', close, true); document.addEventListener('keydown', close, true); window.addEventListener('scroll', close, true); }, 0);
   }
   function bindMine() {
     $('lvBtnReq').onclick = openReq;
@@ -1926,7 +1953,7 @@ table.jnT tr.jnBarRow td.bo { background: #4a86e8; } table.jnT tr.jnBarRow td.bo
     $('lvMine').querySelectorAll('[data-note]').forEach(function (el) {
       el.onclick = function (ev) { if (ev.target.tagName === 'BUTTON') return; var n = $('lvn_' + el.dataset.note); if (n) n.classList.toggle('on'); };
       if (!el.dataset.exp) return;
-      el.addEventListener('contextmenu', function (ev) { ev.preventDefault(); toast(el.dataset.exp); });
+      el.addEventListener('contextmenu', function (ev) { ev.preventDefault(); expPop(el); });
       var t = null;
       el.addEventListener('touchstart', function () { t = setTimeout(function () { toast(el.dataset.exp); }, 600); }, { passive: true });
       ['touchend', 'touchmove', 'touchcancel'].forEach(function (k) { el.addEventListener(k, function () { clearTimeout(t); }, { passive: true }); });
