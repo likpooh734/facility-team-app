@@ -575,6 +575,15 @@ table.jnT tr.me td.who { font-weight: 700; }
 .jnAct .btn { flex: 1; }
 .jnRes { border-bottom: 1px solid var(--line); padding: 10px 0; cursor: pointer; }
 .jnRes .d { font-size: 12px; color: var(--sub); }
+/* 근무시간 바 (기존 일지 시트 색): 근무 초록, 파견 파랑, 반 칸은 연한 색 */
+table.jnT tr.jnBarRow td:not(.who) { padding: 0; height: 9px; border-bottom: 0; border-right: 1px solid #fff; }
+table.jnT tr.jnBarRow td.bw { background: #6aa84f; } table.jnT tr.jnBarRow td.bwh { background: #b6d7a8; }
+table.jnT tr.jnBarRow td.bo { background: #4a86e8; } table.jnT tr.jnBarRow td.boh { background: #a4c2f4; }
+.jnBadge.st { background: #e6f4ea; color: var(--green); }
+.jnStrip { display: grid; grid-template-columns: repeat(17, 1fr); gap: 1px; margin: 6px 0 4px; }
+.jnStrip i { height: 6px; background: #eceef1; border-radius: 1px; }
+.jnStrip i.bw { background: #6aa84f; } .jnStrip i.bwh { background: #b6d7a8; }
+.jnStrip i.bo { background: #4a86e8; } .jnStrip i.boh { background: #a4c2f4; }
 #nav button.menuOff{display:none !important}
 </style>
 </head>
@@ -1695,7 +1704,7 @@ table.jnT tr.me td.who { font-weight: 700; }
         // 보드 표기 그대로 짧게: 「호프 연차」 「딩거 반차 대휴」 「우디 8시」 「카이 15층」 「레오 H스퀘어」
         if (lvFlt.vac) list.forEach(function (x) { shown.push('<span class="nm vc" title="' + esc(x.nick + ' ' + (x.kind || '') + ' ' + x.part) + '">' + esc(x.nick) + (x.part === '종일' ? '' : '<span class="hf">반차</span>') + (x.kind ? '<span class="k">' + esc(x.kind) + '</span>' : '') + '</span>'); });
         work.forEach(function (x) {
-          var tail = x.type === '대체근무' && x.time ? ' ' + (+x.time) + '시' : (x.type === '지원' || x.type === '파견') && x.memo ? ' ' + x.memo : '';
+          var tail = wkTail(x);
           shown.push('<span class="nm wk' + (x.type === '파견' || x.type === '지원' ? ' out' : '') + '" title="' + esc(wkLabel(x.type) + ' ' + x.who + ' ' + (x.time ? x.time + '시 ' : '') + (x.memo || '')) + '">' + esc(x.who) + esc(tail) + (x.type === '휴일근무' ? '<span class="k">휴일</span>' : '') + '</span>');
         });
         events.forEach(function (x) { shown.push('<span class="nm sc' + (x.st === '완료' ? ' sdone' : '') + '" title="' + esc(x.type + ' ' + (x.time || '') + ' ' + (x.vendor || '') + ' ' + x.text) + '">' + esc(x.vendor ? x.vendor + ' ' + x.text : x.text) + '</span>'); });
@@ -2644,7 +2653,19 @@ table.jnT tr.me td.who { font-weight: 700; }
     return info;
   }
   function calRefresh() { if (calRedraw) calRedraw(); }
-  var wkTime = '08';
+  var wkTime = '08', wkHr = '1';
+  // 12/22 해성: 기존 일지 시트 「근무 구분」 그대로 (지연 출근·조기 퇴근 0.5~3.5시간, 반차 3종, 기타 직접입력)
+  var WK_SHIFT = ['지연 출근', '조기 퇴근'];
+  function wkHalfHours() { var o = []; for (var h = 7; h <= 23; h += 0.5) o.push(('0' + Math.floor(h)).slice(-2) + ':' + (h % 1 ? '30' : '00')); return o; }
+  function wkTail(x) {
+    if (x.type === '대체근무' && x.time) return ' ' + (+x.time) + '시';
+    if (x.type === '지연 출근') return ' 지연' + (x.hours ? ' ' + x.hours : '');
+    if (x.type === '조기 퇴근') return ' 조기' + (x.hours ? ' ' + x.hours : '');
+    if (x.type === '오전 반차') return ' 오전반차';
+    if (x.type === '오후 반차 (점심 제외)' || x.type === '오후 반차 (점심 포함)') return ' 오후반차';
+    if (x.type === '기타') return ' ' + (x.memo || '기타');
+    return x.memo ? ' ' + x.memo : '';
+  }
   function ensureWork(ym, cb) {
     if (wkOff) { cb(); return; }
     var a = ym + '-01', b = dAdd(ymAdd(ym, 1) + '-01', -1);
@@ -2666,7 +2687,7 @@ table.jnT tr.me td.who { font-weight: 700; }
   /** 12/21 결정 2: 「등록 호프」는 숨기고 우클릭(휴대폰은 길게 누르기)하면 보임 · 결정 3: 하루짜리는 날짜 없이, 며칠짜리만 기간 */
   function wkRowHtml(x) {
     return '<div class="scrow' + (x.tmp ? ' pend' : '') + '"' + (x.by ? ' data-by="' + esc(x.by) + '"' : '') + '><div class="when">' + (x.from === x.to ? '' : esc(md2(x.from) + '~' + md2(x.to))) + '</div><div class="tx"><span class="sctag tw">' + esc(wkLabel(x.type)) + '</span>' + esc(x.who) +
-      (x.time ? ' <b>' + esc(+x.time) + '시 출근</b>' : '') + (x.memo ? ' <span class="small">· ' + esc(x.memo) + '</span>' : '') + '</div>' +
+      (x.time ? ' <b>' + esc(+x.time) + '시 출근</b>' : '') + (x.hours ? ' <b>' + esc(WK_SHIFT.indexOf(x.type) >= 0 ? x.hours + '시간' : x.hours.replace('-', '~')) + '</b>' : '') + (x.memo ? ' <span class="small">· ' + esc(x.memo) + '</span>' : '') + '</div>' +
       (x.tmp ? '<span class="pendTx">저장 중</span>' : wkInfo && wkInfo.canEdit ? '<button class="mini" data-wd="' + esc(x.id) + '">삭제</button>' : '') + '</div>';
   }
   /** 12/21 10번: 하루짜리 근무는 구분별로 한 줄 (예: 시차출근 우디 8시 · 제로 8시 · 하기 11시), 사람마다 × 로 삭제 */
@@ -2676,7 +2697,7 @@ table.jnT tr.me td.who { font-weight: 700; }
     var can = wkInfo && wkInfo.canEdit;
     var rows = order.map(function (k) {
       return '<div class="scrow"><div class="when"></div><div class="tx"><span class="sctag tw">' + esc(k) + '</span>' + one[k].map(function (x) {
-        var tail = x.time ? ' ' + (+x.time) + '시' : x.memo ? ' ' + x.memo : '';
+        var tail = wkTail(x);
         return '<span class="wkp' + (x.tmp ? ' pend' : '') + '"' + (x.by ? ' data-by="' + esc(x.by) + '"' : '') + '>' + esc(x.who + tail) +
           (x.tmp ? ' <span class="pendTx">저장 중</span>' : can ? '<button class="x" data-wd="' + esc(x.id) + '" aria-label="' + esc(x.who) + ' 삭제" title="삭제">×</button>' : '') + '</span>';
       }).join('') + '</div></div>';
@@ -2708,11 +2729,16 @@ table.jnT tr.me td.who { font-weight: 700; }
       '<div class="fRow"><div><label>시작일</label><input type="date" class="in" id="wkFrom" value="' + d + '"></div><div><label>종료일</label><input type="date" class="in" id="wkTo" value="' + d + '"></div></div>' +
       '<label>대상자</label><div id="wkWho">' + wkInfo.people.map(function (p) { return '<label class="chk"><input type="checkbox" value="' + esc(p.id) + '">' + esc(p.nick) + '</label>'; }).join('') + '</div>' +
       '<div id="wkTm" class="' + (wkType === '대체근무' ? '' : 'hide') + '"><label>출근시간</label><div class="seg" id="wkTmSeg" style="margin-top:0">' + (wkInfo.times || ['08', '11']).map(function (t) { return '<button data-v="' + esc(t) + '"' + (t === wkTime ? ' class="on"' : '') + '>' + esc(t) + '시</button>'; }).join('') + '</div></div>' +
+      '<div id="wkHrBox" class="' + (WK_SHIFT.indexOf(wkType) >= 0 ? '' : 'hide') + '"><label>시간 (0.5시간 단위)</label><div class="seg" id="wkHrSeg" style="margin-top:0">' +
+        ['0.5', '1', '1.5', '2', '2.5', '3', '3.5'].map(function (h) { return '<button data-v="' + h + '"' + (h === wkHr ? ' class="on"' : '') + '>' + h + '</button>'; }).join('') + '</div></div>' +
+      '<div id="wkSEBox" class="' + (wkType === '기타' ? '' : 'hide') + '"><label>근무시간 (자유)</label><div class="fRow"><div><select class="in" id="wkSt"><option value="">없음</option>' +
+        wkHalfHours().map(function (t) { return '<option' + (t === '09:00' ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select></div><div><select class="in" id="wkEn"><option value="">없음</option>' +
+        wkHalfHours().map(function (t) { return '<option' + (t === '18:00' ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select></div></div></div>' +
       '<label id="wkMemoL">' + wkMemoLabel() + '</label><div class="chips' + (wkType === '파견' || wkType === '지원' ? '' : ' hide') + '" id="wkPl" style="margin-bottom:6px"></div>' +
       '<input class="in" id="wkMemo" maxlength="100" placeholder="' + (wkType === '지원' ? '예: 15층' : wkType === '파견' ? '위에서 고르거나 직접 입력' : '') + '">' +
       '<button class="btn" id="wkSave">등록</button><div class="err" id="wkErr"></div></div>';
   }
-  function wkMemoLabel() { return wkType === '파견' ? '파견지' : wkType === '지원' ? '지원 위치' : '메모 (선택)'; }
+  function wkMemoLabel() { return wkType === '파견' ? '파견지' : wkType === '지원' ? '지원 위치' : wkType === '기타' ? '사유 (자유롭게)' : '메모 (선택)'; }
   function bindWork(box, d, after) {
     box.querySelectorAll('[data-wd]').forEach(function (b) {
       b.onclick = function () {
@@ -2733,11 +2759,14 @@ table.jnT tr.me td.who { font-weight: 700; }
       $('wkPl').classList.toggle('hide', !pl.length);
       $('wkPl').querySelectorAll('[data-pl]').forEach(function (b) { b.onclick = function () { $('wkMemo').value = b.dataset.pl; }; });
       $('wkTm').classList.toggle('hide', wkType !== '대체근무');
+      if ($('wkHrBox')) $('wkHrBox').classList.toggle('hide', WK_SHIFT.indexOf(wkType) < 0);
+      if ($('wkSEBox')) $('wkSEBox').classList.toggle('hide', wkType !== '기타');
       $('wkMemoL').textContent = wkMemoLabel();
       $('wkMemo').placeholder = wkType === '지원' ? '예: 15층' : wkType === '파견' ? '위에서 고르거나 직접 입력' : '';
     }
     $('wkType').querySelectorAll('button').forEach(function (b) { b.onclick = function () { wkType = b.dataset.v; setSeg('wkType', wkType); kind(); }; });
     $('wkTmSeg').querySelectorAll('button').forEach(function (b) { b.onclick = function () { wkTime = b.dataset.v; setSeg('wkTmSeg', wkTime); }; });
+    if ($('wkHrSeg')) $('wkHrSeg').querySelectorAll('button').forEach(function (b) { b.onclick = function () { wkHr = b.dataset.v; setSeg('wkHrSeg', wkHr); }; });
     kind();
     if (wkDraft) { // 저장 실패 후 다시 그린 폼: 입력값과 오류를 되살림
       var f = wkDraft; wkDraft = null;
@@ -2748,15 +2777,18 @@ table.jnT tr.me td.who { font-weight: 700; }
     }
     $('wkSave').onclick = function () {
       var ids = Array.prototype.map.call($('wkWho').querySelectorAll('input:checked'), function (c) { return c.value; });
-      var o = { type: wkType, from: $('wkFrom').value, to: $('wkTo').value || $('wkFrom').value, ids: ids, memo: $('wkMemo').value.trim(), time: wkType === '대체근무' ? wkTime : '' };
+      var st = $('wkSt') ? $('wkSt').value : '', en = $('wkEn') ? $('wkEn').value : '';
+      var o = { type: wkType, from: $('wkFrom').value, to: $('wkTo').value || $('wkFrom').value, ids: ids, memo: $('wkMemo').value.trim(), time: wkType === '대체근무' ? wkTime : '',
+        hours: WK_SHIFT.indexOf(wkType) >= 0 ? wkHr : wkType === '기타' && st && en ? st + '-' + en : '' };
       // 서버와 같은 검사를 먼저 해서, 틀린 입력은 화면에 넣지 않음
       var bad = !o.from || o.to < o.from ? '기간 확인 필요' : !ids.length ? '대상자 선택 필요' : o.type === '파견' && !o.memo ? '파견지 입력 필요' :
-        o.type === '지원' && !o.memo ? '지원 위치 입력 필요 (예: 15층)' : o.type === '대체근무' && !o.time ? '출근시간 선택 필요 (08시·11시)' : '';
+        o.type === '지원' && !o.memo ? '지원 위치 입력 필요 (예: 15층)' : o.type === '대체근무' && !o.time ? '출근시간 선택 필요' :
+        o.type === '기타' && !o.memo ? '사유 입력 필요' : o.type === '기타' && (st || en) && !(st && en && st < en) ? '근무시간 확인 필요 (시작이 끝보다 빨라야 함)' : '';
       if (bad) { $('wkErr').textContent = bad; return; }
       $('wkSave').disabled = true;
       var snap = wkSnap(), nick = {}, n = Date.now();
       (wkInfo.people || []).forEach(function (p) { nick[p.id] = p.nick; });
-      ids.forEach(function (id, i) { wkPutLocal({ id: 'tmp' + n + '_' + i, from: o.from, to: o.to, type: o.type, who: nick[id] || id, memo: o.memo, by: me ? me.nick : '', time: o.time, tmp: true }); });
+      ids.forEach(function (id, i) { wkPutLocal({ id: 'tmp' + n + '_' + i, from: o.from, to: o.to, type: o.type, who: nick[id] || id, memo: o.memo, by: me ? me.nick : '', time: o.time, hours: o.hours, tmp: true }); });
       after();
       call('apiWorkAdd', token, o)
         .then(function (r) {
@@ -2863,6 +2895,16 @@ table.jnT tr.me td.who { font-weight: 700; }
       p.status.map(function (s) { return '<span class="jnBadge k' + esc(s.kind) + '">' + esc(s.text) + '</span>'; }).join('');
   }
   function jnOff(p) { return p.status.some(function (s) { return s.off; }); }
+  /** 시간 칸 h(시)가 근무시간 바와 얼마나 겹치는지: 'w'/'wh'(근무 한 칸·반 칸), 'o'/'oh'(파견) */
+  function jnBarCls(p, h) {
+    var c = '';
+    (p.bar || []).forEach(function (b) {
+      var ov = Math.max(0, Math.min(b.to, h + 1) - Math.max(b.from, h));
+      if (ov >= 1) c = b.kind === 'out' ? 'o' : 'w'; else if (ov > 0 && !c) c = b.kind === 'out' ? 'oh' : 'wh';
+    });
+    return c;
+  }
+  function jnStartBadge(p) { return p.bar && p.bar.length && !p.status.some(function (s) { return s.kind === '시차출근'; }) ? '<span class="jnBadge st">' + esc(p.start) + '시 출근</span>' : ''; }
   function jnEntryHtml(e, owner) {
     var others = e.who.filter(function (n) { return n !== owner; });
     return '<button class="jnE" data-e="' + esc(e.id) + '">' + esc(e.text) +
@@ -2891,7 +2933,11 @@ table.jnT tr.me td.who { font-weight: 700; }
       hrs.map(function (h) { return '<th>' + (h ? Number(h) + '시' : '시간 없음') + '</th>'; }).join('') + '</tr></thead><tbody>' +
       people.map(function (p) {
         var es = byPerson[p.id] || [];
-        return '<tr class="' + (jnOff(p) ? 'off ' : '') + (p.id === d.me.id ? 'me' : '') + '"><td class="who">' + esc(p.nick) + jnBadges(p) + '</td>' +
+        var rc = (jnOff(p) && !(p.bar && p.bar.length) ? 'off ' : '') + (p.id === d.me.id ? 'me' : '');
+        // 기존 시트처럼 이름 위에 근무시간 바 한 줄, 아래에 업무 줄
+        return '<tr class="jnBarRow ' + rc + '"><td class="who" rowspan="2">' + esc(p.nick) + jnStartBadge(p) + jnBadges(p) + '</td>' +
+          hrs.map(function (h) { var bc = h ? jnBarCls(p, Number(h)) : ''; return '<td' + (bc ? ' class="b' + bc + '"' : '') + '></td>'; }).join('') + '</tr>' +
+          '<tr class="' + rc + '">' +
           hrs.map(function (h) {
             var cell = es.filter(function (e) { return (e.time || '') === h; });
             return '<td class="c mine" data-id="' + esc(p.id) + '" data-h="' + h + '">' + cell.map(function (e) { return jnEntryHtml(e, p.nick); }).join('') + '</td>';
@@ -2900,12 +2946,13 @@ table.jnT tr.me td.who { font-weight: 700; }
     // 휴대폰: 사람마다 카드 (접지 않음)
     var mob = '<div class="jnMob jnCards">' + people.map(function (p) {
       var es = byPerson[p.id] || [], off = jnOff(p);
-      return '<div class="jnCard' + (off ? ' off' : '') + '"><div><span class="nm">' + esc(p.nick) + '</span>' + jnBadges(p) + '</div>' +
+      return '<div class="jnCard' + (off && !(p.bar && p.bar.length) ? ' off' : '') + '"><div><span class="nm">' + esc(p.nick) + '</span>' + jnStartBadge(p) + jnBadges(p) + '</div>' +
+        '<div class="jnStrip" aria-hidden="true">' + d.hours.map(function (h) { var bc = jnBarCls(p, Number(h)); return '<i' + (bc ? ' class="b' + bc + '"' : '') + '></i>'; }).join('') + '</div>' +
         (es.length ? es.map(function (e) {
           var others = e.who.filter(function (n) { return n !== p.nick; });
           return '<div class="jnRow"><span class="t">' + esc(jnHour(e.time)) + '</span><span style="flex:1">' + esc(e.text) +
             (others.length ? ' <span class="small" style="color:var(--blue)">+' + esc(others.join('·')) + '</span>' : '') + '</span></div>';
-        }).join('') : (off ? '' : '<div class="jnEmpty">아직 적은 업무가 없어요</div>')) +
+        }).join('') : (off && !(p.bar && p.bar.length) ? '' : '<div class="jnEmpty">아직 적은 업무가 없어요</div>')) +
         (p.id === d.me.id ? '<button class="jnFix" data-fix="1">급할 때만 · 추가/수정</button>' : '') + '</div>';
     }).join('') + '</div>';
     $('jnBody').innerHTML = head + pc + mob;
