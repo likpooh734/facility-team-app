@@ -584,6 +584,8 @@ table.jnT tr.jnBarRow td.bo { background: #4a86e8; } table.jnT tr.jnBarRow td.bo
 .jnStrip i { height: 6px; background: #eceef1; border-radius: 1px; }
 .jnStrip i.bw { background: #6aa84f; } .jnStrip i.bwh { background: #b6d7a8; }
 .jnStrip i.bo { background: #4a86e8; } .jnStrip i.boh { background: #a4c2f4; }
+.jnLunch { margin-left: 4px; border: 1px dashed #c9b26a; background: #fff; color: #6b5200; border-radius: 6px; padding: 1px 7px; font-size: 12px; cursor: pointer; }
+.jnLunch.on { border-style: solid; background: #fff3c4; font-weight: 700; }
 #nav button.menuOff{display:none !important}
 </style>
 </head>
@@ -2892,7 +2894,9 @@ table.jnT tr.jnBarRow td.bo { background: #4a86e8; } table.jnT tr.jnBarRow td.bo
   }
   function jnBadges(p) {
     return (p.part ? '<span class="jnBadge part">' + esc(p.part) + '</span>' : '') +
-      p.status.map(function (s) { return '<span class="jnBadge k' + esc(s.kind) + '">' + esc(s.text) + '</span>'; }).join('');
+      p.status.map(function (s) { return '<span class="jnBadge k' + esc(s.kind) + '">' + esc(s.text) + '</span>'; }).join('') +
+      // 12/22 해성: 오후 반차는 원칙이 점심 포함, 이날만 일지에서 점심 제외를 고를 수 있음
+      (p.pmHalf ? '<button class="jnLunch' + (p.lunchOut ? ' on' : '') + '" data-lunch="' + esc(p.id) + '" aria-pressed="' + (p.lunchOut ? 'true' : 'false') + '">' + (p.lunchOut ? '점심 제외 ✓' : '점심 제외') + '</button>' : '');
   }
   function jnOff(p) { return p.status.some(function (s) { return s.off; }); }
   /** 시간 칸 h(시)가 근무시간 바와 얼마나 겹치는지: 'w'/'wh'(근무 한 칸·반 칸), 'o'/'oh'(파견) */
@@ -2970,6 +2974,16 @@ table.jnT tr.jnBarRow td.bo { background: #4a86e8; } table.jnT tr.jnBarRow td.bo
       td.onclick = function () { jnOpen(null, { time: td.dataset.h, ids: [td.dataset.id] }); };
     });
     document.querySelectorAll('#jnBody .jnFix').forEach(function (b) { b.onclick = jnMineSheet; });
+    document.querySelectorAll('#jnBody .jnLunch').forEach(function (b) {
+      b.onclick = function (ev) {
+        ev.stopPropagation();
+        if (jnBusy) return;
+        var p = d.people.filter(function (x) { return x.id === b.dataset.lunch; })[0];
+        jnBusy = true; b.disabled = true;
+        call('apiJournalLunch', token, d.date, p.id, !p.lunchOut).then(function (r) { jn = r; renderJournal(); })
+          .catch(function (er) { toast(er.message); b.disabled = false; }).then(function () { jnBusy = false; });
+      };
+    });
   }
   function jnClose() { ['jnDimEl', 'jnPanelEl'].forEach(function (id) { var el = $(id); if (el) el.remove(); }); }
   function jnPanel(html) {
