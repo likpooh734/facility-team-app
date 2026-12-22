@@ -217,6 +217,25 @@
     #lvCday.open::before { content: ""; display: block; width: 40px; height: 4px; border-radius: 2px; background: #d6d6cf; margin: 2px auto 12px; }
     .cdayX { display: inline-block; }
   }
+  /* 12/22 해성 B안: 위 요약 한 줄 + 아래 달력 | 예정 업무 (벤치: Jira 대시보드 줄 단위 박스) */
+  .homeSum { display: none; }
+  @media (min-width: 900px) {
+    #tHome .homeSum:not(.hide) { display: grid; grid-column: 1 / -1; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; }
+    #tHome .homeSum .sumBox { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; text-align: left; font: inherit; color: inherit; min-width: 0; }
+    #tHome .homeSum .sumBox.tap { cursor: pointer; } #tHome .homeSum .sumBox.tap:hover { background: var(--blue-soft); }
+    #tHome .homeSum .sumK { font-size: 12px; color: var(--sub); margin-bottom: 4px; }
+    #tHome .homeSum .sumV { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #tHome .homeSum .sumW span + span::before { content: " · "; color: var(--sub); }
+    #tHome .homeSide > #ofcCard { display: none; } /* 점검 안내는 위 요약으로 옮김 */
+  }
+  @media (min-width: 900px) and (max-width: 1599px) {
+    #tHome .pad { grid-template-columns: minmax(0, 1fr) 340px; }
+    #tHome .pad > #lvCal { grid-column: 1; }
+    #tHome .pad > #scCard { grid-column: 2; }
+    #tHome .homeSide { display: grid; grid-column: 1 / -1; grid-template-columns: 1fr 1fr; gap: 16px; }
+    #tHome .homeSide > .card { margin: 0 !important; }
+  }
+  @media (min-width: 900px) and (max-width: 1279px) { #tHome .lvCalWrap { grid-template-columns: minmax(0, 1fr); } }
   /* 오늘 탭 묶음: 기본은 묶음 없는 것처럼(모바일·작은 PC 그대로) */
   .homeTop, .homeSide { display: contents; }
   /* 12/21 큰 모니터(1600px 이상): 맨 위 한 줄 = 검색 + AI 어시스턴트, 아래 = 달력 | 예정 업무 | 작은 카드 (해성 선택 「상단 한 줄」) */
@@ -737,6 +756,7 @@ table.jnT tr.jnBarRow td.bo { background: #4a86e8; } table.jnT tr.jnBarRow td.bo
             <span class="inMsg" id="inMsg"></span>
           </div>
         </div>
+        <div class="homeSum hide" id="homeSum" aria-label="오늘 요약"></div>
         <div id="lvCal" class="homeCal"><div class="card"><div class="loadIl"><img src="assets/illust/loading.png" alt="" width="40" height="40"><span class="muted">달력 불러오는 중…</span></div></div></div>
         <div class="card" id="scCard">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">예정 업무</h3><button class="mini hide" id="scAddBtn">+ 등록</button></div>
@@ -2227,6 +2247,7 @@ table.jnT tr.jnBarRow td.bo { background: #4a86e8; } table.jnT tr.jnBarRow td.bo
     // 12/22 해성: 그날 요일만 안내 (예: 월요일 오피스 점검 A동 14·13·12층)
     $('ofcCard').innerHTML = '<h3>' + names[dow - 1] + '요일 오피스 점검</h3><div class="ofc"><b>' + esc(ofcTxt(t)) + '</b></div>';
     $('ofcCard').classList.remove('hide');
+    renderSum();
   }
   function loadSched() {
     call('apiSchedList', token).then(function (r) {
@@ -2254,6 +2275,7 @@ table.jnT tr.jnBarRow td.bo { background: #4a86e8; } table.jnT tr.jnBarRow td.bo
       $('scList').className = '';
       $('scList').innerHTML = h || '<div class="emptyIl"><img src="assets/illust/empty_sched.png" alt="" width="64" height="64"><div class="muted">예정 업무 없음</div></div>';
       bindScDel($('scList'));
+      renderSum();
   }
   function scFormKind() {
     var mv = scType === '이사', vd = scType === '업체';
@@ -2747,7 +2769,28 @@ table.jnT tr.jnBarRow td.bo { background: #4a86e8; } table.jnT tr.jnBarRow td.bo
     if (wkType === '지원') wkType = '파견';
     return info;
   }
-  function calRefresh() { if (calRedraw) calRedraw(); }
+  function calRefresh() { if (calRedraw) calRedraw(); renderSum(); }
+  /** 12/22 해성 B안: 오늘 화면 맨 위 요약 한 줄 (근무 상황 · 오피스 점검 · 예정 업무). PC에서만 보임 */
+  function renderSum() {
+    var el = $('homeSum'); if (!el) return;
+    var today = (scInfo && scInfo.today) || (lv && lv.today) || '';
+    if (!today) { el.classList.add('hide'); return; }
+    // 근무 상황: 휴가 확정자 + 시차출근·파견 등 근무 등록
+    var cnt = {}, order = [];
+    var add = function (k, who) { if (!cnt[k]) { cnt[k] = []; order.push(k); } if (cnt[k].indexOf(who) < 0) cnt[k].push(who); };
+    ((lv && lv.calendar && lv.calendar[today]) || []).forEach(function (x) { add(x.part === '종일' ? '휴가' : '반차', x.nick); });
+    ((typeof wkData === 'object' && wkData && wkData[today]) || []).forEach(function (x) { add(String(wkLabel(x.type)).trim(), x.who); });
+    var work = order.length ? order.map(function (k) { return '<span title="' + esc(cnt[k].join(', ')) + '">' + esc(k) + ' <b>' + cnt[k].length + '</b></span>'; }).join('') : '<span class="muted">모두 정상 근무</span>';
+    var hol = lv && lv.holidays && lv.holidays[today], rec = isRec(today);
+    var schedT = scHomeR ? scHomeR.list.filter(function (x) { return x.date === today && x.st === '예정'; }).length : null;
+    var schedL = scHomeR ? scHomeR.list.filter(function (x) { return x.date && x.date < today && x.st === '예정'; }).length : 0;
+    el.innerHTML =
+      '<div class="sumBox"><div class="sumK">' + esc(md(today)) + (hol ? ' · ' + esc(hol) : '') + (rec ? ' · 리커버리 데이' : '') + '</div><div class="sumV sumW">' + work + '</div></div>' +
+      (inOfc ? '<div class="sumBox"><div class="sumK">오늘 오피스 점검</div><div class="sumV"><b>' + esc(ofcTxt(inOfc)) + '</b></div></div>' : '') +
+      '<button class="sumBox tap" id="sumSc"><div class="sumK">예정 업무</div><div class="sumV">' + (schedT === null ? '<span class="muted">불러오는 중</span>' : '오늘 <b>' + schedT + '</b>건' + (schedL ? ' · <span class="warn">지난 미완료 ' + schedL + '건</span>' : '')) + '</div></button>';
+    el.classList.remove('hide');
+    $('sumSc').onclick = function () { $('scCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  }
   var wkTime = '08', wkHr = '1';
   // 12/22 해성: 기존 일지 시트 「근무 구분」 그대로 (지연 출근·조기 퇴근 0.5~3.5시간, 반차 3종, 기타 직접입력)
   var WK_SHIFT = ['지연 출근', '조기 퇴근'];
