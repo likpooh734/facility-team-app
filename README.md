@@ -1,3 +1,3 @@
-# 시설팀 업무 앱 (화면)
+# 시설팀 업무 앱 (예전 주소)
 
-GitHub Pages로 여는 화면 파일입니다. 데이터는 Apps Script API를 통해 구글 시트에 저장되며, 이 저장소에는 비밀번호·데이터가 없습니다.
+화면은 https://github.com/agit-facility/agit-facility.github.io 로 옮겼습니다. 이 저장소는 예전 주소로 들어온 사람을 새 주소로 넘기는 용도로만 둡니다.
